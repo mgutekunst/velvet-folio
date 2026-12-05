@@ -1,20 +1,55 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Book, getProgress } from '../books/book';
+import { BookPreview } from '../books/book-preview/book-preview';
+import { BookStore } from '../books/book-store';
+import { AppNavigation } from '../shared/app-navigation/app-navigation';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [TranslocoPipe],
+  imports: [AppNavigation, BookPreview, RouterLink, TranslocoPipe],
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
-  protected readonly isFavorite = signal(true);
-  protected readonly isSaved = signal(true);
+  protected readonly store = inject(BookStore);
+  protected readonly books = this.store.books;
+  protected readonly currentlyReading = computed(() =>
+    this.books()
+      .filter((book) => book.status === 'currently-reading')
+      .sort((left, right) => right.createdAt - left.createdAt),
+  );
+  protected readonly wantToRead = computed(() =>
+    this.books()
+      .filter((book) => book.status === 'want-to-read')
+      .sort((left, right) => right.createdAt - left.createdAt),
+  );
+  protected readonly recentlyRead = computed(() =>
+    this.books()
+      .filter((book) => book.status === 'read')
+      .sort((left, right) => (right.completedAt ?? 0) - (left.completedAt ?? 0)),
+  );
+  protected readonly counts = computed(() => ({
+    'currently-reading': this.currentlyReading().length,
+    read: this.recentlyRead().length,
+    'want-to-read': this.wantToRead().length,
+  }));
+  protected readonly hasBooks = computed(() => this.books().length > 0);
 
-  protected toggleFavorite(): void {
-    this.isFavorite.update((favorite) => !favorite);
+  protected progress(book: Book): number | undefined {
+    return getProgress(book);
   }
 
-  protected toggleSaved(): void {
-    this.isSaved.update((saved) => !saved);
+  protected missingProgressKey(book: Book): string | undefined {
+    if (book.status !== 'currently-reading') {
+      return undefined;
+    }
+    if (book.totalPages === undefined) {
+      return 'books.progressHint.missingTotal';
+    }
+    if (book.currentPage === undefined) {
+      return 'books.progressHint.missingCurrent';
+    }
+    return undefined;
   }
 }

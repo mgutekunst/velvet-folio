@@ -1,0 +1,89 @@
+import { ApplicationRef } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { Book } from './book';
+import { BookRepository } from './book-repository';
+import { BookStore } from './book-store';
+
+describe('BookStore', () => {
+  it('does not publish an unsaved book when IndexedDB persistence fails', async () => {
+    const repository = {
+      getAll: async (): Promise<Book[]> => [],
+      put: async (): Promise<void> => {
+        throw new Error('quota exceeded');
+      },
+    };
+
+    await TestBed.configureTestingModule({
+      providers: [{ provide: BookRepository, useValue: repository }],
+    }).compileComponents();
+
+    const store = TestBed.inject(BookStore);
+    await TestBed.inject(ApplicationRef).whenStable();
+    expect(store.booksResource.status()).toBe('resolved');
+    const saved = await store.save({
+      id: 'book',
+      title: 'A Book',
+      status: 'want-to-read',
+      createdAt: 1,
+    });
+
+    expect(saved).toBe(false);
+    expect(store.books()).toEqual([]);
+  });
+
+  it('surfaces a library load error instead of returning an empty library', async () => {
+    const repository = {
+      getAll: async (): Promise<Book[]> => {
+        throw new Error('database unavailable');
+      },
+      put: async (): Promise<void> => undefined,
+    };
+
+    await TestBed.configureTestingModule({
+      providers: [{ provide: BookRepository, useValue: repository }],
+    }).compileComponents();
+
+    const store = TestBed.inject(BookStore);
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(store.booksResource.error()).toBeInstanceOf(Error);
+    expect(store.books()).toEqual([]);
+  });
+
+  it('reloads the resource after an initial load failure', async () => {
+    let attempts = 0;
+    const repository = {
+      getAll: async (): Promise<Book[]> => {
+        attempts += 1;
+        if (attempts === 1) {
+          throw new Error('database unavailable');
+        }
+        return [
+          {
+            id: 'book',
+            title: 'A Book',
+            status: 'want-to-read',
+            createdAt: 1,
+          },
+        ];
+      },
+      put: async (): Promise<void> => undefined,
+    };
+
+    await TestBed.configureTestingModule({
+      providers: [{ provide: BookRepository, useValue: repository }],
+    }).compileComponents();
+
+    const store = TestBed.inject(BookStore);
+    const applicationRef = TestBed.inject(ApplicationRef);
+    await applicationRef.whenStable();
+    expect(store.booksResource.error()).toBeInstanceOf(Error);
+
+    expect(store.retry()).toBe(true);
+    await applicationRef.whenStable();
+
+    expect(attempts).toBe(2);
+    expect(store.booksResource.error()).toBeUndefined();
+    expect(store.books()).toHaveLength(1);
+  });
+});

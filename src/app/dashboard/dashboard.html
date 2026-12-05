@@ -1,59 +1,4 @@
-<a
-  class="fixed left-2 top-2 z-[100] -translate-y-[160%] rounded-lg bg-on-surface px-4 py-3 text-white focus:translate-y-0"
-  href="#main-content"
->
-  {{ 'dashboard.skipLink' | transloco }}
-</a>
-
-<header
-  class="fixed inset-x-0 top-0 z-50 bg-surface/85 pt-[env(safe-area-inset-top,0px)] shadow-[0_1px_8px_rgba(0,0,0,0.03)] backdrop-blur-xl"
-  id="start"
->
-  <div class="mx-auto flex h-16 w-full max-w-[67.5rem] items-center justify-between px-gutter">
-    <a
-      class="flex min-w-0 items-center gap-space-sm text-inherit no-underline"
-      href="#start"
-      [attr.aria-label]="'dashboard.brand.homeLabel' | transloco"
-    >
-      <img
-        class="size-8 shrink-0 object-contain"
-        src="/images/brand/velvet-folio-logo.jpg"
-        alt=""
-      />
-      <span class="flex min-w-0 flex-col">
-        <span
-          class="truncate font-display text-xl font-bold leading-tight tracking-tight text-primary"
-        >
-          Velvet Folio
-        </span>
-        <span
-          class="text-[11px] font-extrabold uppercase leading-none tracking-widest text-on-surface-variant"
-        >
-          {{ 'dashboard.brand.start' | transloco }}
-        </span>
-      </span>
-    </a>
-    <div class="flex items-center gap-space-xs">
-      <span
-        class="grid size-11 shrink-0 place-items-center rounded-full text-on-surface-variant"
-        aria-hidden="true"
-      >
-        <span class="material-symbols-outlined text-[22px]">settings</span>
-      </span>
-      <a
-        class="grid size-11 shrink-0 place-items-center rounded-full p-1 transition-all hover:ring-2 hover:ring-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        href="#profile"
-        [attr.aria-label]="'dashboard.brand.profileLabel' | transloco"
-      >
-        <img
-          class="size-8 rounded-full object-cover"
-          src="/images/brand/reader-profile.jpg"
-          alt=""
-        />
-      </a>
-    </div>
-  </div>
-</header>
+<app-navigation />
 
 <main
   class="relative isolate min-h-dvh overflow-hidden bg-surface px-gutter pt-[calc(4rem+env(safe-area-inset-top,0px))] pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:px-gutter-desktop"
@@ -65,56 +10,36 @@
   <div
     class="pointer-events-none absolute -left-12 top-48 -z-10 size-48 rounded-full bg-secondary-container/40 blur-3xl"
   ></div>
-  <div
-    class="pointer-events-none absolute -right-16 top-[30rem] -z-10 size-52 rounded-full bg-tertiary-fixed/30 blur-3xl"
-  ></div>
 
   <div class="mx-auto flex w-full max-w-[54rem] flex-col gap-space-lg pt-space-xs md:gap-space-xl">
-    <div class="flex min-h-8 items-center justify-between gap-2">
-      <span
-        class="inline-flex items-center gap-1.5 rounded-full bg-secondary-container px-3 py-1 text-label-sm font-extrabold text-on-secondary-container shadow-sm"
-      >
-        <span
-          class="material-symbols-outlined text-[15px] [font-variation-settings:'FILL'_1]"
-          aria-hidden="true"
+    <div class="flex items-center justify-between gap-space-sm">
+      <div>
+        <p class="m-0 text-label-sm font-extrabold uppercase tracking-widest text-tertiary">
+          {{ 'dashboard.eyebrow' | transloco }}
+        </p>
+        <h1
+          class="m-0 font-display text-headline-lg-mobile font-semibold tracking-tight text-on-surface md:text-headline-lg"
         >
-          cloud_done
-        </span>
-        {{ 'dashboard.status.offline' | transloco }}
-      </span>
-      <span
-        class="inline-flex items-center gap-1 text-right text-label-sm font-bold text-on-surface-variant"
+          {{ 'dashboard.greeting.title' | transloco }}
+        </h1>
+      </div>
+      <a
+        class="grid size-12 shrink-0 place-items-center rounded-full bg-primary-fixed text-primary transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        routerLink="/books/new"
+        [attr.aria-label]="'navigation.addBook' | transloco"
       >
-        <span
-          class="material-symbols-outlined animate-pulse text-base text-tertiary-container"
-          aria-hidden="true"
-        >
-          auto_awesome
-        </span>
-        {{ 'dashboard.status.streak' | transloco: { days: 14 } }}
-      </span>
+        <span class="material-symbols-outlined text-2xl" aria-hidden="true">add</span>
+      </a>
     </div>
+
+    <p class="m-0 text-body-md text-on-surface-variant">
+      {{ 'dashboard.greeting.question' | transloco }}
+    </p>
 
     <aside
       class="relative overflow-hidden rounded-2xl bg-surface-container-lowest/80 p-space-md shadow-card backdrop-blur-md"
       [attr.aria-label]="'dashboard.quote.label' | transloco"
     >
-      <svg
-        class="pointer-events-none absolute -bottom-3 -right-4 h-20 w-28 fill-current text-surface-container-high/70"
-        viewBox="0 0 100 70"
-        aria-hidden="true"
-      >
-        <path
-          d="M50 20C35 10 15 12 2 18v40c13-6 33-8 48 2 15-10 35-8 48-2V18c-13-6-33-8-48 2Z"
-          opacity=".4"
-        />
-        <path
-          class="fill-none stroke-outline"
-          d="M50 20v40"
-          stroke-linecap="round"
-          stroke-width="1.5"
-        />
-      </svg>
       <div class="relative z-10 flex flex-col items-center px-space-xs py-1 text-center">
         <div
           class="mb-1 flex items-center gap-2 text-label-sm font-extrabold uppercase tracking-widest text-tertiary"
@@ -134,402 +59,190 @@
       </div>
     </aside>
 
-    <section class="flex flex-col" aria-labelledby="greeting-heading">
-      <div class="flex items-center gap-2">
-        <h1
-          class="m-0 font-display text-headline-lg-mobile font-semibold tracking-tight text-on-surface md:text-headline-lg"
-          id="greeting-heading"
-        >
-          {{ 'dashboard.greeting.title' | transloco }}
-        </h1>
+    @if (store.booksResource.error()) {
+      <div
+        class="rounded-xl border border-error/30 bg-error-container p-space-md text-on-error-container"
+        role="alert"
+      >
+        <p class="m-0 text-body-sm">{{ 'books.errors.load' | transloco }}</p>
         <button
-          class="grid size-8 place-items-center rounded-full text-primary-container transition-transform active:scale-125 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          class="mt-2 min-h-10 rounded-full bg-on-error-container px-4 text-label-sm font-bold text-white"
           type="button"
-          [attr.aria-pressed]="isFavorite()"
-          [attr.aria-label]="'dashboard.greeting.favoriteLabel' | transloco"
-          (click)="toggleFavorite()"
+          (click)="store.retry()"
         >
-          <span
-            class="material-symbols-outlined text-[22px] transition-colors"
-            [class.text-tertiary-container]="isFavorite()"
-            [style.font-variation-settings]="isFavorite() ? '\'FILL\' 1' : '\'FILL\' 0'"
-            aria-hidden="true"
-          >
-            favorite
-          </span>
+          {{ 'books.errors.retry' | transloco }}
         </button>
       </div>
-      <p class="m-0 text-body-md text-on-surface-variant">
-        {{ 'dashboard.greeting.question' | transloco }}
+    } @else if (store.booksResource.isLoading()) {
+      <p
+        class="m-0 rounded-2xl bg-surface-container-lowest p-space-lg text-body-md text-on-surface-variant"
+        role="status"
+      >
+        {{ 'common.loading' | transloco }}
       </p>
-    </section>
+    } @else {
+      <nav
+        class="grid grid-cols-3 gap-space-sm"
+        [attr.aria-label]="'dashboard.stats.label' | transloco"
+      >
+        <a
+          class="group flex min-h-24 flex-col items-center justify-center rounded-2xl bg-primary-container p-3 text-center text-on-primary shadow-sm transition-all hover:opacity-95 active:scale-95"
+          routerLink="/library"
+        >
+          <span class="mb-1.5 grid size-8 place-items-center rounded-full bg-on-primary/15">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">menu_book</span>
+          </span>
+          <span class="text-label-sm leading-tight text-white">
+            {{ 'books.status.currently-reading' | transloco }}
+          </span>
+          <strong class="mt-0.5 text-label-sm font-bold text-white">
+            {{ 'dashboard.stats.bookCount' | transloco: { count: counts()['currently-reading'] } }}
+          </strong>
+        </a>
+        <a
+          class="group flex min-h-24 flex-col items-center justify-center rounded-2xl bg-secondary p-3 text-center text-on-secondary shadow-sm transition-all hover:opacity-95 active:scale-95"
+          routerLink="/library"
+        >
+          <span class="mb-1.5 grid size-8 place-items-center rounded-full bg-on-secondary/15">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">check_circle</span>
+          </span>
+          <span class="text-label-sm leading-tight text-white">
+            {{ 'books.status.read' | transloco }}
+          </span>
+          <strong class="mt-0.5 text-label-sm font-bold text-white">
+            {{ 'dashboard.stats.bookCount' | transloco: { count: counts().read } }}
+          </strong>
+        </a>
+        <a
+          class="group flex min-h-24 flex-col items-center justify-center rounded-2xl bg-tertiary-container p-3 text-center text-on-tertiary shadow-sm transition-all hover:opacity-95 active:scale-95"
+          routerLink="/library"
+        >
+          <span class="mb-1.5 grid size-8 place-items-center rounded-full bg-on-tertiary/15">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">bookmark</span>
+          </span>
+          <span class="text-label-sm leading-tight text-white">
+            {{ 'books.status.want-to-read' | transloco }}
+          </span>
+          <strong class="mt-0.5 text-label-sm font-bold text-white">
+            {{ 'dashboard.stats.bookCount' | transloco: { count: counts()['want-to-read'] } }}
+          </strong>
+        </a>
+      </nav>
 
-    <nav
-      class="grid grid-cols-3 gap-space-sm"
-      [attr.aria-label]="'dashboard.navigation.listsLabel' | transloco"
-    >
-      <a
-        class="group flex min-h-24 flex-col items-center justify-center rounded-2xl bg-primary-container p-3 text-center text-on-primary shadow-sm transition-all hover:opacity-95 active:scale-95"
-        href="#reading"
-      >
-        <span
-          class="mb-1.5 grid size-8 place-items-center rounded-full bg-on-primary/15 transition-transform group-hover:scale-110"
+      @if (!hasBooks()) {
+        <section
+          class="rounded-2xl bg-surface-container-lowest p-space-lg text-center shadow-card md:p-space-2xl"
         >
-          <span
-            class="material-symbols-outlined text-xl [font-variation-settings:'FILL'_1]"
-            aria-hidden="true"
-          >
-            menu_book
-          </span>
-        </span>
-        <span class="text-label-sm leading-tight text-white">
-          {{ 'dashboard.stats.readingLabel' | transloco }}
-        </span>
-        <strong class="mt-0.5 text-label-sm font-bold text-white">
-          {{ 'dashboard.stats.readingCount' | transloco }}
-        </strong>
-      </a>
-      <a
-        class="group flex min-h-24 flex-col items-center justify-center rounded-2xl bg-secondary p-3 text-center text-on-secondary shadow-sm transition-all hover:opacity-95 active:scale-95"
-        href="#completed-books"
-      >
-        <span
-          class="mb-1.5 grid size-8 place-items-center rounded-full bg-on-secondary/15 transition-transform group-hover:scale-110"
-        >
-          <span
-            class="material-symbols-outlined text-xl [font-variation-settings:'FILL'_1]"
-            aria-hidden="true"
-          >
-            check_circle
-          </span>
-        </span>
-        <span class="text-label-sm leading-tight text-white">
-          {{ 'dashboard.stats.readLabel' | transloco }}
-        </span>
-        <strong class="mt-0.5 text-label-sm font-bold text-white">
-          {{ 'dashboard.stats.readCount' | transloco }}
-        </strong>
-      </a>
-      <a
-        class="group flex min-h-24 flex-col items-center justify-center rounded-2xl bg-tertiary-container p-3 text-center text-on-tertiary shadow-sm transition-all hover:opacity-95 active:scale-95"
-        href="#wishlist"
-      >
-        <span
-          class="mb-1.5 grid size-8 place-items-center rounded-full bg-on-tertiary/15 transition-transform group-hover:scale-110"
-        >
-          <span
-            class="material-symbols-outlined text-xl [font-variation-settings:'FILL'_1]"
-            aria-hidden="true"
-          >
-            bookmark
-          </span>
-        </span>
-        <span class="text-label-sm leading-tight text-white">
-          {{ 'dashboard.stats.wishlistLabel' | transloco }}
-        </span>
-        <strong class="mt-0.5 text-label-sm font-bold text-white">
-          {{ 'dashboard.stats.wishlistCount' | transloco }}
-        </strong>
-      </a>
-    </nav>
-
-    <section
-      class="flex scroll-mt-24 flex-col gap-space-sm pt-space-xs"
-      id="reading"
-      aria-labelledby="reading-heading"
-    >
-      <div class="flex items-center justify-between gap-2">
-        <h2
-          class="m-0 flex items-center gap-2 font-sans text-headline-sm font-bold text-on-surface"
-          id="reading-heading"
-        >
-          <span class="material-symbols-outlined text-xl text-primary" aria-hidden="true"
+          <span class="material-symbols-outlined text-4xl text-primary" aria-hidden="true"
             >auto_stories</span
           >
-          {{ 'dashboard.sections.reading' | transloco }}
-        </h2>
-        <a
-          class="inline-flex min-h-10 shrink-0 items-center gap-1 text-label-md font-bold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          href="#reading"
-        >
-          {{ 'dashboard.sections.continueReading' | transloco }}
-          <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
-        </a>
-      </div>
-
-      <article
-        class="flex min-w-0 gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-card"
-      >
-        <img
-          class="h-36 w-24 shrink-0 rounded-lg object-cover shadow-md"
-          src="/images/books/fourth-wing.jpg"
-          [alt]="'dashboard.books.fourthWing.coverAlt' | transloco"
-          loading="lazy"
-        />
-        <div class="flex min-w-0 flex-1 flex-col justify-between gap-2">
-          <div class="flex min-w-0 flex-col">
-            <div class="flex items-start justify-between gap-1">
-              <h3
-                class="m-0 line-clamp-2 font-display text-title-book font-bold leading-tight text-on-surface"
-              >
-                {{ 'dashboard.books.fourthWing.title' | transloco }}
-              </h3>
-              <span
-                class="material-symbols-outlined shrink-0 text-xl text-tertiary-container [font-variation-settings:'FILL'_1]"
-                aria-hidden="true"
-              >
-                bookmark
-              </span>
-            </div>
-            <p class="m-0 text-body-sm font-medium text-on-surface-variant">
-              {{ 'dashboard.books.fourthWing.author' | transloco }}
-            </p>
-            <span
-              class="mt-1 w-fit rounded-full bg-tertiary-fixed px-2 py-0.5 text-label-sm font-bold text-on-tertiary-fixed-variant"
-            >
-              {{ 'dashboard.books.fourthWing.price' | transloco }}
-            </span>
-            <p class="mt-1 line-clamp-2 text-body-sm leading-snug text-on-surface-variant">
-              {{ 'dashboard.books.fourthWing.description' | transloco }}
-            </p>
-          </div>
-          <div class="mt-2 flex flex-col gap-1">
-            <div class="flex items-center justify-between text-label-sm font-bold">
-              <span class="text-on-surface-variant">
-                {{ 'dashboard.books.fourthWing.progress' | transloco: { current: 24, total: 39 } }}
-              </span>
-              <strong class="text-primary">
-                {{ 'dashboard.books.fourthWing.progressPercent' | transloco }}
-              </strong>
-            </div>
-            <div
-              class="h-2 w-full overflow-hidden rounded-full bg-surface-container-high"
-              role="progressbar"
-              [attr.aria-label]="
-                'dashboard.books.fourthWing.progressLabel'
-                  | transloco: { title: ('dashboard.books.fourthWing.title' | transloco) }
-              "
-              aria-valuenow="68"
-              aria-valuemin="0"
-              aria-valuemax="100"
-            >
-              <div class="h-full w-[68%] rounded-full bg-primary-container"></div>
-            </div>
-          </div>
-        </div>
-      </article>
-    </section>
-
-    <section
-      class="flex scroll-mt-24 flex-col gap-space-sm pt-space-xs"
-      id="completed-books"
-      aria-labelledby="completed-heading"
-    >
-      <div class="flex items-center justify-between gap-2">
-        <h2
-          class="m-0 flex items-center gap-2 font-sans text-headline-sm font-bold text-on-surface"
-          id="completed-heading"
-        >
-          <span
-            class="grid size-5 place-items-center rounded-full bg-secondary-container text-on-secondary-container"
+          <h2 class="mt-2 font-display text-headline-md text-on-surface">
+            {{ 'dashboard.empty.title' | transloco }}
+          </h2>
+          <p class="mx-auto max-w-md text-body-md text-on-surface-variant">
+            {{ 'dashboard.empty.description' | transloco }}
+          </p>
+          <a
+            class="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-container px-5 text-label-md font-bold text-white"
+            routerLink="/books/new"
           >
-            <span class="material-symbols-outlined text-sm" aria-hidden="true">check</span>
-          </span>
-          {{ 'dashboard.sections.recentlyRead' | transloco }}
-        </h2>
-        <a
-          class="inline-flex min-h-10 shrink-0 items-center gap-1 text-label-md font-bold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          href="#completed-books"
-        >
-          {{ 'dashboard.sections.viewAll' | transloco }}
-          <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
-        </a>
-      </div>
-
-      <article
-        class="flex min-w-0 gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-card"
-      >
-        <img
-          class="h-36 w-24 shrink-0 rounded-lg object-cover shadow-md"
-          src="/images/books/evelyn-hugo.jpg"
-          [alt]="'dashboard.books.evelynHugo.coverAlt' | transloco"
-          loading="lazy"
-        />
-        <div class="flex min-w-0 flex-1 flex-col justify-between gap-2">
-          <div class="flex min-w-0 flex-col">
-            <h3
-              class="m-0 line-clamp-2 font-display text-title-book font-bold leading-tight text-on-surface"
-            >
-              {{ 'dashboard.books.evelynHugo.title' | transloco }}
-            </h3>
-            <p class="m-0 mt-0.5 text-body-sm font-medium text-on-surface-variant">
-              {{ 'dashboard.books.evelynHugo.author' | transloco }}
-            </p>
-            <span
-              class="mt-1 w-fit rounded-full bg-secondary-container px-2 py-0.5 text-label-sm font-bold text-on-secondary-container"
-            >
-              {{ 'dashboard.books.evelynHugo.price' | transloco }}
-            </span>
-            <p class="mt-1 line-clamp-2 text-body-sm leading-snug text-on-surface-variant">
-              {{ 'dashboard.books.evelynHugo.description' | transloco }}
-            </p>
-          </div>
-          <div class="mt-2 flex items-center justify-between gap-1">
-            <div
-              class="flex items-center gap-0.5 text-accent-gold"
-              [attr.aria-label]="'dashboard.rating.label' | transloco: { stars: 5 }"
-            >
-              <span
-                class="material-symbols-outlined text-[17px] [font-variation-settings:'FILL'_1]"
-                aria-hidden="true"
-                >star</span
+            <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+            {{ 'navigation.addBook' | transloco }}
+          </a>
+          <p class="mt-4 text-body-sm text-on-surface-variant">
+            {{ 'dashboard.localStorageNotice' | transloco }}
+          </p>
+        </section>
+      } @else {
+        @if (currentlyReading()[0]; as book) {
+          <section class="flex flex-col gap-space-sm pt-space-xs" aria-labelledby="reading-heading">
+            <div class="flex items-center justify-between gap-2">
+              <h2
+                class="m-0 flex items-center gap-2 font-sans text-headline-sm font-bold text-on-surface"
+                id="reading-heading"
               >
-              <span
-                class="material-symbols-outlined text-[17px] [font-variation-settings:'FILL'_1]"
-                aria-hidden="true"
-                >star</span
+                <span class="material-symbols-outlined text-xl text-primary" aria-hidden="true"
+                  >auto_stories</span
+                >
+                {{ 'dashboard.sections.reading' | transloco }}
+              </h2>
+              <a
+                class="inline-flex min-h-10 shrink-0 items-center gap-1 text-label-md font-bold text-primary hover:underline"
+                routerLink="/library"
               >
-              <span
-                class="material-symbols-outlined text-[17px] [font-variation-settings:'FILL'_1]"
-                aria-hidden="true"
-                >star</span
-              >
-              <span
-                class="material-symbols-outlined text-[17px] [font-variation-settings:'FILL'_1]"
-                aria-hidden="true"
-                >star</span
-              >
-              <span
-                class="material-symbols-outlined text-[17px] [font-variation-settings:'FILL'_1]"
-                aria-hidden="true"
-                >star</span
-              >
-              <strong class="ml-1 text-label-sm text-on-surface">
-                {{ 'dashboard.rating.value' | transloco }}
-              </strong>
+                {{ 'dashboard.sections.viewAll' | transloco }}
+                <span class="material-symbols-outlined text-base" aria-hidden="true"
+                  >arrow_forward</span
+                >
+              </a>
             </div>
-            <button
-              class="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full bg-surface-container px-2.5 py-1 text-label-sm font-bold text-primary transition-colors hover:bg-primary-fixed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              type="button"
-            >
-              <span class="material-symbols-outlined text-[15px]" aria-hidden="true"
-                >rate_review</span
-              >
-              {{ 'dashboard.rating.review' | transloco }}
-            </button>
-          </div>
-        </div>
-      </article>
-    </section>
+            <app-book-preview [book]="book" [showProgress]="true" />
+          </section>
+        }
 
-    <section
-      class="flex scroll-mt-24 flex-col gap-space-sm pt-space-xs"
-      id="wishlist"
-      aria-labelledby="wishlist-heading"
-    >
-      <div class="flex items-center justify-between gap-2">
-        <h2
-          class="m-0 flex items-center gap-2 font-sans text-headline-sm font-bold text-on-surface"
-          id="wishlist-heading"
-        >
-          <span class="material-symbols-outlined text-xl text-tertiary" aria-hidden="true"
-            >bookmarks</span
+        @if (recentlyRead()[0]; as book) {
+          <section
+            class="flex flex-col gap-space-sm pt-space-xs"
+            aria-labelledby="completed-heading"
           >
-          {{ 'dashboard.sections.wishlist' | transloco }}
-        </h2>
-        <a
-          class="inline-flex min-h-10 shrink-0 items-center gap-1 text-label-md font-bold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          href="#wishlist"
-        >
-          {{ 'dashboard.sections.viewAll' | transloco }}
-          <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
-        </a>
-      </div>
+            <div class="flex items-center justify-between gap-2">
+              <h2
+                class="m-0 flex items-center gap-2 font-sans text-headline-sm font-bold text-on-surface"
+                id="completed-heading"
+              >
+                <span
+                  class="grid size-5 place-items-center rounded-full bg-secondary-container text-on-secondary-container"
+                >
+                  <span class="material-symbols-outlined text-sm" aria-hidden="true">check</span>
+                </span>
+                {{ 'dashboard.sections.recentlyRead' | transloco }}
+              </h2>
+              <a
+                class="inline-flex min-h-10 shrink-0 items-center gap-1 text-label-md font-bold text-primary hover:underline"
+                routerLink="/library"
+              >
+                {{ 'dashboard.sections.viewAll' | transloco }}
+                <span class="material-symbols-outlined text-base" aria-hidden="true"
+                  >arrow_forward</span
+                >
+              </a>
+            </div>
+            <app-book-preview [book]="book" />
+          </section>
+        }
 
-      <article
-        class="flex min-w-0 gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-card"
-      >
-        <img
-          class="h-36 w-24 shrink-0 rounded-lg object-cover shadow-md"
-          src="/images/books/better-than-the-movies.jpg"
-          [alt]="'dashboard.books.betterThanTheMovies.coverAlt' | transloco"
-          loading="lazy"
-        />
-        <div class="flex min-w-0 flex-1 flex-col justify-between gap-2">
-          <div class="flex min-w-0 flex-col">
-            <h3
-              class="m-0 line-clamp-2 font-display text-title-book font-bold leading-tight text-on-surface"
-            >
-              {{ 'dashboard.books.betterThanTheMovies.title' | transloco }}
-            </h3>
-            <p class="m-0 mt-0.5 text-body-sm font-medium text-on-surface-variant">
-              {{ 'dashboard.books.betterThanTheMovies.author' | transloco }}
-            </p>
-            <span
-              class="mt-1 w-fit rounded-full bg-tertiary-fixed px-2 py-0.5 text-label-sm font-bold text-on-tertiary-fixed-variant"
-            >
-              {{ 'dashboard.books.betterThanTheMovies.price' | transloco }}
-            </span>
-            <p class="mt-1 line-clamp-2 text-body-sm leading-snug text-on-surface-variant">
-              {{ 'dashboard.books.betterThanTheMovies.description' | transloco }}
-            </p>
-          </div>
-          <div class="flex items-center justify-between gap-1 pt-1">
-            <span class="text-label-sm text-on-surface-variant">
-              {{ 'dashboard.wishlist.added' | transloco: { days: 2 } }}
-            </span>
-            <button
-              class="inline-flex min-h-8 shrink-0 items-center gap-1 rounded-full px-3 py-1 text-label-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              [class.bg-surface-container-high]="!isSaved()"
-              [class.text-on-surface]="!isSaved()"
-              [class.bg-tertiary-fixed]="isSaved()"
-              [class.text-on-tertiary-container]="isSaved()"
-              type="button"
-              [attr.aria-pressed]="isSaved()"
-              (click)="toggleSaved()"
-            >
-              <span class="material-symbols-outlined text-base" aria-hidden="true">bookmark</span>
-              {{ (isSaved() ? 'dashboard.wishlist.saved' : 'dashboard.wishlist.mark') | transloco }}
-            </button>
-          </div>
-        </div>
-      </article>
-    </section>
+        @if (wantToRead()[0]; as book) {
+          <section
+            class="flex flex-col gap-space-sm pt-space-xs"
+            aria-labelledby="wishlist-heading"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <h2
+                class="m-0 flex items-center gap-2 font-sans text-headline-sm font-bold text-on-surface"
+                id="wishlist-heading"
+              >
+                <span class="material-symbols-outlined text-xl text-tertiary" aria-hidden="true"
+                  >bookmarks</span
+                >
+                {{ 'dashboard.sections.wishlist' | transloco }}
+              </h2>
+              <a
+                class="inline-flex min-h-10 shrink-0 items-center gap-1 text-label-md font-bold text-primary hover:underline"
+                routerLink="/library"
+              >
+                {{ 'dashboard.sections.viewAll' | transloco }}
+                <span class="material-symbols-outlined text-base" aria-hidden="true"
+                  >arrow_forward</span
+                >
+              </a>
+            </div>
+            <app-book-preview [book]="book" />
+          </section>
+        }
+        <p class="m-0 text-center text-body-sm text-on-surface-variant">
+          {{ 'dashboard.localStorageNotice' | transloco }}
+        </p>
+      }
+    }
   </div>
 </main>
-
-<nav
-  class="fixed inset-x-0 bottom-0 z-50 grid h-[calc(4.25rem+env(safe-area-inset-bottom,0px))] grid-cols-4 items-center bg-surface-container-lowest/90 px-gutter pb-[env(safe-area-inset-bottom,0px)] shadow-navigation backdrop-blur-xl"
-  [attr.aria-label]="'dashboard.navigation.label' | transloco"
->
-  <a
-    class="mx-auto flex min-h-11 min-w-14 flex-col items-center justify-center rounded-full px-space-md py-1.5 text-label-sm text-on-primary-fixed transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    href="#start"
-    aria-current="page"
-  >
-    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_stories</span>
-    <span class="mt-0.5">{{ 'dashboard.navigation.start' | transloco }}</span>
-  </a>
-  <a
-    class="mx-auto flex min-h-11 min-w-14 flex-col items-center justify-center rounded-full px-space-md py-1.5 text-label-sm text-navigation-inactive transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    href="#reading"
-  >
-    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">local_library</span>
-    <span class="mt-0.5">{{ 'dashboard.navigation.library' | transloco }}</span>
-  </a>
-  <a
-    class="mx-auto flex min-h-11 min-w-14 flex-col items-center justify-center rounded-full px-space-md py-1.5 text-label-sm text-navigation-inactive transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    href="#wishlist"
-  >
-    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">bookmark_add</span>
-    <span class="mt-0.5">{{ 'dashboard.navigation.add' | transloco }}</span>
-  </a>
-  <a
-    class="mx-auto flex min-h-11 min-w-14 flex-col items-center justify-center rounded-full px-space-md py-1.5 text-label-sm text-navigation-inactive transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-    href="#profile"
-    id="profile"
-  >
-    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">account_circle</span>
-    <span class="mt-0.5">{{ 'dashboard.navigation.profile' | transloco }}</span>
-  </a>
-</nav>

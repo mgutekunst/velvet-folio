@@ -1,0 +1,18 @@
+@if (url() && !failed()) {
+  <img
+    class="h-36 w-24 shrink-0 rounded-lg object-cover shadow-md"
+    [src]="url()"
+    [alt]="'books.coverAlt' | transloco: { title: title() }"
+    loading="lazy"
+    referrerpolicy="no-referrer"
+    (error)="failed.set(true)"
+  />
+} @else {
+  <div
+    class="grid h-36 w-24 shrink-0 place-items-center rounded-lg bg-primary-fixed text-primary shadow-md"
+    role="img"
+    [attr.aria-label]="'books.placeholderCover' | transloco: { title: title() }"
+  >
+    <span class="material-symbols-outlined text-3xl" aria-hidden="true">menu_book</span>
+  </div>
+}

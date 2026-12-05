@@ -1,0 +1,70 @@
+<a
+  class="fixed left-2 top-2 z-[100] -translate-y-[160%] rounded-lg bg-on-surface px-4 py-3 text-white focus:translate-y-0"
+  href="#main-content"
+>
+  {{ 'navigation.skipLink' | transloco }}
+</a>
+<header
+  class="fixed inset-x-0 top-0 z-50 bg-surface/85 pt-[env(safe-area-inset-top,0px)] shadow-[0_1px_8px_rgba(0,0,0,0.03)] backdrop-blur-xl"
+>
+  <div class="mx-auto flex h-16 w-full max-w-[67.5rem] items-center justify-between px-gutter">
+    <a
+      class="flex min-w-0 items-center gap-space-sm text-inherit no-underline"
+      routerLink="/"
+      [attr.aria-label]="'navigation.homeLabel' | transloco"
+    >
+      <img
+        class="size-8 shrink-0 object-contain"
+        src="/images/brand/velvet-folio-logo.jpg"
+        alt=""
+      />
+      <span class="flex min-w-0 flex-col">
+        <span
+          class="truncate font-display text-xl font-bold leading-tight tracking-tight text-primary"
+          >Velvet Folio</span
+        >
+        <span
+          class="text-[11px] font-extrabold uppercase leading-none tracking-widest text-on-surface-variant"
+          >{{ 'navigation.brandline' | transloco }}</span
+        >
+      </span>
+    </a>
+    <a
+      class="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-primary-container px-4 text-label-sm font-bold text-white transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      routerLink="/books/new"
+    >
+      <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+      {{ 'navigation.addBook' | transloco }}
+    </a>
+  </div>
+</header>
+<nav
+  class="fixed inset-x-0 bottom-0 z-50 grid h-[calc(4.25rem+env(safe-area-inset-bottom,0px))] grid-cols-3 items-center bg-surface-container-lowest/90 px-gutter pb-[env(safe-area-inset-bottom,0px)] shadow-navigation backdrop-blur-xl"
+  [attr.aria-label]="'navigation.label' | transloco"
+>
+  <a
+    class="mx-auto flex min-h-11 min-w-16 flex-col items-center justify-center rounded-full px-3 py-1.5 text-label-sm text-navigation-inactive transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    routerLink="/"
+    routerLinkActive="bg-primary-fixed text-on-primary-fixed"
+    [routerLinkActiveOptions]="{ exact: true }"
+  >
+    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">auto_stories</span>
+    <span class="mt-0.5">{{ 'navigation.home' | transloco }}</span>
+  </a>
+  <a
+    class="mx-auto flex min-h-11 min-w-16 flex-col items-center justify-center rounded-full px-3 py-1.5 text-label-sm text-navigation-inactive transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    routerLink="/library"
+    routerLinkActive="bg-primary-fixed text-on-primary-fixed"
+  >
+    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">local_library</span>
+    <span class="mt-0.5">{{ 'navigation.library' | transloco }}</span>
+  </a>
+  <a
+    class="mx-auto flex min-h-11 min-w-16 flex-col items-center justify-center rounded-full px-3 py-1.5 text-label-sm text-navigation-inactive transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    routerLink="/books/new"
+    routerLinkActive="bg-primary-fixed text-on-primary-fixed"
+  >
+    <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add_circle</span>
+    <span class="mt-0.5">{{ 'navigation.add' | transloco }}</span>
+  </a>
+</nav>

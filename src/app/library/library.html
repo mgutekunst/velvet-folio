@@ -1,0 +1,148 @@
+<app-navigation />
+
+<main
+  class="min-h-dvh bg-surface px-gutter pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:px-gutter-desktop"
+  id="main-content"
+>
+  <div class="mx-auto flex w-full max-w-[54rem] flex-col gap-space-lg">
+    <header class="flex items-end justify-between gap-space-md">
+      <div>
+        <p class="m-0 text-label-sm font-extrabold uppercase tracking-widest text-tertiary">
+          {{ 'library.eyebrow' | transloco }}
+        </p>
+        <h1
+          class="m-0 font-display text-headline-lg-mobile font-semibold text-on-surface md:text-headline-lg"
+        >
+          {{ 'library.title' | transloco }}
+        </h1>
+      </div>
+      <a
+        class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary-container px-4 text-label-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        routerLink="/books/new"
+      >
+        <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+        {{ 'navigation.addBook' | transloco }}
+      </a>
+    </header>
+    <p class="m-0 text-body-sm text-on-surface-variant">
+      {{ 'dashboard.localStorageNotice' | transloco }}
+    </p>
+
+    @if (store.booksResource.error()) {
+      <div
+        class="rounded-xl border border-error/30 bg-error-container p-space-md text-on-error-container"
+        role="alert"
+      >
+        <p class="m-0 text-body-sm">{{ 'books.errors.load' | transloco }}</p>
+        <button
+          class="mt-2 min-h-10 rounded-full bg-on-error-container px-4 text-label-sm font-bold text-white"
+          type="button"
+          (click)="store.retry()"
+        >
+          {{ 'books.errors.retry' | transloco }}
+        </button>
+      </div>
+    } @else if (store.booksResource.isLoading()) {
+      <p
+        class="m-0 rounded-2xl bg-surface-container-lowest p-space-lg text-body-md text-on-surface-variant"
+        role="status"
+      >
+        {{ 'common.loading' | transloco }}
+      </p>
+    } @else if (store.isEmpty()) {
+      <section
+        class="rounded-2xl bg-surface-container-lowest p-space-lg text-center shadow-card md:p-space-2xl"
+      >
+        <span class="material-symbols-outlined text-4xl text-primary" aria-hidden="true"
+          >shelves</span
+        >
+        <h2 class="mt-2 font-display text-headline-md text-on-surface">
+          {{ 'library.empty.title' | transloco }}
+        </h2>
+        <p class="mx-auto max-w-md text-body-md text-on-surface-variant">
+          {{ 'library.empty.description' | transloco }}
+        </p>
+        <a
+          class="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-primary-container px-5 text-label-md font-bold text-white"
+          routerLink="/books/new"
+        >
+          <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
+          {{ 'navigation.addBook' | transloco }}
+        </a>
+      </section>
+    } @else {
+      <div
+        class="flex flex-wrap gap-space-xs"
+        role="group"
+        [attr.aria-label]="'library.filters.label' | transloco"
+      >
+        @for (filterOption of filters; track filterOption) {
+          <button
+            class="min-h-10 rounded-full border px-4 text-label-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            [class.border-primary]="filter() === filterOption"
+            [class.bg-primary-fixed]="filter() === filterOption"
+            [class.text-on-primary-fixed]="filter() === filterOption"
+            [class.border-outline-variant]="filter() !== filterOption"
+            [class.bg-surface-container-lowest]="filter() !== filterOption"
+            [class.text-on-surface-variant]="filter() !== filterOption"
+            type="button"
+            [attr.aria-pressed]="filter() === filterOption"
+            (click)="filter.set(filterOption)"
+          >
+            {{ statusKey(filterOption) | transloco }}
+          </button>
+        }
+      </div>
+
+      @if (filteredBooks().length === 0) {
+        <p
+          class="m-0 rounded-2xl bg-surface-container-lowest p-space-lg text-body-md text-on-surface-variant"
+        >
+          {{ 'library.filters.noResults' | transloco }}
+        </p>
+      } @else {
+        <div class="flex flex-col gap-space-sm">
+          @for (book of filteredBooks(); track book.id) {
+            <article
+              class="flex min-w-0 gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-card"
+            >
+              <app-book-cover [url]="book.coverUrl" [title]="book.title" />
+              <div class="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                <div>
+                  <span
+                    class="inline-flex rounded-full bg-surface-container px-2.5 py-1 text-label-sm font-bold text-on-surface-variant"
+                  >
+                    {{ 'books.status.' + book.status | transloco }}
+                  </span>
+                  <h2 class="mt-2 font-display text-title-book text-on-surface">
+                    {{ book.title }}
+                  </h2>
+                  @if (book.author) {
+                    <p class="m-0 mt-0.5 text-body-sm text-on-surface-variant">{{ book.author }}</p>
+                  }
+                </div>
+                @if (book.currentPage !== undefined && book.totalPages !== undefined) {
+                  <p class="m-0 text-label-sm font-bold text-primary">
+                    {{
+                      'books.progress.summary'
+                        | transloco: { current: book.currentPage, total: book.totalPages }
+                    }}
+                  </p>
+                }
+                <a
+                  class="inline-flex min-h-9 w-fit items-center gap-1 rounded-full bg-primary-fixed px-3 text-label-sm font-bold text-on-primary-fixed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  [routerLink]="['/books', book.id, 'reading']"
+                >
+                  {{ 'library.updateReading' | transloco }}
+                  <span class="material-symbols-outlined text-base" aria-hidden="true"
+                    >arrow_forward</span
+                  >
+                </a>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    }
+  </div>
+</main>

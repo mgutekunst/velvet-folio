@@ -1,0 +1,61 @@
+<article
+  class="flex min-w-0 gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-card"
+>
+  <app-book-cover [url]="book().coverUrl" [title]="book().title" />
+  <div class="flex min-w-0 flex-1 flex-col justify-between gap-2">
+    <div class="min-w-0">
+      <span
+        class="inline-flex rounded-full bg-surface-container px-2.5 py-1 text-label-sm font-bold text-on-surface-variant"
+      >
+        {{ 'books.status.' + book().status | transloco }}
+      </span>
+      <h3 class="mt-2 line-clamp-2 font-display text-title-book font-bold text-on-surface">
+        {{ book().title }}
+      </h3>
+      @if (book().author) {
+        <p class="m-0 mt-0.5 text-body-sm font-medium text-on-surface-variant">
+          {{ book().author }}
+        </p>
+      }
+    </div>
+
+    @if (showProgress() && getProgress(book()) !== undefined) {
+      <div class="flex flex-col gap-1">
+        <div class="flex items-center justify-between text-label-sm font-bold">
+          <span class="text-on-surface-variant">
+            {{
+              'books.progress.summary'
+                | transloco: { current: book().currentPage, total: book().totalPages }
+            }}
+          </span>
+          <strong class="text-primary">{{ getProgress(book()) }}%</strong>
+        </div>
+        <div
+          class="h-2 w-full overflow-hidden rounded-full bg-surface-container-high"
+          role="progressbar"
+          [attr.aria-label]="'books.progress.label' | transloco: { title: book().title }"
+          [attr.aria-valuenow]="getProgress(book())"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <div
+            class="h-full rounded-full bg-primary-container"
+            [style.width.%]="getProgress(book())"
+          ></div>
+        </div>
+      </div>
+    } @else if (showProgress() && missingProgressKey()) {
+      <p class="m-0 rounded-lg bg-primary-fixed px-3 py-2 text-body-sm text-on-primary-fixed">
+        {{ missingProgressKey() | transloco }}
+      </p>
+    }
+
+    <a
+      class="inline-flex min-h-9 w-fit items-center gap-1 rounded-full bg-primary-fixed px-3 text-label-sm font-bold text-on-primary-fixed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      [routerLink]="['/books', book().id, 'reading']"
+    >
+      {{ 'library.updateReading' | transloco }}
+      <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+    </a>
+  </div>
+</article>

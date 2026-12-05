@@ -2,12 +2,12 @@ import { DOCUMENT } from '@angular/common';
 import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
+import { RouterOutlet } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
-import { Dashboard } from './dashboard/dashboard';
 
 @Component({
   selector: 'app-root',
-  imports: [Dashboard],
+  imports: [RouterOutlet],
   templateUrl: './app.html',
 })
 export class App {
