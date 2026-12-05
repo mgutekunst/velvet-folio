@@ -1,0 +1,86 @@
+{
+  "app": {
+    "title": "Home | Velvet Folio"
+  },
+  "dashboard": {
+    "skipLink": "Skip to content",
+    "brand": {
+      "homeLabel": "Velvet Folio home",
+      "start": "Home",
+      "profileLabel": "Profile"
+    },
+    "status": {
+      "offline": "Ready offline",
+      "streak": "{{days}}-day reading streak"
+    },
+    "quote": {
+      "label": "Thought of the day",
+      "text": "Every page opens a new world.",
+      "source": "A thought for today"
+    },
+    "greeting": {
+      "title": "Hello, Nele!",
+      "question": "What would you like to do today?",
+      "favoriteLabel": "Mark Nele as a favorite"
+    },
+    "stats": {
+      "readingLabel": "Currently reading",
+      "readingCount": "2 books",
+      "readLabel": "Read",
+      "readCount": "18 books",
+      "wishlistLabel": "Want to read",
+      "wishlistCount": "34 books"
+    },
+    "sections": {
+      "reading": "Currently reading",
+      "continueReading": "Continue reading",
+      "recentlyRead": "Recently read",
+      "viewAll": "View all",
+      "wishlist": "My wishlist"
+    },
+    "books": {
+      "fourthWing": {
+        "title": "Fourth Wing",
+        "author": "Rebecca Yarros",
+        "coverAlt": "Book cover of Fourth Wing",
+        "price": "€16.99",
+        "description": "Violet Sorrengail is a young woman who defies every deadly rule of the Riders Quadrant...",
+        "progress": "Chapter {{current}} of {{total}}",
+        "progressLabel": "Reading progress for {{title}}",
+        "progressPercent": "68%"
+      },
+      "evelynHugo": {
+        "title": "The Seven Husbands of Evelyn Hugo",
+        "author": "Taylor Jenkins Reid",
+        "coverAlt": "Book cover of The Seven Husbands of Evelyn Hugo",
+        "price": "€12.99",
+        "description": "A glamorous Hollywood icon, a life full of secrets and scandalous truths."
+      },
+      "betterThanTheMovies": {
+        "title": "Better Than the Movies",
+        "author": "Lynn Painter",
+        "coverAlt": "Book cover of Better Than the Movies",
+        "price": "€14.00",
+        "description": "Romance, chaos, and an unforgettable summer full of movie quotes and butterflies..."
+      }
+    },
+    "rating": {
+      "label": "Rating: {{stars}} out of {{stars}} stars",
+      "value": "5.0",
+      "review": "Review"
+    },
+    "wishlist": {
+      "added": "Added {{days}} days ago",
+      "mark": "Save",
+      "saved": "Saved"
+    },
+    "navigation": {
+      "label": "Main navigation",
+      "listsLabel": "Book lists",
+      "start": "Home",
+      "library": "Library",
+      "add": "Add",
+      "profile": "Profile"
+    }
+  }
+}

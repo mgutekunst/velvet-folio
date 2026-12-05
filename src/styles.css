@@ -124,8 +124,7 @@
   --vf-space-section-max: 1.75rem;
   --vf-space-navigation-clearance: 5rem;
 
-  --vf-shadow-card:
-    0 4px 20px -2px rgb(46 42 54 / 5%), 0 2px 6px -1px rgb(46 42 54 / 3%);
+  --vf-shadow-card: 0 4px 20px -2px rgb(46 42 54 / 5%), 0 2px 6px -1px rgb(46 42 54 / 3%);
   --vf-shadow-overlay: 0 12px 32px -4px rgb(46 42 54 / 8%);
   --vf-shadow-navigation: 0 -4px 16px rgb(46 42 54 / 4%);
   --vf-navigation-backdrop-blur: 12px;

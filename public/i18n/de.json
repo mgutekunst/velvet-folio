@@ -1,0 +1,86 @@
+{
+  "app": {
+    "title": "Startseite | Velvet Folio"
+  },
+  "dashboard": {
+    "skipLink": "Zum Inhalt springen",
+    "brand": {
+      "homeLabel": "Velvet Folio Startseite",
+      "start": "Start",
+      "profileLabel": "Profilansicht"
+    },
+    "status": {
+      "offline": "Offline bereit",
+      "streak": "Lesetag {{days}} in Folge"
+    },
+    "quote": {
+      "label": "Gedanke des Tages",
+      "text": "Jede Seite öffnet eine neue Welt.",
+      "source": "Ein Gedanke für heute"
+    },
+    "greeting": {
+      "title": "Hallo Nele!",
+      "question": "Was möchtest du heute tun?",
+      "favoriteLabel": "Nele als Favoritin markieren"
+    },
+    "stats": {
+      "readingLabel": "Was ich lese",
+      "readingCount": "2 Bücher",
+      "readLabel": "Gelesen",
+      "readCount": "18 Bücher",
+      "wishlistLabel": "Lesen möchte",
+      "wishlistCount": "34 Bücher"
+    },
+    "sections": {
+      "reading": "Was ich gerade lese",
+      "continueReading": "Weiterlesen",
+      "recentlyRead": "Zuletzt gelesen",
+      "viewAll": "Alle anzeigen",
+      "wishlist": "Meine Wunschliste"
+    },
+    "books": {
+      "fourthWing": {
+        "title": "Fourth Wing",
+        "author": "Rebecca Yarros",
+        "coverAlt": "Buchcover von Fourth Wing",
+        "price": "16,99 €",
+        "description": "Violet Sorrengail, eine junge Frau, die sich gegen alle tödlichen Regeln stellt am Reiter-Quadranten...",
+        "progress": "Kapitel {{current}} von {{total}}",
+        "progressLabel": "Lesefortschritt für {{title}}",
+        "progressPercent": "68 %"
+      },
+      "evelynHugo": {
+        "title": "The Seven Husbands of Evelyn Hugo",
+        "author": "Taylor Jenkins Reid",
+        "coverAlt": "Buchcover von The Seven Husbands of Evelyn Hugo",
+        "price": "12,99 €",
+        "description": "Eine glamouröse Hollywood-Ikone, ein Leben voller Geheimnisse und skandalöser Wahrheiten."
+      },
+      "betterThanTheMovies": {
+        "title": "Better Than the Movies",
+        "author": "Lynn Painter",
+        "coverAlt": "Buchcover von Better Than the Movies",
+        "price": "14,00 €",
+        "description": "Romantik, Chaos und ein unvergessliches Sommergefühl voller Filmzitate und Herzklopfen..."
+      }
+    },
+    "rating": {
+      "label": "Bewertung: {{stars}} von {{stars}} Sternen",
+      "value": "5,0",
+      "review": "Bewerten"
+    },
+    "wishlist": {
+      "added": "Hinzugefügt vor {{days}} Tagen",
+      "mark": "Merken",
+      "saved": "Gemerkt"
+    },
+    "navigation": {
+      "label": "Hauptnavigation",
+      "listsLabel": "Bücherlisten",
+      "start": "Start",
+      "library": "Bibliothek",
+      "add": "Hinzufügen",
+      "profile": "Profil"
+    }
+  }
+}
