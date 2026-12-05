@@ -1,86 +1,116 @@
 {
   "app": {
-    "title": "Home | Velvet Folio"
+    "title": "Velvet Folio"
+  },
+  "common": {
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "loading": "Loading your library…",
+    "confirmDiscard": "Discard your unsaved changes?"
+  },
+  "navigation": {
+    "skipLink": "Skip to content",
+    "homeLabel": "Velvet Folio home",
+    "brandline": "Your reading corner",
+    "addBook": "Add book",
+    "label": "Main navigation",
+    "home": "Home",
+    "library": "Library",
+    "add": "Add"
   },
   "dashboard": {
-    "skipLink": "Skip to content",
-    "brand": {
-      "homeLabel": "Velvet Folio home",
-      "start": "Home",
-      "profileLabel": "Profile"
-    },
-    "status": {
-      "offline": "Ready offline",
-      "streak": "{{days}}-day reading streak"
+    "eyebrow": "Your reading corner",
+    "greeting": {
+      "title": "A little space for books",
+      "question": "What would you like to read next?"
     },
     "quote": {
-      "label": "Thought of the day",
+      "label": "A thought for today",
       "text": "Every page opens a new world.",
       "source": "A thought for today"
     },
-    "greeting": {
-      "title": "Hello, Nele!",
-      "question": "What would you like to do today?",
-      "favoriteLabel": "Mark Nele as a favorite"
-    },
     "stats": {
-      "readingLabel": "Currently reading",
-      "readingCount": "2 books",
-      "readLabel": "Read",
-      "readCount": "18 books",
-      "wishlistLabel": "Want to read",
-      "wishlistCount": "34 books"
+      "label": "Books by reading state",
+      "bookCount": "{count, plural, =0 {No books} one {# book} other {# books}}"
     },
     "sections": {
       "reading": "Currently reading",
-      "continueReading": "Continue reading",
       "recentlyRead": "Recently read",
       "viewAll": "View all",
-      "wishlist": "My wishlist"
+      "wishlist": "Want to read"
     },
-    "books": {
-      "fourthWing": {
-        "title": "Fourth Wing",
-        "author": "Rebecca Yarros",
-        "coverAlt": "Book cover of Fourth Wing",
-        "price": "€16.99",
-        "description": "Violet Sorrengail is a young woman who defies every deadly rule of the Riders Quadrant...",
-        "progress": "Chapter {{current}} of {{total}}",
-        "progressLabel": "Reading progress for {{title}}",
-        "progressPercent": "68%"
-      },
-      "evelynHugo": {
-        "title": "The Seven Husbands of Evelyn Hugo",
-        "author": "Taylor Jenkins Reid",
-        "coverAlt": "Book cover of The Seven Husbands of Evelyn Hugo",
-        "price": "€12.99",
-        "description": "A glamorous Hollywood icon, a life full of secrets and scandalous truths."
-      },
-      "betterThanTheMovies": {
-        "title": "Better Than the Movies",
-        "author": "Lynn Painter",
-        "coverAlt": "Book cover of Better Than the Movies",
-        "price": "€14.00",
-        "description": "Romance, chaos, and an unforgettable summer full of movie quotes and butterflies..."
-      }
+    "empty": {
+      "title": "Your library starts here",
+      "description": "Add a book to keep your reading in one calm, cozy place."
     },
-    "rating": {
-      "label": "Rating: {{stars}} out of {{stars}} stars",
-      "value": "5.0",
-      "review": "Review"
+    "localStorageNotice": "Your library is stored in this browser on this device. It does not sync or back up; clearing browser data may erase it."
+  },
+  "library": {
+    "pageTitle": "Library | Velvet Folio",
+    "eyebrow": "Your collection",
+    "title": "My library",
+    "filters": {
+      "label": "Filter books by reading state",
+      "all": "All books",
+      "noResults": "There are no books in this reading state yet."
     },
-    "wishlist": {
-      "added": "Added {{days}} days ago",
-      "mark": "Save",
-      "saved": "Saved"
+    "empty": {
+      "title": "Your shelves are waiting",
+      "description": "Add your first book and it will appear here."
     },
-    "navigation": {
-      "label": "Main navigation",
-      "listsLabel": "Book lists",
-      "start": "Home",
-      "library": "Library",
-      "add": "Add",
-      "profile": "Profile"
+    "updateReading": "Update reading"
+  },
+  "books": {
+    "backToLibrary": "Back to library",
+    "coverAlt": "Cover of {{title}}",
+    "placeholderCover": "Placeholder cover for {{title}}",
+    "status": {
+      "want-to-read": "Want to read",
+      "currently-reading": "Currently reading",
+      "read": "Read"
+    },
+    "fields": {
+      "title": "Title *",
+      "author": "Author (optional)",
+      "coverUrl": "Cover image URL (optional)",
+      "coverHelp": "Use an HTTPS image link. It appears when online; a placeholder is shown offline or if it fails to load.",
+      "status": "Reading state",
+      "currentPage": "Current page (optional)",
+      "totalPages": "Total pages (optional)"
+    },
+    "add": {
+      "pageTitle": "Add a book | Velvet Folio",
+      "title": "Add a book",
+      "subtitle": "Start with what you know. You can update its reading state and progress later.",
+      "submit": "Add to library"
+    },
+    "update": {
+      "pageTitle": "Update reading | Velvet Folio",
+      "title": "Update your reading",
+      "submit": "Save changes",
+      "notFound": "This book is not in your library."
+    },
+    "progress": {
+      "summary": "Page {{current}} of {{total}}",
+      "label": "Reading progress for {{title}}"
+    },
+    "progressHint": {
+      "missingTotal": "Add the total page count to show reading progress.",
+      "missingCurrent": "Add your current page to show reading progress."
+    },
+    "validation": {
+      "emptyTitle": "Enter a book title.",
+      "titleTooLong": "Book titles must be 200 characters or fewer.",
+      "authorTooLong": "Author names must be 160 characters or fewer.",
+      "invalid-total": "Total pages must be a whole number greater than zero.",
+      "invalid-current": "Current page must be a whole number zero or greater.",
+      "current-exceeds-total": "Current page cannot be greater than total pages.",
+      "coverUrl": "Enter a valid HTTPS image URL."
+    },
+    "errors": {
+      "load": "Your library could not be opened. Your saved books have not been changed.",
+      "save": "This book could not be saved. Your changes are still on this form; please try again.",
+      "retry": "Try again"
     }
   }
 }

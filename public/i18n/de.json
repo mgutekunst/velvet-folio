@@ -1,86 +1,116 @@
 {
   "app": {
-    "title": "Startseite | Velvet Folio"
+    "title": "Velvet Folio"
+  },
+  "common": {
+    "cancel": "Abbrechen",
+    "saving": "Wird gespeichert…",
+    "loading": "Bibliothek wird geladen…",
+    "confirmDiscard": "Ungespeicherte Änderungen verwerfen?"
+  },
+  "navigation": {
+    "skipLink": "Zum Inhalt springen",
+    "homeLabel": "Velvet-Folio-Startseite",
+    "brandline": "Deine Leseecke",
+    "addBook": "Buch hinzufügen",
+    "label": "Hauptnavigation",
+    "home": "Start",
+    "library": "Bibliothek",
+    "add": "Hinzufügen"
   },
   "dashboard": {
-    "skipLink": "Zum Inhalt springen",
-    "brand": {
-      "homeLabel": "Velvet Folio Startseite",
-      "start": "Start",
-      "profileLabel": "Profilansicht"
-    },
-    "status": {
-      "offline": "Offline bereit",
-      "streak": "Lesetag {{days}} in Folge"
+    "eyebrow": "Deine Leseecke",
+    "greeting": {
+      "title": "Ein kleines Zuhause für Bücher",
+      "question": "Worauf hast du als Nächstes Lust?"
     },
     "quote": {
-      "label": "Gedanke des Tages",
+      "label": "Ein Gedanke für heute",
       "text": "Jede Seite öffnet eine neue Welt.",
       "source": "Ein Gedanke für heute"
     },
-    "greeting": {
-      "title": "Hallo Nele!",
-      "question": "Was möchtest du heute tun?",
-      "favoriteLabel": "Nele als Favoritin markieren"
-    },
     "stats": {
-      "readingLabel": "Was ich lese",
-      "readingCount": "2 Bücher",
-      "readLabel": "Gelesen",
-      "readCount": "18 Bücher",
-      "wishlistLabel": "Lesen möchte",
-      "wishlistCount": "34 Bücher"
+      "label": "Bücher nach Lesestatus",
+      "bookCount": "{count, plural, =0 {Keine Bücher} one {# Buch} other {# Bücher}}"
     },
     "sections": {
       "reading": "Was ich gerade lese",
-      "continueReading": "Weiterlesen",
       "recentlyRead": "Zuletzt gelesen",
       "viewAll": "Alle anzeigen",
-      "wishlist": "Meine Wunschliste"
+      "wishlist": "Möchte ich lesen"
     },
-    "books": {
-      "fourthWing": {
-        "title": "Fourth Wing",
-        "author": "Rebecca Yarros",
-        "coverAlt": "Buchcover von Fourth Wing",
-        "price": "16,99 €",
-        "description": "Violet Sorrengail, eine junge Frau, die sich gegen alle tödlichen Regeln stellt am Reiter-Quadranten...",
-        "progress": "Kapitel {{current}} von {{total}}",
-        "progressLabel": "Lesefortschritt für {{title}}",
-        "progressPercent": "68 %"
-      },
-      "evelynHugo": {
-        "title": "The Seven Husbands of Evelyn Hugo",
-        "author": "Taylor Jenkins Reid",
-        "coverAlt": "Buchcover von The Seven Husbands of Evelyn Hugo",
-        "price": "12,99 €",
-        "description": "Eine glamouröse Hollywood-Ikone, ein Leben voller Geheimnisse und skandalöser Wahrheiten."
-      },
-      "betterThanTheMovies": {
-        "title": "Better Than the Movies",
-        "author": "Lynn Painter",
-        "coverAlt": "Buchcover von Better Than the Movies",
-        "price": "14,00 €",
-        "description": "Romantik, Chaos und ein unvergessliches Sommergefühl voller Filmzitate und Herzklopfen..."
-      }
+    "empty": {
+      "title": "Hier beginnt deine Bibliothek",
+      "description": "Füge ein Buch hinzu und behalte deine Lektüre an einem gemütlichen Ort im Blick."
     },
-    "rating": {
-      "label": "Bewertung: {{stars}} von {{stars}} Sternen",
-      "value": "5,0",
-      "review": "Bewerten"
+    "localStorageNotice": "Deine Bibliothek wird in diesem Browser auf diesem Gerät gespeichert. Sie wird nicht synchronisiert oder gesichert; beim Löschen der Browserdaten kann sie verloren gehen."
+  },
+  "library": {
+    "pageTitle": "Bibliothek | Velvet Folio",
+    "eyebrow": "Deine Sammlung",
+    "title": "Meine Bibliothek",
+    "filters": {
+      "label": "Bücher nach Lesestatus filtern",
+      "all": "Alle Bücher",
+      "noResults": "In diesem Lesestatus gibt es noch keine Bücher."
     },
-    "wishlist": {
-      "added": "Hinzugefügt vor {{days}} Tagen",
-      "mark": "Merken",
-      "saved": "Gemerkt"
+    "empty": {
+      "title": "Deine Regale warten schon",
+      "description": "Füge dein erstes Buch hinzu – es erscheint dann hier."
     },
-    "navigation": {
-      "label": "Hauptnavigation",
-      "listsLabel": "Bücherlisten",
-      "start": "Start",
-      "library": "Bibliothek",
-      "add": "Hinzufügen",
-      "profile": "Profil"
+    "updateReading": "Lesestatus ändern"
+  },
+  "books": {
+    "backToLibrary": "Zurück zur Bibliothek",
+    "coverAlt": "Cover von {{title}}",
+    "placeholderCover": "Platzhalter-Cover für {{title}}",
+    "status": {
+      "want-to-read": "Möchte ich lesen",
+      "currently-reading": "Lese ich gerade",
+      "read": "Gelesen"
+    },
+    "fields": {
+      "title": "Titel *",
+      "author": "Autor:in (optional)",
+      "coverUrl": "Cover-Bild-URL (optional)",
+      "coverHelp": "Verwende einen HTTPS-Bildlink. Das Bild erscheint online; offline oder bei einem Ladefehler wird ein Platzhalter angezeigt.",
+      "status": "Lesestatus",
+      "currentPage": "Aktuelle Seite (optional)",
+      "totalPages": "Seitenzahl (optional)"
+    },
+    "add": {
+      "pageTitle": "Buch hinzufügen | Velvet Folio",
+      "title": "Buch hinzufügen",
+      "subtitle": "Trage ein, was du weißt. Lesestatus und Fortschritt kannst du später ergänzen.",
+      "submit": "Zur Bibliothek hinzufügen"
+    },
+    "update": {
+      "pageTitle": "Lesestatus ändern | Velvet Folio",
+      "title": "Lesefortschritt ändern",
+      "submit": "Änderungen speichern",
+      "notFound": "Dieses Buch ist nicht in deiner Bibliothek."
+    },
+    "progress": {
+      "summary": "Seite {{current}} von {{total}}",
+      "label": "Lesefortschritt für {{title}}"
+    },
+    "progressHint": {
+      "missingTotal": "Ergänze die Seitenzahl, damit dein Lesefortschritt angezeigt werden kann.",
+      "missingCurrent": "Ergänze deine aktuelle Seite, damit dein Lesefortschritt angezeigt werden kann."
+    },
+    "validation": {
+      "emptyTitle": "Gib einen Buchtitel ein.",
+      "titleTooLong": "Buchtitel dürfen höchstens 200 Zeichen lang sein.",
+      "authorTooLong": "Namen von Autor:innen dürfen höchstens 160 Zeichen lang sein.",
+      "invalid-total": "Die Seitenzahl muss eine ganze Zahl größer als null sein.",
+      "invalid-current": "Die aktuelle Seite muss eine ganze Zahl ab null sein.",
+      "current-exceeds-total": "Die aktuelle Seite darf nicht größer als die Gesamtseitenzahl sein.",
+      "coverUrl": "Gib eine gültige HTTPS-Bild-URL ein."
+    },
+    "errors": {
+      "load": "Deine Bibliothek konnte nicht geöffnet werden. Gespeicherte Bücher wurden nicht geändert.",
+      "save": "Dieses Buch konnte nicht gespeichert werden. Deine Änderungen sind noch im Formular; bitte versuche es erneut.",
+      "retry": "Erneut versuchen"
     }
   }
 }
