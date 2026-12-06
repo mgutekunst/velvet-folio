@@ -1,6 +1,14 @@
 import { DOCUMENT } from '@angular/common';
 import { Component, computed, effect, inject, input, linkedSignal, output } from '@angular/core';
-import { FormField, form, maxLength, required, submit, validate } from '@angular/forms/signals';
+import {
+  FormField,
+  disabled,
+  form,
+  maxLength,
+  required,
+  submit,
+  validate,
+} from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BOOK_STATUSES, BookStatus, validateCoverUrl, validatePageValues } from '../book';
 
@@ -77,21 +85,25 @@ export class BookForm {
         ? { kind: pages, message: `books.validation.${pages}` }
         : undefined;
     });
+    disabled(path.currentPage, {
+      when: ({ valueOf }) => valueOf(path.status) === 'read',
+    });
     validate(path.currentPage, ({ value, valueOf }) => {
+      if (valueOf(path.status) === 'read') {
+        return undefined;
+      }
+
       const pages = validatePageValues(value(), valueOf(path.totalPages));
       return pages === 'invalid-current' || pages === 'current-exceeds-total'
         ? { kind: pages, message: `books.validation.${pages}` }
         : undefined;
     });
   });
-  private previousStatus: BookStatus | undefined;
 
   constructor() {
     effect(() => {
-      const { status, totalPages } = this.model();
-      const previousStatus = this.previousStatus;
-      this.previousStatus = status;
-      if (previousStatus === undefined || previousStatus === status || status !== 'read') {
+      const { status, totalPages, currentPage } = this.model();
+      if (status !== 'read') {
         return;
       }
 
@@ -99,8 +111,10 @@ export class BookForm {
       if (typeof pages === 'string' || pages.totalPages === undefined) {
         return;
       }
-      const currentPage = pages.totalPages.toString();
-      this.model.update((model) => ({ ...model, currentPage }));
+      const completedPage = pages.totalPages.toString();
+      if (currentPage !== completedPage) {
+        this.model.update((model) => ({ ...model, currentPage: completedPage }));
+      }
     });
   }
 
@@ -122,7 +136,8 @@ export class BookForm {
     event.preventDefault();
     await submit(this.bookForm, async () => {
       const model = this.model();
-      const pages = validatePageValues(model.currentPage, model.totalPages);
+      const currentPage = model.status === 'read' ? model.totalPages : model.currentPage;
+      const pages = validatePageValues(currentPage, model.totalPages);
       const coverUrl = validateCoverUrl(model.coverUrl);
       if (typeof pages === 'string' || coverUrl === null) {
         return;

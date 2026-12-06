@@ -77,6 +77,7 @@
       "coverHelp": "Verwende einen HTTPS-Bildlink. Das Bild erscheint online; offline oder bei einem Ladefehler wird ein Platzhalter angezeigt.",
       "status": "Lesestatus",
       "currentPage": "Aktuelle Seite (optional)",
+      "currentPageReadHelp": "„Gelesen“ bedeutet, dass das Buch abgeschlossen ist. Die aktuelle Seite entspricht der Seitenzahl. Wähle „Lese ich gerade“, um sie zu ändern.",
       "totalPages": "Seitenzahl (optional)"
     },
     "add": {

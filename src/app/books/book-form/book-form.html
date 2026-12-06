@@ -178,16 +178,34 @@
         autocomplete="off"
         [formField]="bookForm.currentPage"
         [attr.aria-invalid]="
-          bookForm.currentPage().touched() && bookForm.currentPage().errors().length ? 'true' : null
+          !bookForm.currentPage().disabled() &&
+          bookForm.currentPage().touched() &&
+          bookForm.currentPage().errors().length
+            ? 'true'
+            : null
         "
         [attr.aria-describedby]="
-          bookForm.currentPage().touched() && bookForm.currentPage().errors().length
-            ? fieldPrefix() + '-current-page-error'
-            : null
+          bookForm.currentPage().disabled()
+            ? fieldPrefix() + '-current-page-help'
+            : bookForm.currentPage().touched() && bookForm.currentPage().errors().length
+              ? fieldPrefix() + '-current-page-error'
+              : null
         "
         (input)="edited.emit()"
       />
-      @if (bookForm.currentPage().touched() && bookForm.currentPage().errors().length) {
+      @if (bookForm.currentPage().disabled()) {
+        <span
+          class="text-body-sm font-normal text-on-surface-variant"
+          [id]="fieldPrefix() + '-current-page-help'"
+        >
+          {{ 'books.fields.currentPageReadHelp' | transloco }}
+        </span>
+      }
+      @if (
+        !bookForm.currentPage().disabled() &&
+        bookForm.currentPage().touched() &&
+        bookForm.currentPage().errors().length
+      ) {
         <span
           class="text-body-sm font-normal text-error"
           [id]="fieldPrefix() + '-current-page-error'"

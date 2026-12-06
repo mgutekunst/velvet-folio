@@ -77,6 +77,7 @@
       "coverHelp": "Use an HTTPS image link. It appears when online; a placeholder is shown offline or if it fails to load.",
       "status": "Reading state",
       "currentPage": "Current page (optional)",
+      "currentPageReadHelp": "Read means this book is complete. Its current page follows total pages. Switch to Currently reading to change it.",
       "totalPages": "Total pages (optional)"
     },
     "add": {

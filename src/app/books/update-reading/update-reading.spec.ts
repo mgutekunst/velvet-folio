@@ -52,6 +52,8 @@ describe('UpdateReading', () => {
                   status: 'Reading state',
                   currentPage: 'Current page',
                   totalPages: 'Pages',
+                  currentPageReadHelp:
+                    'Read means this book is complete. Its current page follows total pages. Switch to Currently reading to change it.',
                 },
                 status: {
                   'want-to-read': 'Want to read',
@@ -59,6 +61,7 @@ describe('UpdateReading', () => {
                   read: 'Read',
                 },
                 validation: {
+                  'invalid-current': 'Current page must be a whole number zero or greater.',
                   'current-exceeds-total': 'Current page cannot exceed total pages.',
                 },
                 update: { title: 'Update reading', submit: 'Save changes' },
@@ -172,6 +175,77 @@ describe('UpdateReading', () => {
     expect(savedBook.currentPage).toBe(300);
     expect(savedBook.status).toBe('read');
     expect(savedBook.updatedAt).toEqual(expect.any(Number));
+  });
+
+  it('locks a completed page until the book is switched to Currently reading', async () => {
+    savedBook = { ...savedBook, status: 'read', currentPage: 10 };
+    const fixture = TestBed.createComponent(UpdateReading);
+    fixture.componentRef.setInput('id', 'book');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const currentPage = fixture.nativeElement.querySelector(
+      '#reading-current-page',
+    ) as HTMLInputElement;
+    const totalPages = fixture.nativeElement.querySelector(
+      '#reading-total-pages',
+    ) as HTMLInputElement;
+    const status = fixture.nativeElement.querySelector('#reading-status') as HTMLSelectElement;
+    const helper = fixture.nativeElement.querySelector(
+      '#reading-current-page-help',
+    ) as HTMLSpanElement;
+
+    expect(currentPage.disabled).toBe(true);
+    expect(currentPage.value).toBe('300');
+    expect(currentPage.getAttribute('aria-describedby')).toBe('reading-current-page-help');
+    expect(helper.textContent).toContain('Switch to Currently reading to change it.');
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'Current page cannot exceed total pages.',
+    );
+
+    totalPages.value = '350';
+    totalPages.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(currentPage.value).toBe('350');
+
+    status.value = 'currently-reading';
+    status.dispatchEvent(new Event('input'));
+    status.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(currentPage.disabled).toBe(false);
+    currentPage.value = '245';
+    currentPage.dispatchEvent(new Event('input'));
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+    await fixture.whenStable();
+
+    expect(savedBook.status).toBe('currently-reading');
+    expect(savedBook.currentPage).toBe(245);
+    expect(savedBook.totalPages).toBe(350);
+    expect(putCalls).toBe(1);
+  });
+
+  it('does not validate the disabled current page when a Read book has no page count', async () => {
+    savedBook = { ...savedBook, status: 'read', currentPage: 1.5, totalPages: undefined };
+    const fixture = TestBed.createComponent(UpdateReading);
+    fixture.componentRef.setInput('id', 'book');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+    await fixture.whenStable();
+
+    expect(savedBook.status).toBe('read');
+    expect(savedBook.currentPage).toBeUndefined();
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'Current page must be a whole number zero or greater.',
+    );
+    expect(putCalls).toBe(1);
   });
 
   it('shows a live error and blocks saving when current page exceeds total pages', async () => {
