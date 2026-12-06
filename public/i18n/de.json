@@ -59,7 +59,15 @@
       "description": "Füge dein erstes Buch hinzu – es erscheint dann hier."
     },
     "updateReading": "Lesestatus ändern",
-    "editBook": "Buch bearbeiten"
+    "editBook": "Buch bearbeiten",
+    "delete": {
+      "buttonLabel": "Buch löschen",
+      "title": "Buch entfernen?",
+      "confirmation": "Möchtest du „{{title}}“ wirklich aus deiner Bibliothek entfernen?",
+      "cancel": "Abbrechen",
+      "confirm": "Ja, löschen",
+      "deleting": "Wird gelöscht …"
+    }
   },
   "books": {
     "backToLibrary": "Zurück zur Bibliothek",
@@ -119,6 +127,7 @@
     "errors": {
       "load": "Deine Bibliothek konnte nicht geöffnet werden. Gespeicherte Bücher wurden nicht geändert.",
       "save": "Dieses Buch konnte nicht gespeichert werden. Deine Änderungen sind noch im Formular; bitte versuche es erneut.",
+      "delete": "Dieses Buch konnte nicht gelöscht werden. Bitte versuche es erneut.",
       "retry": "Erneut versuchen"
     }
   }

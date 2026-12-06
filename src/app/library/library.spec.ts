@@ -11,8 +11,14 @@ describe('Library', () => {
     { id: 'two', title: 'Finished book', status: 'read', createdAt: 2, completedAt: 3 },
     { id: 'three', title: 'Next book', status: 'want-to-read', createdAt: 4 },
   ];
+  let persistedBooks: Book[];
+  let deletedBookIds: string[];
+  let deleteFails: boolean;
 
   beforeEach(async () => {
+    persistedBooks = [...books];
+    deletedBookIds = [];
+    deleteFails = false;
     await TestBed.configureTestingModule({
       imports: [
         Library,
@@ -41,6 +47,14 @@ describe('Library', () => {
                 empty: { title: 'Empty', description: 'Add a book' },
                 updateReading: 'Update reading',
                 editBook: 'Edit book',
+                delete: {
+                  buttonLabel: 'Delete book',
+                  title: 'Remove this book?',
+                  confirmation: 'Are you sure you want to remove “{{title}}” from your library?',
+                  cancel: 'Cancel',
+                  confirm: 'Yes, remove',
+                  deleting: 'Removing…',
+                },
               },
               books: {
                 status: {
@@ -51,7 +65,11 @@ describe('Library', () => {
                 coverAlt: 'Cover of {{title}}',
                 placeholderCover: 'Placeholder {{title}}',
                 progress: { summary: 'Page {{current}} of {{total}}', label: 'Progress {{title}}' },
-                errors: { load: 'Load failed', retry: 'Try again' },
+                errors: {
+                  load: 'Load failed',
+                  delete: 'This book could not be removed. Please try again.',
+                  retry: 'Try again',
+                },
               },
               common: { loading: 'Loading' },
             },
@@ -78,6 +96,14 @@ describe('Library', () => {
                 empty: { title: 'Leer', description: 'Buch hinzufügen' },
                 updateReading: 'Lesestatus ändern',
                 editBook: 'Buch bearbeiten',
+                delete: {
+                  buttonLabel: 'Buch löschen',
+                  title: 'Buch entfernen?',
+                  confirmation: 'Möchtest du „{{title}}“ wirklich aus deiner Bibliothek entfernen?',
+                  cancel: 'Abbrechen',
+                  confirm: 'Ja, löschen',
+                  deleting: 'Wird gelöscht …',
+                },
               },
               books: {
                 status: {
@@ -91,7 +117,11 @@ describe('Library', () => {
                   summary: 'Seite {{current}} von {{total}}',
                   label: 'Fortschritt {{title}}',
                 },
-                errors: { load: 'Laden fehlgeschlagen', retry: 'Erneut versuchen' },
+                errors: {
+                  load: 'Laden fehlgeschlagen',
+                  delete: 'Dieses Buch konnte nicht gelöscht werden. Bitte versuche es erneut.',
+                  retry: 'Erneut versuchen',
+                },
               },
               common: { loading: 'Lädt' },
             },
@@ -103,7 +133,17 @@ describe('Library', () => {
         provideRouter([]),
         {
           provide: BookRepository,
-          useValue: { getAll: async () => books, put: async () => undefined },
+          useValue: {
+            getAll: async () => [...persistedBooks],
+            put: async () => undefined,
+            delete: async (id: string) => {
+              if (deleteFails) {
+                throw new Error('delete failed');
+              }
+              deletedBookIds.push(id);
+              persistedBooks = persistedBooks.filter((book) => book.id !== id);
+            },
+          },
         },
       ],
     }).compileComponents();
@@ -118,7 +158,10 @@ describe('Library', () => {
     expect(compiled.textContent).toContain('Next book');
     expect(compiled.querySelectorAll('article')).toHaveLength(3);
     expect(compiled.querySelector('a[href="/books/one/reading"]')).not.toBeNull();
-    expect(compiled.querySelector('a[href="/books/one/edit"]')).not.toBeNull();
+    expect(
+      compiled.querySelector('a[aria-label="Edit book"][href="/books/one/edit"]'),
+    ).not.toBeNull();
+    expect(compiled.querySelector('button[aria-label="Delete book"]')).not.toBeNull();
 
     const filter = [...compiled.querySelectorAll('button')].find(
       (button) => button.textContent?.trim() === 'Currently reading',
@@ -130,5 +173,73 @@ describe('Library', () => {
     expect(compiled.querySelectorAll('article')).toHaveLength(1);
     expect(compiled.textContent).toContain('Reading book');
     expect(compiled.textContent).not.toContain('Finished book');
+  });
+
+  it('only removes a book after confirmation', async () => {
+    const fixture = TestBed.createComponent(Library);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const dialog = compiled.querySelector('dialog')!;
+    dialog.showModal = () => dialog.setAttribute('open', '');
+    dialog.close = () => {
+      dialog.removeAttribute('open');
+      dialog.dispatchEvent(new Event('close'));
+    };
+
+    const readingBook = [...compiled.querySelectorAll('article')].find((article) =>
+      article.textContent?.includes('Reading book'),
+    )!;
+    readingBook.querySelector<HTMLButtonElement>('button[aria-label="Delete book"]')!.click();
+    fixture.detectChanges();
+
+    expect(dialog.open).toBe(true);
+    expect(dialog.textContent).toContain(
+      'Are you sure you want to remove “Reading book” from your library?',
+    );
+    expect(deletedBookIds).toEqual([]);
+
+    [...dialog.querySelectorAll('button')]
+      .find((button) => button.textContent?.trim() === 'Yes, remove')
+      ?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(deletedBookIds).toEqual(['one']);
+    expect(compiled.querySelectorAll('article')).toHaveLength(2);
+    expect(dialog.open).toBe(false);
+  });
+
+  it('keeps the confirmation open and reports a delete error', async () => {
+    deleteFails = true;
+    const fixture = TestBed.createComponent(Library);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const dialog = compiled.querySelector('dialog')!;
+    dialog.showModal = () => dialog.setAttribute('open', '');
+    dialog.close = () => {
+      dialog.removeAttribute('open');
+      dialog.dispatchEvent(new Event('close'));
+    };
+
+    const readingBook = [...compiled.querySelectorAll('article')].find((article) =>
+      article.textContent?.includes('Reading book'),
+    )!;
+    readingBook.querySelector<HTMLButtonElement>('button[aria-label="Delete book"]')!.click();
+    fixture.detectChanges();
+    [...dialog.querySelectorAll('button')]
+      .find((button) => button.textContent?.trim() === 'Yes, remove')
+      ?.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('[role="alert"]')?.textContent).toContain(
+      'This book could not be removed. Please try again.',
+    );
+    expect(compiled.querySelectorAll('article')).toHaveLength(3);
   });
 });

@@ -59,7 +59,15 @@
       "description": "Add your first book and it will appear here."
     },
     "updateReading": "Update reading",
-    "editBook": "Edit book"
+    "editBook": "Edit book",
+    "delete": {
+      "buttonLabel": "Delete book",
+      "title": "Remove this book?",
+      "confirmation": "Are you sure you want to remove “{{title}}” from your library?",
+      "cancel": "Cancel",
+      "confirm": "Yes, remove",
+      "deleting": "Removing…"
+    }
   },
   "books": {
     "backToLibrary": "Back to library",
@@ -119,6 +127,7 @@
     "errors": {
       "load": "Your library could not be opened. Your saved books have not been changed.",
       "save": "This book could not be saved. Your changes are still on this form; please try again.",
+      "delete": "This book could not be removed. Please try again.",
       "retry": "Try again"
     }
   }
