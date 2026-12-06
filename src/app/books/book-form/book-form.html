@@ -1,0 +1,272 @@
+<header class="flex flex-col gap-1">
+  <button
+    class="w-fit text-label-md font-bold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    type="button"
+    (click)="cancel()"
+  >
+    {{ 'books.backToLibrary' | transloco }}
+  </button>
+  <h1
+    class="m-0 font-display text-headline-lg-mobile font-semibold text-on-surface md:text-headline-lg"
+  >
+    {{
+      (mode() === 'add'
+        ? 'books.add.title'
+        : mode() === 'edit'
+          ? 'books.edit.title'
+          : 'books.update.title'
+      ) | transloco
+    }}
+  </h1>
+  @if (mode() === 'add' || mode() === 'edit') {
+    <p class="m-0 text-body-md text-on-surface-variant">
+      {{ (mode() === 'add' ? 'books.add.subtitle' : 'books.edit.subtitle') | transloco }}
+    </p>
+  }
+</header>
+
+<form
+  novalidate
+  class="flex flex-col gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-card md:p-space-lg"
+  (submit)="save($event)"
+>
+  @if (mode() === 'reading') {
+    <div>
+      <h2 class="m-0 font-display text-headline-md text-on-surface">{{ initialValue().title }}</h2>
+      @if (initialValue().author) {
+        <p class="m-0 mt-1 text-body-sm text-on-surface-variant">{{ initialValue().author }}</p>
+      }
+    </div>
+  }
+
+  @if (mode() !== 'reading') {
+    <label
+      class="flex flex-col gap-1.5 text-label-md font-bold text-on-surface"
+      [for]="fieldPrefix() + '-title'"
+    >
+      {{ 'books.fields.title' | transloco }}
+      <input
+        class="min-h-12 rounded-xl border border-outline-variant bg-surface px-3 text-body-md font-normal text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        [id]="fieldPrefix() + '-title'"
+        [formField]="bookForm.title"
+        [attr.aria-invalid]="
+          bookForm.title().touched() && bookForm.title().errors().length ? 'true' : null
+        "
+        [attr.aria-describedby]="
+          bookForm.title().touched() && bookForm.title().errors().length
+            ? fieldPrefix() + '-title-error'
+            : null
+        "
+        (input)="edited.emit()"
+        autocomplete="off"
+        [attr.aria-required]="true"
+      />
+      @if (bookForm.title().touched() && bookForm.title().errors().length) {
+        <span class="text-body-sm font-normal text-error" [id]="fieldPrefix() + '-title-error'">
+          {{ bookForm.title().errors()[0].message | transloco }}
+        </span>
+      }
+    </label>
+
+    <label
+      class="flex flex-col gap-1.5 text-label-md font-bold text-on-surface"
+      [for]="fieldPrefix() + '-author'"
+    >
+      {{ 'books.fields.author' | transloco }}
+      <input
+        class="min-h-12 rounded-xl border border-outline-variant bg-surface px-3 text-body-md font-normal text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        [id]="fieldPrefix() + '-author'"
+        [formField]="bookForm.author"
+        [attr.aria-invalid]="
+          bookForm.author().touched() && bookForm.author().errors().length ? 'true' : null
+        "
+        [attr.aria-describedby]="
+          bookForm.author().touched() && bookForm.author().errors().length
+            ? fieldPrefix() + '-author-error'
+            : null
+        "
+        (input)="edited.emit()"
+        autocomplete="off"
+      />
+      @if (bookForm.author().touched() && bookForm.author().errors().length) {
+        <span class="text-body-sm font-normal text-error" [id]="fieldPrefix() + '-author-error'">
+          {{ bookForm.author().errors()[0].message | transloco }}
+        </span>
+      }
+    </label>
+
+    <label
+      class="flex flex-col gap-1.5 text-label-md font-bold text-on-surface"
+      [for]="fieldPrefix() + '-cover-url'"
+    >
+      {{ 'books.fields.coverUrl' | transloco }}
+      <input
+        class="min-h-12 rounded-xl border border-outline-variant bg-surface px-3 text-body-md font-normal text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        [id]="fieldPrefix() + '-cover-url'"
+        type="text"
+        inputmode="url"
+        [formField]="bookForm.coverUrl"
+        [attr.aria-invalid]="
+          bookForm.coverUrl().touched() && bookForm.coverUrl().errors().length ? 'true' : null
+        "
+        [attr.aria-describedby]="
+          fieldPrefix() +
+          '-cover-help' +
+          (bookForm.coverUrl().touched() && bookForm.coverUrl().errors().length
+            ? ' ' + fieldPrefix() + '-cover-error'
+            : '')
+        "
+        (input)="edited.emit()"
+        autocomplete="url"
+        placeholder="https://"
+      />
+      <span
+        class="text-body-sm font-normal text-on-surface-variant"
+        [id]="fieldPrefix() + '-cover-help'"
+      >
+        {{ 'books.fields.coverHelp' | transloco }}
+      </span>
+      @if (bookForm.coverUrl().touched() && bookForm.coverUrl().errors().length) {
+        <span class="text-body-sm font-normal text-error" [id]="fieldPrefix() + '-cover-error'">
+          {{ bookForm.coverUrl().errors()[0].message | transloco }}
+        </span>
+      }
+    </label>
+  }
+
+  <label
+    class="flex flex-col gap-1.5 text-label-md font-bold text-on-surface"
+    [for]="fieldPrefix() + '-status'"
+  >
+    {{ 'books.fields.status' | transloco }}
+    <select
+      class="min-h-12 rounded-xl border border-outline-variant bg-surface px-3 text-body-md font-normal text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+      [id]="fieldPrefix() + '-status'"
+      [formField]="bookForm.status"
+      [attr.aria-invalid]="
+        bookForm.status().touched() && bookForm.status().errors().length ? 'true' : null
+      "
+      [attr.aria-describedby]="
+        bookForm.status().touched() && bookForm.status().errors().length
+          ? fieldPrefix() + '-status-error'
+          : null
+      "
+      (change)="edited.emit()"
+    >
+      @for (bookStatus of statuses; track bookStatus) {
+        <option [value]="bookStatus">{{ 'books.status.' + bookStatus | transloco }}</option>
+      }
+    </select>
+    @if (bookForm.status().touched() && bookForm.status().errors().length) {
+      <span class="text-body-sm font-normal text-error" [id]="fieldPrefix() + '-status-error'">
+        {{ bookForm.status().errors()[0].message | transloco }}
+      </span>
+    }
+  </label>
+
+  <div class="grid grid-cols-1 gap-space-md sm:grid-cols-2">
+    <label
+      class="flex flex-col gap-1.5 text-label-md font-bold text-on-surface"
+      [for]="fieldPrefix() + '-current-page'"
+    >
+      {{ 'books.fields.currentPage' | transloco }}
+      <input
+        class="min-h-12 rounded-xl border border-outline-variant bg-surface px-3 text-body-md font-normal text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        [id]="fieldPrefix() + '-current-page'"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        [formField]="bookForm.currentPage"
+        [attr.aria-invalid]="
+          bookForm.currentPage().touched() && bookForm.currentPage().errors().length ? 'true' : null
+        "
+        [attr.aria-describedby]="
+          bookForm.currentPage().touched() && bookForm.currentPage().errors().length
+            ? fieldPrefix() + '-current-page-error'
+            : null
+        "
+        (input)="edited.emit()"
+      />
+      @if (bookForm.currentPage().touched() && bookForm.currentPage().errors().length) {
+        <span
+          class="text-body-sm font-normal text-error"
+          [id]="fieldPrefix() + '-current-page-error'"
+        >
+          {{ bookForm.currentPage().errors()[0].message | transloco }}
+        </span>
+      }
+    </label>
+    <label
+      class="flex flex-col gap-1.5 text-label-md font-bold text-on-surface"
+      [for]="fieldPrefix() + '-total-pages'"
+    >
+      {{ 'books.fields.totalPages' | transloco }}
+      <input
+        class="min-h-12 rounded-xl border border-outline-variant bg-surface px-3 text-body-md font-normal text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        [id]="fieldPrefix() + '-total-pages'"
+        type="text"
+        inputmode="numeric"
+        autocomplete="off"
+        [formField]="bookForm.totalPages"
+        [attr.aria-invalid]="
+          bookForm.totalPages().touched() && bookForm.totalPages().errors().length ? 'true' : null
+        "
+        [attr.aria-describedby]="
+          bookForm.totalPages().touched() && bookForm.totalPages().errors().length
+            ? fieldPrefix() + '-total-pages-error'
+            : null
+        "
+        (input)="edited.emit()"
+      />
+      @if (bookForm.totalPages().touched() && bookForm.totalPages().errors().length) {
+        <span
+          class="text-body-sm font-normal text-error"
+          [id]="fieldPrefix() + '-total-pages-error'"
+        >
+          {{ bookForm.totalPages().errors()[0].message | transloco }}
+        </span>
+      }
+    </label>
+  </div>
+
+  @if (missingPageHint(); as hint) {
+    <p class="m-0 rounded-xl bg-primary-fixed px-3 py-2 text-body-sm text-on-primary-fixed">
+      {{ hint | transloco }}
+    </p>
+  }
+
+  @if (saveError(); as error) {
+    <p
+      class="m-0 rounded-xl bg-error-container px-3 py-2 text-body-sm text-on-error-container"
+      role="alert"
+    >
+      {{ error | transloco }}
+    </p>
+  }
+
+  <div class="flex flex-wrap justify-end gap-space-sm pt-space-xs">
+    <button
+      class="min-h-11 rounded-full border border-secondary-border px-5 text-label-md font-bold text-on-surface transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      type="button"
+      (click)="cancel()"
+    >
+      {{ 'common.cancel' | transloco }}
+    </button>
+    <button
+      class="min-h-11 rounded-full bg-primary-container px-5 text-label-md font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+      type="submit"
+      [disabled]="bookForm().submitting() || saving()"
+    >
+      {{
+        (bookForm().submitting() || saving()
+          ? 'common.saving'
+          : mode() === 'add'
+            ? 'books.add.submit'
+            : mode() === 'edit'
+              ? 'books.edit.submit'
+              : 'books.update.submit'
+        ) | transloco
+      }}
+    </button>
+  </div>
+</form>

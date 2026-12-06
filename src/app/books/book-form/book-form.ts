@@ -1,0 +1,152 @@
+import { DOCUMENT } from '@angular/common';
+import { Component, computed, effect, inject, input, linkedSignal, output } from '@angular/core';
+import { FormField, form, maxLength, required, submit, validate } from '@angular/forms/signals';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { BOOK_STATUSES, BookStatus, validateCoverUrl, validatePageValues } from '../book';
+
+export interface BookFormValue {
+  title: string;
+  author?: string;
+  coverUrl?: string;
+  status: BookStatus;
+  currentPage?: number;
+  totalPages?: number;
+}
+
+interface BookFormModel {
+  title: string;
+  author: string;
+  coverUrl: string;
+  status: BookStatus;
+  currentPage: string;
+  totalPages: string;
+}
+
+function toModel(value: BookFormValue): BookFormModel {
+  return {
+    title: value.title,
+    author: value.author ?? '',
+    coverUrl: value.coverUrl ?? '',
+    status: value.status,
+    currentPage: value.currentPage?.toString() ?? '',
+    totalPages: value.totalPages?.toString() ?? '',
+  };
+}
+
+@Component({
+  selector: 'app-book-form',
+  imports: [FormField, TranslocoPipe],
+  templateUrl: './book-form.html',
+  host: { class: 'flex flex-col gap-space-lg' },
+})
+export class BookForm {
+  private readonly document = inject(DOCUMENT);
+  private readonly transloco = inject(TranslocoService);
+
+  readonly mode = input<'add' | 'reading' | 'edit'>('add');
+  readonly initialValue = input<BookFormValue>({ title: '', status: 'want-to-read' });
+  readonly saveError = input<string | undefined>();
+  readonly saving = input(false);
+  readonly saved = output<BookFormValue>();
+  readonly edited = output<void>();
+  readonly cancelled = output<void>();
+
+  protected readonly statuses = BOOK_STATUSES;
+  protected readonly fieldPrefix = computed(() => (this.mode() === 'reading' ? 'reading' : 'book'));
+  private readonly model = linkedSignal(() => toModel(this.initialValue()));
+  protected readonly bookForm = form(this.model, (path) => {
+    required(path.title, { message: 'books.validation.emptyTitle' });
+    validate(path.title, ({ value }) =>
+      value().trim() ? undefined : { kind: 'whitespace', message: 'books.validation.emptyTitle' },
+    );
+    maxLength(path.title, 200, { message: 'books.validation.titleTooLong' });
+    maxLength(path.author, 160, { message: 'books.validation.authorTooLong' });
+    validate(path.coverUrl, ({ value }) =>
+      validateCoverUrl(value()) === null
+        ? { kind: 'invalid-cover', message: 'books.validation.coverUrl' }
+        : undefined,
+    );
+    validate(path.status, ({ value }) =>
+      BOOK_STATUSES.includes(value())
+        ? undefined
+        : { kind: 'invalid-status', message: 'books.validation.status' },
+    );
+    validate(path.totalPages, ({ value }) => {
+      const pages = validatePageValues('', value());
+      return pages === 'invalid-total'
+        ? { kind: pages, message: `books.validation.${pages}` }
+        : undefined;
+    });
+    validate(path.currentPage, ({ value, valueOf }) => {
+      const pages = validatePageValues(value(), valueOf(path.totalPages));
+      return pages === 'invalid-current' || pages === 'current-exceeds-total'
+        ? { kind: pages, message: `books.validation.${pages}` }
+        : undefined;
+    });
+  });
+  private previousStatus: BookStatus | undefined;
+
+  constructor() {
+    effect(() => {
+      const { status, totalPages } = this.model();
+      const previousStatus = this.previousStatus;
+      this.previousStatus = status;
+      if (previousStatus === undefined || previousStatus === status || status !== 'read') {
+        return;
+      }
+
+      const pages = validatePageValues('', totalPages);
+      if (typeof pages === 'string' || pages.totalPages === undefined) {
+        return;
+      }
+      const currentPage = pages.totalPages.toString();
+      this.model.update((model) => ({ ...model, currentPage }));
+    });
+  }
+
+  protected missingPageHint(): string | undefined {
+    const model = this.model();
+    if (model.status !== 'currently-reading') {
+      return undefined;
+    }
+    if (!model.totalPages.trim()) {
+      return 'books.progressHint.missingTotal';
+    }
+    if (!model.currentPage.trim()) {
+      return 'books.progressHint.missingCurrent';
+    }
+    return undefined;
+  }
+
+  protected async save(event: SubmitEvent): Promise<void> {
+    event.preventDefault();
+    await submit(this.bookForm, async () => {
+      const model = this.model();
+      const pages = validatePageValues(model.currentPage, model.totalPages);
+      const coverUrl = validateCoverUrl(model.coverUrl);
+      if (typeof pages === 'string' || coverUrl === null) {
+        return;
+      }
+
+      this.saved.emit({
+        title: model.title.trim(),
+        ...(model.author.trim() ? { author: model.author.trim() } : {}),
+        ...(coverUrl ? { coverUrl } : {}),
+        status: model.status,
+        ...(pages.currentPage === undefined ? {} : { currentPage: pages.currentPage }),
+        ...(pages.totalPages === undefined ? {} : { totalPages: pages.totalPages }),
+      });
+    });
+  }
+
+  protected cancel(): void {
+    if (
+      this.bookForm().dirty() &&
+      this.document.defaultView &&
+      !this.document.defaultView.confirm(this.transloco.translate('common.confirmDiscard'))
+    ) {
+      return;
+    }
+    this.cancelled.emit();
+  }
+}

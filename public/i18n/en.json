@@ -58,7 +58,8 @@
       "title": "Your shelves are waiting",
       "description": "Add your first book and it will appear here."
     },
-    "updateReading": "Update reading"
+    "updateReading": "Update reading",
+    "editBook": "Edit book"
   },
   "books": {
     "backToLibrary": "Back to library",
@@ -90,6 +91,12 @@
       "submit": "Save changes",
       "notFound": "This book is not in your library."
     },
+    "edit": {
+      "pageTitle": "Edit book | Velvet Folio",
+      "title": "Edit book details",
+      "subtitle": "Update the details and reading progress for this book.",
+      "submit": "Save changes"
+    },
     "progress": {
       "summary": "Page {{current}} of {{total}}",
       "label": "Reading progress for {{title}}"
@@ -105,7 +112,8 @@
       "invalid-total": "Total pages must be a whole number greater than zero.",
       "invalid-current": "Current page must be a whole number zero or greater.",
       "current-exceeds-total": "Current page cannot be greater than total pages.",
-      "coverUrl": "Enter a valid HTTPS image URL."
+      "coverUrl": "Enter a valid HTTPS image URL.",
+      "status": "Choose a reading state."
     },
     "errors": {
       "load": "Your library could not be opened. Your saved books have not been changed.",
