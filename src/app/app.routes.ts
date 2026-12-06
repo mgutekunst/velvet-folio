@@ -15,6 +15,13 @@ export const routes: Routes = [
     path: 'books/:id/reading',
     loadComponent: () =>
       import('./books/update-reading/update-reading').then((module) => module.UpdateReading),
+    data: { formMode: 'reading' },
+  },
+  {
+    path: 'books/:id/edit',
+    loadComponent: () =>
+      import('./books/update-reading/update-reading').then((module) => module.UpdateReading),
+    data: { formMode: 'edit' },
   },
   { path: '**', redirectTo: '' },
 ];

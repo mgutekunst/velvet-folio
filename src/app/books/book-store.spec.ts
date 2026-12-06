@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { Book } from './book';
 import { BookRepository } from './book-repository';
 import { BookStore } from './book-store';
+import { vi } from 'vitest';
 
 describe('BookStore', () => {
   it('does not publish an unsaved book when IndexedDB persistence fails', async () => {
@@ -29,6 +30,39 @@ describe('BookStore', () => {
 
     expect(saved).toBe(false);
     expect(store.books()).toEqual([]);
+  });
+
+  it('stamps every persisted and published book with its latest update time', async () => {
+    const savedBooks: Book[] = [];
+    const repository = {
+      getAll: async (): Promise<Book[]> => [],
+      put: async (book: Book): Promise<void> => {
+        savedBooks.push(book);
+      },
+    };
+
+    await TestBed.configureTestingModule({
+      providers: [{ provide: BookRepository, useValue: repository }],
+    }).compileComponents();
+
+    const store = TestBed.inject(BookStore);
+    await TestBed.inject(ApplicationRef).whenStable();
+    const book: Book = {
+      id: 'book',
+      title: 'A Book',
+      status: 'want-to-read',
+      createdAt: 1,
+    };
+    const now = vi.spyOn(Date, 'now').mockReturnValueOnce(100).mockReturnValueOnce(200);
+
+    expect(await store.save(book)).toBe(true);
+    expect(savedBooks[0].updatedAt).toBe(100);
+    expect(store.books()[0].updatedAt).toBe(100);
+
+    expect(await store.save({ ...book, title: 'Edited title' })).toBe(true);
+    expect(savedBooks[1].updatedAt).toBe(200);
+    expect(store.books()[0].updatedAt).toBe(200);
+    now.mockRestore();
   });
 
   it('surfaces a library load error instead of returning an empty library', async () => {

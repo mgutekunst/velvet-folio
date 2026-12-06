@@ -58,7 +58,8 @@
       "title": "Deine Regale warten schon",
       "description": "Füge dein erstes Buch hinzu – es erscheint dann hier."
     },
-    "updateReading": "Lesestatus ändern"
+    "updateReading": "Lesestatus ändern",
+    "editBook": "Buch bearbeiten"
   },
   "books": {
     "backToLibrary": "Zurück zur Bibliothek",
@@ -76,6 +77,7 @@
       "coverHelp": "Verwende einen HTTPS-Bildlink. Das Bild erscheint online; offline oder bei einem Ladefehler wird ein Platzhalter angezeigt.",
       "status": "Lesestatus",
       "currentPage": "Aktuelle Seite (optional)",
+      "currentPageReadHelp": "„Gelesen“ bedeutet, dass das Buch abgeschlossen ist. Die aktuelle Seite entspricht der Seitenzahl. Wähle „Lese ich gerade“, um sie zu ändern.",
       "totalPages": "Seitenzahl (optional)"
     },
     "add": {
@@ -89,6 +91,12 @@
       "title": "Lesefortschritt ändern",
       "submit": "Änderungen speichern",
       "notFound": "Dieses Buch ist nicht in deiner Bibliothek."
+    },
+    "edit": {
+      "pageTitle": "Buch bearbeiten | Velvet Folio",
+      "title": "Buchdetails bearbeiten",
+      "subtitle": "Passe die Details und den Lesefortschritt dieses Buchs an.",
+      "submit": "Änderungen speichern"
     },
     "progress": {
       "summary": "Seite {{current}} von {{total}}",
@@ -105,7 +113,8 @@
       "invalid-total": "Die Seitenzahl muss eine ganze Zahl größer als null sein.",
       "invalid-current": "Die aktuelle Seite muss eine ganze Zahl ab null sein.",
       "current-exceeds-total": "Die aktuelle Seite darf nicht größer als die Gesamtseitenzahl sein.",
-      "coverUrl": "Gib eine gültige HTTPS-Bild-URL ein."
+      "coverUrl": "Gib eine gültige HTTPS-Bild-URL ein.",
+      "status": "Wähle einen Lesestatus aus."
     },
     "errors": {
       "load": "Deine Bibliothek konnte nicht geöffnet werden. Gespeicherte Bücher wurden nicht geändert.",

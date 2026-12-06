@@ -24,16 +24,17 @@ export class BookStore {
       return false;
     }
 
+    const savedBook = { ...book, updatedAt: Date.now() };
     try {
-      await this.repository.put(book);
+      await this.repository.put(savedBook);
       this.booksResource.update((books) => {
         const currentBooks = books ?? [];
-        const existingIndex = currentBooks.findIndex((entry) => entry.id === book.id);
+        const existingIndex = currentBooks.findIndex((entry) => entry.id === savedBook.id);
         if (existingIndex < 0) {
-          return [...currentBooks, book];
+          return [...currentBooks, savedBook];
         }
 
-        return currentBooks.map((entry) => (entry.id === book.id ? book : entry));
+        return currentBooks.map((entry) => (entry.id === savedBook.id ? savedBook : entry));
       });
       return true;
     } catch {

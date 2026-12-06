@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { vi } from 'vitest';
 import { Book } from '../book';
 import { BookRepository } from '../book-repository';
 import { AddBook } from './add-book';
@@ -63,10 +64,13 @@ describe('AddBook', () => {
                 },
                 validation: {
                   emptyTitle: 'Enter a book title.',
+                  titleTooLong: 'Title too long.',
+                  authorTooLong: 'Author too long.',
                   'invalid-total': 'Total pages must be a whole number greater than zero.',
                   'invalid-current': 'Current page must be a whole number zero or greater.',
                   'current-exceeds-total': 'Current page cannot exceed total pages.',
                   coverUrl: 'Enter a valid HTTPS image URL.',
+                  status: 'Choose a reading state.',
                 },
                 errors: { load: 'Load failed', save: 'Save failed', retry: 'Try again' },
               },
@@ -115,10 +119,13 @@ describe('AddBook', () => {
                 },
                 validation: {
                   emptyTitle: 'Gib einen Buchtitel ein.',
+                  titleTooLong: 'Titel zu lang.',
+                  authorTooLong: 'Autor:in zu lang.',
                   'invalid-total': 'Ungültige Seitenzahl.',
                   'invalid-current': 'Ungültige aktuelle Seite.',
                   'current-exceeds-total': 'Aktuelle Seite ist zu hoch.',
                   coverUrl: 'Ungültige HTTPS-Bild-URL.',
+                  status: 'Wähle einen Lesestatus.',
                 },
                 errors: {
                   load: 'Laden fehlgeschlagen',
@@ -197,5 +204,22 @@ describe('AddBook', () => {
       'Current page cannot exceed total pages.',
     );
     expect(savedBooks).toHaveLength(0);
+  });
+
+  it('asks before leaving a dirty form and keeps it open when discard is declined', async () => {
+    const fixture = await createFixture();
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    setInput(fixture, '#book-title', 'Unsaved title');
+    const cancel = [...fixture.nativeElement.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Cancel',
+    ) as HTMLButtonElement;
+
+    cancel.click();
+    await fixture.whenStable();
+
+    expect(confirm).toHaveBeenCalledWith('Discard changes?');
+    expect(fixture.nativeElement.querySelector('app-book-form')).not.toBeNull();
+    expect(savedBooks).toHaveLength(0);
+    confirm.mockRestore();
   });
 });

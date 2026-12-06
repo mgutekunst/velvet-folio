@@ -11,6 +11,7 @@ export interface Book {
   totalPages?: number;
   currentPage?: number;
   createdAt: number;
+  updatedAt?: number;
   completedAt?: number;
 }
 

@@ -40,6 +40,7 @@ describe('Library', () => {
                 },
                 empty: { title: 'Empty', description: 'Add a book' },
                 updateReading: 'Update reading',
+                editBook: 'Edit book',
               },
               books: {
                 status: {
@@ -76,6 +77,7 @@ describe('Library', () => {
                 },
                 empty: { title: 'Leer', description: 'Buch hinzufügen' },
                 updateReading: 'Lesestatus ändern',
+                editBook: 'Buch bearbeiten',
               },
               books: {
                 status: {
@@ -115,6 +117,8 @@ describe('Library', () => {
     let compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Next book');
     expect(compiled.querySelectorAll('article')).toHaveLength(3);
+    expect(compiled.querySelector('a[href="/books/one/reading"]')).not.toBeNull();
+    expect(compiled.querySelector('a[href="/books/one/edit"]')).not.toBeNull();
 
     const filter = [...compiled.querySelectorAll('button')].find(
       (button) => button.textContent?.trim() === 'Currently reading',

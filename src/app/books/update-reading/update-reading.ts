@@ -1,52 +1,39 @@
-import { DOCUMENT } from '@angular/common';
-import { Component, effect, inject, input, signal } from '@angular/core';
-import { FormField, form, submit, validate } from '@angular/forms/signals';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { AppNavigation } from '../../shared/app-navigation/app-navigation';
-import { BOOK_STATUSES, Book, BookStatus, validatePageValues, withReadingDetails } from '../book';
+import { Book, validatePageValues, withReadingDetails } from '../book';
 import { BookStore } from '../book-store';
-
-interface UpdateReadingFormModel {
-  status: BookStatus;
-  currentPage: string;
-  totalPages: string;
-}
+import { BookForm, BookFormValue } from '../book-form/book-form';
 
 @Component({
   selector: 'app-update-reading',
-  imports: [AppNavigation, FormField, RouterLink, TranslocoPipe],
+  imports: [AppNavigation, BookForm, RouterLink, TranslocoPipe],
   templateUrl: './update-reading.html',
 })
 export class UpdateReading {
-  private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
-  private readonly transloco = inject(TranslocoService);
   protected readonly store = inject(BookStore);
 
   readonly id = input.required<string>();
-  protected readonly statuses = BOOK_STATUSES;
+  readonly formMode = input<'reading' | 'edit'>('reading');
   protected readonly book = signal<Book | undefined>(undefined);
   protected readonly notFound = signal(false);
-  protected readonly validationError = signal<string | undefined>(undefined);
-  private readonly model = signal<UpdateReadingFormModel>({
-    status: 'want-to-read',
-    currentPage: '',
-    totalPages: '',
+  protected readonly saveError = signal<string | undefined>(undefined);
+  protected readonly saving = signal(false);
+  protected readonly initialValue = computed<BookFormValue>(() => {
+    const book = this.book();
+    return book
+      ? {
+          title: book.title,
+          ...(book.author === undefined ? {} : { author: book.author }),
+          ...(book.coverUrl === undefined ? {} : { coverUrl: book.coverUrl }),
+          status: book.status,
+          ...(book.currentPage === undefined ? {} : { currentPage: book.currentPage }),
+          ...(book.totalPages === undefined ? {} : { totalPages: book.totalPages }),
+        }
+      : { title: '', status: 'want-to-read' };
   });
-  protected readonly readingForm = form(this.model, (path) => {
-    validate(path.currentPage, ({ value, valueOf }) => {
-      const pages = validatePageValues(value(), valueOf(path.totalPages));
-      return pages === 'current-exceeds-total'
-        ? {
-            kind: 'current-exceeds-total',
-            message: 'books.validation.current-exceeds-total',
-          }
-        : undefined;
-    });
-  });
-  private readonly modelHydrated = signal(false);
-  private previousStatus: BookStatus | undefined;
 
   constructor() {
     effect(() => {
@@ -59,40 +46,14 @@ export class UpdateReading {
       if (!book) {
         this.book.set(undefined);
         this.notFound.set(true);
-        this.previousStatus = undefined;
         return;
       }
       if (this.book()?.id === id) {
         return;
       }
       this.notFound.set(false);
+      this.saveError.set(undefined);
       this.book.set(book);
-      this.previousStatus = book.status;
-      this.model.set({
-        status: book.status,
-        currentPage: book.currentPage?.toString() ?? '',
-        totalPages: book.totalPages?.toString() ?? '',
-      });
-      this.modelHydrated.set(true);
-    });
-    effect(() => {
-      const { status, totalPages } = this.model();
-      if (!this.modelHydrated()) {
-        return;
-      }
-
-      const previousStatus = this.previousStatus;
-      this.previousStatus = status;
-      if (previousStatus === undefined || previousStatus === status || status !== 'read') {
-        return;
-      }
-
-      const pages = validatePageValues('', totalPages);
-      if (typeof pages === 'string' || pages.totalPages === undefined) {
-        return;
-      }
-      const currentPage = pages.totalPages.toString();
-      this.model.update((model) => ({ ...model, currentPage }));
     });
   }
 
@@ -100,54 +61,41 @@ export class UpdateReading {
     this.store.retry();
   }
 
-  protected missingPageHint(): string | undefined {
-    const model = this.model();
-    if (model.status !== 'currently-reading') {
-      return undefined;
+  protected async save(value: BookFormValue): Promise<void> {
+    const existing = this.book();
+    if (!existing) {
+      return;
     }
-    if (!model.totalPages.trim()) {
-      return 'books.progressHint.missingTotal';
-    }
-    if (!model.currentPage.trim()) {
-      return 'books.progressHint.missingCurrent';
-    }
-    return undefined;
-  }
 
-  protected async save(event: SubmitEvent): Promise<void> {
-    event.preventDefault();
-    this.validationError.set(undefined);
-    await submit(this.readingForm, async () => {
-      const existing = this.book();
-      if (!existing) {
-        return;
-      }
+    this.saveError.set(undefined);
+    this.saving.set(true);
+    const updated =
+      this.formMode() === 'edit'
+        ? {
+            ...existing,
+            title: value.title,
+            author: value.author,
+            coverUrl: value.coverUrl,
+          }
+        : existing;
+    const book = withReadingDetails(updated, {
+      status: value.status,
+      ...(value.totalPages === undefined ? {} : { totalPages: value.totalPages }),
+      ...(value.currentPage === undefined ? {} : { currentPage: value.currentPage }),
+    });
 
-      const { status, currentPage, totalPages } = this.model();
-      const pages = validatePageValues(currentPage, totalPages);
-      if (typeof pages === 'string') {
-        this.validationError.set(`books.validation.${pages}`);
-        return;
-      }
-
-      const book = withReadingDetails(existing, { status, ...pages });
-      const saved = await this.store.save(book);
-      if (saved) {
+    try {
+      if (await this.store.save(book)) {
         await this.router.navigate(['/library']);
       } else {
-        this.validationError.set('books.errors.save');
+        this.saveError.set('books.errors.save');
       }
-    });
+    } finally {
+      this.saving.set(false);
+    }
   }
 
   protected async cancel(): Promise<void> {
-    if (
-      this.readingForm().dirty() &&
-      this.document.defaultView &&
-      !this.document.defaultView.confirm(this.transloco.translate('common.confirmDiscard'))
-    ) {
-      return;
-    }
     await this.router.navigate(['/library']);
   }
 }
