@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Book } from './book';
+import { Book, BookId } from './book';
 
 const DATABASE_NAME = 'velvet-folio';
 const DATABASE_VERSION = 1;
@@ -35,6 +35,17 @@ export class BookRepository {
         reject(transaction.error ?? new Error('Unable to save the book.'));
       transaction.onabort = () =>
         reject(transaction.error ?? new Error('Unable to save the book.'));
+    });
+  }
+
+  async delete(id: BookId) {
+    const database = await this.openDatabase();
+    return new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(BOOK_STORE, 'readwrite');
+      transaction.objectStore(BOOK_STORE).delete(id);
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error ?? new Error('Unable to delete book'));
+      transaction.onabort = () => reject(transaction.error ?? new Error('Unable to delete book'));
     });
   }
 

@@ -1,9 +1,10 @@
 export const BOOK_STATUSES = ['want-to-read', 'currently-reading', 'read'] as const;
 
 export type BookStatus = (typeof BOOK_STATUSES)[number];
+export type BookId = string;
 
 export interface Book {
-  id: string;
+  id: BookId;
   title: string;
   author?: string;
   coverUrl?: string;

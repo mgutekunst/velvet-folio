@@ -65,6 +65,65 @@ describe('BookStore', () => {
     now.mockRestore();
   });
 
+  it('removes a persisted book and refreshes the library', async () => {
+    const book: Book = {
+      id: 'book',
+      title: 'A Book',
+      status: 'want-to-read',
+      createdAt: 1,
+    };
+    let persistedBooks = [book];
+    const deletedIds: string[] = [];
+    const repository = {
+      getAll: async (): Promise<Book[]> => [...persistedBooks],
+      put: async (): Promise<void> => undefined,
+      delete: async (id: string): Promise<void> => {
+        deletedIds.push(id);
+        persistedBooks = persistedBooks.filter((entry) => entry.id !== id);
+      },
+    };
+
+    await TestBed.configureTestingModule({
+      providers: [{ provide: BookRepository, useValue: repository }],
+    }).compileComponents();
+
+    const store = TestBed.inject(BookStore);
+    const applicationRef = TestBed.inject(ApplicationRef);
+    await applicationRef.whenStable();
+
+    expect(await store.remove(book)).toBe(true);
+    await applicationRef.whenStable();
+
+    expect(deletedIds).toEqual(['book']);
+    expect(store.books()).toEqual([]);
+  });
+
+  it('keeps the book in the library when persistence fails during deletion', async () => {
+    const book: Book = {
+      id: 'book',
+      title: 'A Book',
+      status: 'want-to-read',
+      createdAt: 1,
+    };
+    const repository = {
+      getAll: async (): Promise<Book[]> => [book],
+      put: async (): Promise<void> => undefined,
+      delete: async (): Promise<void> => {
+        throw new Error('quota exceeded');
+      },
+    };
+
+    await TestBed.configureTestingModule({
+      providers: [{ provide: BookRepository, useValue: repository }],
+    }).compileComponents();
+
+    const store = TestBed.inject(BookStore);
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(await store.remove(book)).toBe(false);
+    expect(store.books()).toEqual([book]);
+  });
+
   it('surfaces a library load error instead of returning an empty library', async () => {
     const repository = {
       getAll: async (): Promise<Book[]> => {

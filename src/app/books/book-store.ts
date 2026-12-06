@@ -41,4 +41,17 @@ export class BookStore {
       return false;
     }
   }
+
+  async remove(book: Book): Promise<boolean> {
+    if (!this.booksResource.hasValue()) {
+      return false;
+    }
+    try {
+      await this.repository.delete(book.id);
+      this.booksResource.reload();
+      return true;
+    } catch {
+      return false;
+    }
+  }
 }
