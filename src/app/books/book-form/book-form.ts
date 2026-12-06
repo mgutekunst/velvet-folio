@@ -136,8 +136,12 @@ export class BookForm {
     event.preventDefault();
     await submit(this.bookForm, async () => {
       const model = this.model();
-      const currentPage = model.status === 'read' ? model.totalPages : model.currentPage;
-      const pages = validatePageValues(currentPage, model.totalPages);
+      const currentPage =
+        model.status === 'read' && model.totalPages.trim() ? model.totalPages : model.currentPage;
+      let pages = validatePageValues(currentPage, model.totalPages);
+      if (model.status === 'read' && !model.totalPages.trim() && pages === 'invalid-current') {
+        pages = {};
+      }
       const coverUrl = validateCoverUrl(model.coverUrl);
       if (typeof pages === 'string' || coverUrl === null) {
         return;

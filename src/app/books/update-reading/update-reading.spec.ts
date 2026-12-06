@@ -248,6 +248,21 @@ describe('UpdateReading', () => {
     expect(putCalls).toBe(1);
   });
 
+  it('preserves a known current page when a Read book has no page count', async () => {
+    savedBook = { ...savedBook, status: 'read', currentPage: 10, totalPages: undefined };
+    const fixture = TestBed.createComponent(UpdateReading);
+    fixture.componentRef.setInput('id', 'book');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+    await fixture.whenStable();
+
+    expect(savedBook.currentPage).toBe(10);
+    expect(savedBook.totalPages).toBeUndefined();
+    expect(putCalls).toBe(1);
+  });
+
   it('shows a live error and blocks saving when current page exceeds total pages', async () => {
     const fixture = TestBed.createComponent(UpdateReading);
     fixture.componentRef.setInput('id', 'book');
