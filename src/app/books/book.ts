@@ -8,6 +8,7 @@ export interface Book {
   title: string;
   author?: string;
   coverUrl?: string;
+  coverImage?: Blob;
   status: BookStatus;
   totalPages?: number;
   currentPage?: number;

@@ -39,21 +39,12 @@
       <div
         class="mb-space-xl flex w-full items-center gap-space-sm rounded-full border border-outline-variant bg-surface-container-low p-2 text-left"
       >
-        @if (book.coverUrl) {
-          <img
-            class="size-9 shrink-0 rounded-full border border-outline-variant object-cover"
-            [src]="book.coverUrl"
-            alt=""
-            loading="lazy"
-            referrerpolicy="no-referrer"
-          />
-        } @else {
-          <span
-            class="material-symbols-outlined grid size-9 shrink-0 place-items-center rounded-full border border-outline-variant bg-primary-fixed text-primary"
-            aria-hidden="true"
-            >menu_book</span
-          >
-        }
+        <app-book-cover
+          [image]="book.coverImage"
+          [url]="book.coverUrl"
+          [title]="book.title"
+          variant="thumbnail"
+        />
         <div class="min-w-0 flex-1">
           <p class="m-0 truncate text-label-lg font-bold text-on-surface">{{ book.title }}</p>
           @if (book.author) {
@@ -192,7 +183,11 @@
             <article
               class="flex min-w-0 gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-card"
             >
-              <app-book-cover [url]="book.coverUrl" [title]="book.title" />
+              <app-book-cover
+                [image]="book.coverImage"
+                [url]="book.coverUrl"
+                [title]="book.title"
+              />
               <div class="flex min-w-0 flex-1 flex-col justify-between gap-2">
                 <div>
                   <span

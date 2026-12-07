@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { afterEach, vi } from 'vitest';
 import { Book } from '../book';
 import { BookRepository } from '../book-repository';
 import { UpdateReading } from './update-reading';
@@ -11,11 +12,34 @@ import { UpdateReading } from './update-reading';
 class LibraryRouteStub {}
 
 describe('UpdateReading', () => {
+  const originalCreateObjectURL = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+  const originalRevokeObjectURL = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
   let savedBook: Book;
   let putCalls: number;
+  let compressedPhoto: Blob;
 
   beforeEach(async () => {
     putCalls = 0;
+    compressedPhoto = new Blob(['jpeg data'], { type: 'image/jpeg' });
+    const bitmap = {
+      width: 1200,
+      height: 1800,
+      close: vi.fn(),
+    } as unknown as ImageBitmap;
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => bitmap),
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+      this: HTMLCanvasElement,
+      callback,
+      type,
+    ) {
+      callback(type === 'image/jpeg' ? compressedPhoto : null);
+    });
     savedBook = {
       id: 'book',
       title: 'A Book',
@@ -23,7 +47,16 @@ describe('UpdateReading', () => {
       currentPage: 10,
       totalPages: 300,
       createdAt: 1,
+      coverImage: new Blob(['stored image'], { type: 'image/jpeg' }),
     };
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:cover-preview'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: vi.fn(),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -49,6 +82,11 @@ describe('UpdateReading', () => {
                   author: 'Author',
                   coverUrl: 'Cover URL',
                   coverHelp: 'Online only',
+                  coverPhoto: 'Take or choose a cover photo',
+                  replaceCoverPhoto: 'Retake or choose another',
+                  coverPhotoHelp: 'Stored on this device',
+                  coverPhotoCompressing: 'Preparing photo…',
+                  removeCoverPhoto: 'Remove photo',
                   status: 'Reading state',
                   currentPage: 'Current page',
                   totalPages: 'Pages',
@@ -71,7 +109,16 @@ describe('UpdateReading', () => {
                   submit: 'Save changes',
                 },
                 progressHint: { missingTotal: 'Add pages', missingCurrent: 'Add current page' },
-                errors: { load: 'Load failed', save: 'Save failed', retry: 'Try again' },
+                errors: {
+                  load: 'Load failed',
+                  save: 'Save failed',
+                  retry: 'Try again',
+                  coverImage: {
+                    'invalid-image': 'Invalid photo',
+                    unsupported: 'Cannot prepare photo',
+                    'too-large': 'Photo is too large',
+                  },
+                },
               },
             },
           },
@@ -105,6 +152,21 @@ describe('UpdateReading', () => {
     }).compileComponents();
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    if (originalCreateObjectURL) {
+      Object.defineProperty(URL, 'createObjectURL', originalCreateObjectURL);
+    } else {
+      Reflect.deleteProperty(URL, 'createObjectURL');
+    }
+    if (originalRevokeObjectURL) {
+      Object.defineProperty(URL, 'revokeObjectURL', originalRevokeObjectURL);
+    } else {
+      Reflect.deleteProperty(URL, 'revokeObjectURL');
+    }
+  });
+
   it('binds the route parameter to the component id input', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/books/book/reading', UpdateReading);
@@ -114,6 +176,7 @@ describe('UpdateReading', () => {
   });
 
   it('uses the edit route to save changed book details', async () => {
+    const storedImage = savedBook.coverImage;
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/books/book/edit', UpdateReading);
     await harness.fixture.whenStable();
@@ -145,11 +208,64 @@ describe('UpdateReading', () => {
     expect(savedBook.status).toBe('want-to-read');
     expect(savedBook.currentPage).toBe(45);
     expect(savedBook.totalPages).toBe(400);
+    expect(savedBook.coverImage).toBe(storedImage);
     expect(savedBook.updatedAt).toEqual(expect.any(Number));
     expect(putCalls).toBe(1);
   });
 
+  it('replaces an existing photo with only the compressed candidate', async () => {
+    const source = new File(['source pixels'], 'replacement.png', { type: 'image/png' });
+    compressedPhoto = new Blob(['replacement jpeg'], { type: 'image/jpeg' });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/books/book/edit', UpdateReading);
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    const imageInput = harness.routeNativeElement?.querySelector(
+      '#book-cover-image',
+    ) as HTMLInputElement;
+    Object.defineProperty(imageInput, 'files', { configurable: true, value: [source] });
+    imageInput.dispatchEvent(new Event('change', { bubbles: true }));
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+    await harness.fixture.whenStable();
+
+    expect(savedBook.coverImage).toBe(compressedPhoto);
+    expect(savedBook.coverImage).not.toBe(source);
+  });
+
+  it('removes an existing photo so the HTTPS URL is used instead', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/books/book/edit', UpdateReading);
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    const setInput = (selector: string, value: string) => {
+      const input = harness.routeNativeElement?.querySelector(selector) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      harness.fixture.detectChanges();
+    };
+    setInput('#book-cover-url', 'https://covers.example/fallback.jpg');
+    const removeButton = [...(harness.routeNativeElement?.querySelectorAll('button') ?? [])].find(
+      (button) => button.textContent?.trim() === 'Remove photo',
+    ) as HTMLButtonElement;
+    removeButton.click();
+    harness.fixture.detectChanges();
+
+    expect(
+      harness.routeNativeElement?.querySelector('app-book-cover img')?.getAttribute('src'),
+    ).toBe('https://covers.example/fallback.jpg');
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+    await harness.fixture.whenStable();
+
+    expect(savedBook.coverUrl).toBe('https://covers.example/fallback.jpg');
+    expect(savedBook).not.toHaveProperty('coverImage');
+  });
+
   it('hydrates signal fields and saves updated reading progress', async () => {
+    const storedImage = savedBook.coverImage;
     const fixture = TestBed.createComponent(UpdateReading);
     fixture.componentRef.setInput('id', 'book');
     await fixture.whenStable();
@@ -174,6 +290,7 @@ describe('UpdateReading', () => {
 
     expect(savedBook.currentPage).toBe(300);
     expect(savedBook.status).toBe('read');
+    expect(savedBook.coverImage).toBe(storedImage);
     expect(savedBook.updatedAt).toEqual(expect.any(Number));
   });
 

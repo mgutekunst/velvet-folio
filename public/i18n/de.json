@@ -83,6 +83,11 @@
       "author": "Autor:in (optional)",
       "coverUrl": "Cover-Bild-URL (optional)",
       "coverHelp": "Verwende einen HTTPS-Bildlink. Das Bild erscheint online; offline oder bei einem Ladefehler wird ein Platzhalter angezeigt.",
+      "coverPhoto": "Coverfoto aufnehmen oder auswählen (optional)",
+      "replaceCoverPhoto": "Erneut aufnehmen oder anderes Foto auswählen",
+      "coverPhotoHelp": "Ein ausgewähltes Bild wird komprimiert und auf diesem Gerät gespeichert. Ohne Foto wird dein HTTPS-Bildlink verwendet.",
+      "coverPhotoCompressing": "Foto wird vorbereitet …",
+      "removeCoverPhoto": "Foto entfernen",
       "status": "Lesestatus",
       "currentPage": "Aktuelle Seite (optional)",
       "currentPageReadHelp": "„Gelesen“ bedeutet, dass das Buch abgeschlossen ist. Die aktuelle Seite entspricht der Seitenzahl. Wähle „Lese ich gerade“, um sie zu ändern.",
@@ -128,6 +133,11 @@
       "load": "Deine Bibliothek konnte nicht geöffnet werden. Gespeicherte Bücher wurden nicht geändert.",
       "save": "Dieses Buch konnte nicht gespeichert werden. Deine Änderungen sind noch im Formular; bitte versuche es erneut.",
       "delete": "Dieses Buch konnte nicht gelöscht werden. Bitte versuche es erneut.",
+      "coverImage": {
+        "invalid-image": "Dieses Bild konnte nicht geöffnet werden. Wähle ein anderes Foto.",
+        "unsupported": "Dieser Browser kann das Foto nicht vorbereiten. Du kannst das Buch trotzdem ohne Foto speichern.",
+        "too-large": "Dieses Foto ist nach der Komprimierung zu groß. Wähle ein kleineres Bild."
+      },
       "retry": "Erneut versuchen"
     }
   }

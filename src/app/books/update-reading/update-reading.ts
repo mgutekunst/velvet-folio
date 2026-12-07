@@ -28,6 +28,7 @@ export class UpdateReading {
           title: book.title,
           ...(book.author === undefined ? {} : { author: book.author }),
           ...(book.coverUrl === undefined ? {} : { coverUrl: book.coverUrl }),
+          ...(book.coverImage === undefined ? {} : { coverImage: book.coverImage }),
           status: book.status,
           ...(book.currentPage === undefined ? {} : { currentPage: book.currentPage }),
           ...(book.totalPages === undefined ? {} : { totalPages: book.totalPages }),
@@ -69,15 +70,20 @@ export class UpdateReading {
 
     this.saveError.set(undefined);
     this.saving.set(true);
-    const updated =
-      this.formMode() === 'edit'
-        ? {
-            ...existing,
-            title: value.title,
-            author: value.author,
-            coverUrl: value.coverUrl,
-          }
-        : existing;
+    let updated = existing;
+    if (this.formMode() === 'edit') {
+      updated = {
+        ...existing,
+        title: value.title,
+        author: value.author,
+        coverUrl: value.coverUrl,
+      };
+      if (value.coverImage === null) {
+        delete updated.coverImage;
+      } else if (value.coverImage) {
+        updated.coverImage = value.coverImage;
+      }
+    }
     const book = withReadingDetails(updated, {
       status: value.status,
       ...(value.totalPages === undefined ? {} : { totalPages: value.totalPages }),

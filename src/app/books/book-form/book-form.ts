@@ -1,5 +1,14 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, computed, effect, inject, input, linkedSignal, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+} from '@angular/core';
 import {
   FormField,
   disabled,
@@ -11,11 +20,14 @@ import {
 } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { BOOK_STATUSES, BookStatus, validateCoverUrl, validatePageValues } from '../book';
+import { CoverImageCompressionError, compressCoverImage } from '../cover-image';
+import { BookCover } from '../book-cover/book-cover';
 
 export interface BookFormValue {
   title: string;
   author?: string;
   coverUrl?: string;
+  coverImage?: Blob | null;
   status: BookStatus;
   currentPage?: number;
   totalPages?: number;
@@ -43,7 +55,7 @@ function toModel(value: BookFormValue): BookFormModel {
 
 @Component({
   selector: 'app-book-form',
-  imports: [FormField, TranslocoPipe],
+  imports: [BookCover, FormField, TranslocoPipe],
   templateUrl: './book-form.html',
   host: { class: 'flex flex-col gap-space-lg' },
 })
@@ -61,7 +73,12 @@ export class BookForm {
 
   protected readonly statuses = BOOK_STATUSES;
   protected readonly fieldPrefix = computed(() => (this.mode() === 'reading' ? 'reading' : 'book'));
-  private readonly model = linkedSignal(() => toModel(this.initialValue()));
+  protected readonly coverImage = linkedSignal<Blob | null | undefined>(
+    () => this.initialValue().coverImage,
+  );
+  protected readonly coverImageError = signal<string | undefined>(undefined);
+  protected readonly compressingCoverImage = signal(false);
+  protected readonly model = linkedSignal(() => toModel(this.initialValue()));
   protected readonly bookForm = form(this.model, (path) => {
     required(path.title, { message: 'books.validation.emptyTitle' });
     validate(path.title, ({ value }) =>
@@ -151,11 +168,39 @@ export class BookForm {
         title: model.title.trim(),
         ...(model.author.trim() ? { author: model.author.trim() } : {}),
         ...(coverUrl ? { coverUrl } : {}),
+        ...(this.coverImage() === undefined ? {} : { coverImage: this.coverImage() }),
         status: model.status,
         ...(pages.currentPage === undefined ? {} : { currentPage: pages.currentPage }),
         ...(pages.totalPages === undefined ? {} : { totalPages: pages.totalPages }),
       });
     });
+  }
+
+  protected async selectCoverImage(event: Event): Promise<void> {
+    const input = event.currentTarget as HTMLInputElement;
+    const selectedFile = input.files?.[0];
+    input.value = '';
+    if (!selectedFile) {
+      return;
+    }
+
+    this.coverImageError.set(undefined);
+    this.compressingCoverImage.set(true);
+    try {
+      this.coverImage.set(await compressCoverImage(selectedFile));
+      this.edited.emit();
+    } catch (error) {
+      const failure = error instanceof CoverImageCompressionError ? error.failure : 'unsupported';
+      this.coverImageError.set(`books.errors.coverImage.${failure}`);
+    } finally {
+      this.compressingCoverImage.set(false);
+    }
+  }
+
+  protected removeCoverImage(): void {
+    this.coverImage.set(null);
+    this.coverImageError.set(undefined);
+    this.edited.emit();
   }
 
   protected cancel(): void {
