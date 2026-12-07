@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { vi } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import { Book } from '../book';
 import { BookRepository } from '../book-repository';
 import { AddBook } from './add-book';
@@ -11,11 +11,37 @@ import { AddBook } from './add-book';
 class LibraryRouteStub {}
 
 describe('AddBook', () => {
+  const originalCreateObjectURL = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
   let savedBooks: Book[];
   let repository: { getAll: () => Promise<Book[]>; put: (book: Book) => Promise<void> };
+  let compressedPhoto: Blob;
 
   beforeEach(async () => {
     savedBooks = [];
+    compressedPhoto = new Blob(['jpeg data'], { type: 'image/jpeg' });
+    const bitmap = {
+      width: 1200,
+      height: 1800,
+      close: vi.fn(),
+    } as unknown as ImageBitmap;
+    vi.stubGlobal(
+      'createImageBitmap',
+      vi.fn(async () => bitmap),
+    );
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      drawImage: vi.fn(),
+    } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (
+      this: HTMLCanvasElement,
+      callback,
+      type,
+    ) {
+      callback(type === 'image/jpeg' ? compressedPhoto : null);
+    });
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:cover-preview'),
+    });
     repository = {
       getAll: async () => savedBooks,
       put: async (book) => {
@@ -48,6 +74,11 @@ describe('AddBook', () => {
                   author: 'Author',
                   coverUrl: 'Cover URL',
                   coverHelp: 'Online only',
+                  coverPhoto: 'Take or choose a cover photo',
+                  replaceCoverPhoto: 'Retake or choose another',
+                  coverPhotoHelp: 'Stored on this device',
+                  coverPhotoCompressing: 'Preparing photo…',
+                  removeCoverPhoto: 'Remove photo',
                   status: 'Reading state',
                   currentPage: 'Current page',
                   totalPages: 'Total pages',
@@ -72,7 +103,16 @@ describe('AddBook', () => {
                   coverUrl: 'Enter a valid HTTPS image URL.',
                   status: 'Choose a reading state.',
                 },
-                errors: { load: 'Load failed', save: 'Save failed', retry: 'Try again' },
+                errors: {
+                  load: 'Load failed',
+                  save: 'Save failed',
+                  retry: 'Try again',
+                  coverImage: {
+                    'invalid-image': 'Invalid photo',
+                    unsupported: 'Cannot prepare photo',
+                    'too-large': 'Photo is too large',
+                  },
+                },
               },
             },
             de: {
@@ -99,6 +139,11 @@ describe('AddBook', () => {
                   author: 'Autor:in',
                   coverUrl: 'Cover-URL',
                   coverHelp: 'Nur online',
+                  coverPhoto: 'Coverfoto aufnehmen oder auswählen',
+                  replaceCoverPhoto: 'Erneut aufnehmen oder anderes Foto auswählen',
+                  coverPhotoHelp: 'Auf diesem Gerät gespeichert',
+                  coverPhotoCompressing: 'Foto wird vorbereitet …',
+                  removeCoverPhoto: 'Foto entfernen',
                   status: 'Lesestatus',
                   currentPage: 'Aktuelle Seite',
                   totalPages: 'Seitenzahl',
@@ -131,6 +176,11 @@ describe('AddBook', () => {
                   load: 'Laden fehlgeschlagen',
                   save: 'Speichern fehlgeschlagen',
                   retry: 'Erneut versuchen',
+                  coverImage: {
+                    'invalid-image': 'Ungültiges Foto',
+                    unsupported: 'Foto kann nicht vorbereitet werden',
+                    'too-large': 'Foto ist zu groß',
+                  },
                 },
               },
             },
@@ -143,6 +193,16 @@ describe('AddBook', () => {
         { provide: BookRepository, useValue: repository },
       ],
     }).compileComponents();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    if (originalCreateObjectURL) {
+      Object.defineProperty(URL, 'createObjectURL', originalCreateObjectURL);
+    } else {
+      Reflect.deleteProperty(URL, 'createObjectURL');
+    }
   });
 
   async function createFixture() {
@@ -159,6 +219,16 @@ describe('AddBook', () => {
     fixture.detectChanges();
   }
 
+  async function selectPhoto(fixture: ComponentFixture<AddBook>, file: File) {
+    const input = fixture.nativeElement.querySelector('#book-cover-image') as HTMLInputElement;
+    expect(input.accept).toBe('image/*');
+    expect(input.getAttribute('capture')).toBe('environment');
+    Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
   it('saves an explicitly entered book and optional HTTPS cover', async () => {
     const fixture = await createFixture();
     setInput(fixture, '#book-title', '  A New Book  ');
@@ -172,6 +242,84 @@ describe('AddBook', () => {
     expect(savedBooks[0].author).toBe('A. Writer');
     expect(savedBooks[0].coverUrl).toBe('https://covers.example/book.jpg');
     expect(savedBooks[0].status).toBe('want-to-read');
+  });
+
+  it('compresses and persists a selected photo as the book cover', async () => {
+    const fixture = await createFixture();
+    const source = new File(['source pixels'], 'cover.png', { type: 'image/png' });
+    setInput(fixture, '#book-title', 'A Photo Book');
+    await selectPhoto(fixture, source);
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Retake or choose another',
+    );
+    expect(fixture.nativeElement.querySelector('app-book-cover img')?.getAttribute('src')).toBe(
+      'blob:cover-preview',
+    );
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+    await fixture.whenStable();
+
+    expect(savedBooks[0].coverImage).toBe(compressedPhoto);
+    expect(savedBooks[0].coverImage).not.toBe(source);
+  });
+
+  it('keeps form submission available when photo selection is cancelled', async () => {
+    const fixture = await createFixture();
+    const input = fixture.nativeElement.querySelector('#book-cover-image') as HTMLInputElement;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement).disabled,
+    ).toBe(false);
+    setInput(fixture, '#book-title', 'No Photo Book');
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+    await fixture.whenStable();
+
+    expect(savedBooks).toHaveLength(1);
+    expect(savedBooks[0]).not.toHaveProperty('coverImage');
+  });
+
+  it('removes a selected photo and reveals the HTTPS URL fallback', async () => {
+    const fixture = await createFixture();
+    setInput(fixture, '#book-title', 'A Photo Book');
+    setInput(fixture, '#book-cover-url', 'https://covers.example/book.jpg');
+    await selectPhoto(fixture, new File(['pixels'], 'cover.png', { type: 'image/png' }));
+
+    const removeButton = [...fixture.nativeElement.querySelectorAll('button')].find(
+      (button) => button.textContent?.trim() === 'Remove photo',
+    ) as HTMLButtonElement;
+    removeButton.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-book-cover img')?.getAttribute('src')).toBe(
+      'https://covers.example/book.jpg',
+    );
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+    await fixture.whenStable();
+
+    expect(savedBooks[0].coverUrl).toBe('https://covers.example/book.jpg');
+    expect(savedBooks[0]).not.toHaveProperty('coverImage');
+  });
+
+  it('shows a translated compression error and still saves normal fields without the failed photo', async () => {
+    const fixture = await createFixture();
+    const source = new File(['too much data'], 'cover.png', { type: 'image/png' });
+    compressedPhoto = { type: 'image/jpeg', size: 500 * 1024 + 1 } as Blob;
+    setInput(fixture, '#book-title', 'A Photo Book');
+    await selectPhoto(fixture, source);
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Photo is too large');
+    const submit = fixture.nativeElement.querySelector(
+      'button[type="submit"]',
+    ) as HTMLButtonElement;
+    expect(submit.disabled).toBe(false);
+    submit.click();
+    await fixture.whenStable();
+
+    expect(savedBooks).toHaveLength(1);
+    expect(savedBooks[0].title).toBe('A Photo Book');
+    expect(savedBooks[0]).not.toHaveProperty('coverImage');
   });
 
   it('rejects whitespace-only titles and non-HTTPS covers', async () => {

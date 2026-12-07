@@ -1,17 +1,21 @@
-@if (url() && !failed()) {
+@if (sourceUrl(); as url) {
   <img
-    class="h-36 w-24 shrink-0 rounded-lg object-cover shadow-md"
-    [src]="url()"
-    [alt]="'books.coverAlt' | transloco: { title: title() }"
+    [class]="imageClass()"
+    [src]="url"
+    [alt]="variant() === 'thumbnail' ? '' : ('books.coverAlt' | transloco: { title: title() })"
+    [attr.aria-hidden]="variant() === 'thumbnail' ? 'true' : null"
     loading="lazy"
     referrerpolicy="no-referrer"
-    (error)="failed.set(true)"
+    (error)="markFailed(url)"
   />
 } @else {
   <div
-    class="grid h-36 w-24 shrink-0 place-items-center rounded-lg bg-primary-fixed text-primary shadow-md"
-    role="img"
-    [attr.aria-label]="'books.placeholderCover' | transloco: { title: title() }"
+    [class]="placeholderClass()"
+    [attr.role]="variant() === 'thumbnail' ? null : 'img'"
+    [attr.aria-label]="
+      variant() === 'thumbnail' ? null : ('books.placeholderCover' | transloco: { title: title() })
+    "
+    [attr.aria-hidden]="variant() === 'thumbnail' ? 'true' : null"
   >
     <span class="material-symbols-outlined text-3xl" aria-hidden="true">menu_book</span>
   </div>

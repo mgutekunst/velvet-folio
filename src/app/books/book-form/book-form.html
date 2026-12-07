@@ -132,6 +132,63 @@
         </span>
       }
     </label>
+
+    <div class="flex flex-col gap-space-sm">
+      <label
+        class="flex flex-col gap-1.5 text-label-md font-bold text-on-surface"
+        [for]="fieldPrefix() + '-cover-image'"
+      >
+        {{
+          (coverImage() ? 'books.fields.replaceCoverPhoto' : 'books.fields.coverPhoto') | transloco
+        }}
+        <input
+          class="min-h-12 rounded-xl border border-outline-variant bg-surface px-3 py-2 text-body-md font-normal text-on-surface file:mr-3 file:rounded-full file:border-0 file:bg-primary-fixed file:px-3 file:py-1.5 file:text-label-sm file:font-bold file:text-on-primary-fixed"
+          [id]="fieldPrefix() + '-cover-image'"
+          type="file"
+          name="coverImage"
+          accept="image/*"
+          capture="environment"
+          [disabled]="compressingCoverImage()"
+          [attr.aria-describedby]="fieldPrefix() + '-cover-image-help'"
+          (change)="selectCoverImage($event)"
+        />
+      </label>
+      <span class="text-body-sm text-on-surface-variant" [id]="fieldPrefix() + '-cover-image-help'">
+        {{ 'books.fields.coverPhotoHelp' | transloco }}
+      </span>
+      @if (compressingCoverImage()) {
+        <p class="m-0 text-body-sm text-on-surface-variant" role="status">
+          {{ 'books.fields.coverPhotoCompressing' | transloco }}
+        </p>
+      }
+      @if (coverImageError(); as error) {
+        <p
+          class="m-0 rounded-xl bg-error-container px-3 py-2 text-body-sm text-on-error-container"
+          role="alert"
+        >
+          {{ error | transloco }}
+        </p>
+      }
+      @if (coverImage() || model().coverUrl) {
+        <div class="flex items-center gap-space-sm">
+          <app-book-cover
+            [image]="coverImage() ?? undefined"
+            [url]="model().coverUrl || undefined"
+            [title]="model().title"
+          />
+          @if (coverImage()) {
+            <button
+              class="min-h-10 rounded-full border border-outline-variant px-4 text-label-sm font-bold text-on-surface transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+              type="button"
+              [disabled]="compressingCoverImage()"
+              (click)="removeCoverImage()"
+            >
+              {{ 'books.fields.removeCoverPhoto' | transloco }}
+            </button>
+          }
+        </div>
+      }
+    </div>
   }
 
   <label
@@ -273,7 +330,7 @@
     <button
       class="min-h-11 rounded-full bg-primary-container px-5 text-label-md font-bold text-white transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
       type="submit"
-      [disabled]="bookForm().submitting() || saving()"
+      [disabled]="bookForm().submitting() || saving() || compressingCoverImage()"
     >
       {{
         (bookForm().submitting() || saving()

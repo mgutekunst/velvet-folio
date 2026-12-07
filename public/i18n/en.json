@@ -83,6 +83,11 @@
       "author": "Author (optional)",
       "coverUrl": "Cover image URL (optional)",
       "coverHelp": "Use an HTTPS image link. It appears when online; a placeholder is shown offline or if it fails to load.",
+      "coverPhoto": "Take or choose a cover photo (optional)",
+      "replaceCoverPhoto": "Retake or choose another",
+      "coverPhotoHelp": "A selected image is compressed and stored on this device. Your HTTPS link is used when no photo is set.",
+      "coverPhotoCompressing": "Preparing photo…",
+      "removeCoverPhoto": "Remove photo",
       "status": "Reading state",
       "currentPage": "Current page (optional)",
       "currentPageReadHelp": "Read means this book is complete. Its current page follows total pages. Switch to Currently reading to change it.",
@@ -128,6 +133,11 @@
       "load": "Your library could not be opened. Your saved books have not been changed.",
       "save": "This book could not be saved. Your changes are still on this form; please try again.",
       "delete": "This book could not be removed. Please try again.",
+      "coverImage": {
+        "invalid-image": "This image could not be opened. Try another photo.",
+        "unsupported": "This browser could not prepare the photo. You can still save the book without it.",
+        "too-large": "This photo is too large to store after compression. Choose a smaller image."
+      },
       "retry": "Try again"
     }
   }

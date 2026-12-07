@@ -30,6 +30,7 @@ export class AddBook {
       createdAt: now,
       ...(value.author ? { author: value.author } : {}),
       ...(value.coverUrl ? { coverUrl: value.coverUrl } : {}),
+      ...(value.coverImage ? { coverImage: value.coverImage } : {}),
       ...(value.totalPages === undefined ? {} : { totalPages: value.totalPages }),
       ...(value.currentPage === undefined ? {} : { currentPage: value.currentPage }),
     };

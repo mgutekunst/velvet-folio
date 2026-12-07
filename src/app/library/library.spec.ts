@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { vi } from 'vitest';
 import { Book } from '../books/book';
 import { BookRepository } from '../books/book-repository';
 import { Library } from './library';
@@ -209,6 +210,62 @@ describe('Library', () => {
     expect(deletedBookIds).toEqual(['one']);
     expect(compiled.querySelectorAll('article')).toHaveLength(2);
     expect(dialog.open).toBe(false);
+  });
+
+  it('uses the stored photo in the library card and delete confirmation', async () => {
+    const storedImage = new Blob(['stored cover'], { type: 'image/jpeg' });
+    persistedBooks = [
+      {
+        ...books[0],
+        coverUrl: 'https://covers.example/fallback.jpg',
+        coverImage: storedImage,
+      },
+    ];
+    const originalCreateObjectURL = Object.getOwnPropertyDescriptor(URL, 'createObjectURL');
+    const originalRevokeObjectURL = Object.getOwnPropertyDescriptor(URL, 'revokeObjectURL');
+    Object.defineProperty(URL, 'createObjectURL', {
+      configurable: true,
+      value: vi.fn(() => 'blob:library-cover'),
+    });
+    Object.defineProperty(URL, 'revokeObjectURL', {
+      configurable: true,
+      value: vi.fn(),
+    });
+
+    try {
+      const fixture = TestBed.createComponent(Library);
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      const compiled = fixture.nativeElement as HTMLElement;
+      const dialog = compiled.querySelector('dialog')!;
+      dialog.showModal = () => dialog.setAttribute('open', '');
+      dialog.close = () => dialog.removeAttribute('open');
+
+      expect(compiled.querySelector('article app-book-cover img')?.getAttribute('src')).toBe(
+        'blob:library-cover',
+      );
+      compiled.querySelector<HTMLButtonElement>('button[aria-label="Delete book"]')?.click();
+      fixture.detectChanges();
+      expect(dialog.querySelector('app-book-cover img')?.getAttribute('src')).toBe(
+        'blob:library-cover',
+      );
+      expect(dialog.querySelector('app-book-cover img')?.getAttribute('src')).not.toBe(
+        'https://covers.example/fallback.jpg',
+      );
+      fixture.destroy();
+    } finally {
+      if (originalCreateObjectURL) {
+        Object.defineProperty(URL, 'createObjectURL', originalCreateObjectURL);
+      } else {
+        Reflect.deleteProperty(URL, 'createObjectURL');
+      }
+      if (originalRevokeObjectURL) {
+        Object.defineProperty(URL, 'revokeObjectURL', originalRevokeObjectURL);
+      } else {
+        Reflect.deleteProperty(URL, 'revokeObjectURL');
+      }
+    }
   });
 
   it('keeps the confirmation open and reports a delete error', async () => {
