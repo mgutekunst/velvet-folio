@@ -26,6 +26,27 @@ For a complete list of available schematics (such as `components`, `directives`,
 ng generate --help
 ```
 
+## ISBN lookup function
+
+ISBN lookup calls the Cloudflare Pages Function at `/api/isbn/:isbn`. The function talks to Google Books with the API key kept server-side.
+
+For local work, put `GOOGLE_BOOKS_KEY=your-key` in `.dev.vars` at the repository root, build the app, and serve it through Wrangler so the function is available:
+
+```bash
+bun run build
+bunx wrangler pages dev dist/velvet-folio/browser
+```
+
+`ng serve` serves only the static app, so lookups report a request failure there.
+
+For deployment, set the key as a Pages secret on the `velvetfolio` project:
+
+```bash
+bunx wrangler pages secret put GOOGLE_BOOKS_KEY --project-name=velvetfolio
+```
+
+Restrict the key to the Books API with a low quota cap, and add a Cloudflare rate-limiting rule for `/api/isbn/*`.
+
 ## Building
 
 To build the project run:

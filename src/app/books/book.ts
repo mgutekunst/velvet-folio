@@ -7,6 +7,7 @@ export interface Book {
   id: BookId;
   title: string;
   author?: string;
+  isbn?: string;
   coverUrl?: string;
   coverImage?: Blob;
   status: BookStatus;

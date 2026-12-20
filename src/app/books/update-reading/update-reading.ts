@@ -27,6 +27,7 @@ export class UpdateReading {
       ? {
           title: book.title,
           ...(book.author === undefined ? {} : { author: book.author }),
+          ...(book.isbn === undefined ? {} : { isbn: book.isbn }),
           ...(book.coverUrl === undefined ? {} : { coverUrl: book.coverUrl }),
           ...(book.coverImage === undefined ? {} : { coverImage: book.coverImage }),
           status: book.status,
@@ -76,6 +77,7 @@ export class UpdateReading {
         ...existing,
         title: value.title,
         author: value.author,
+        isbn: value.isbn,
         coverUrl: value.coverUrl,
       };
       if (value.coverImage === null) {

@@ -19,13 +19,16 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { BookLookupResult, BookLookupService } from '../book-lookup.service';
 import { BOOK_STATUSES, BookStatus, validateCoverUrl, validatePageValues } from '../book';
 import { CoverImageCompressionError, compressCoverImage } from '../cover-image';
 import { BookCover } from '../book-cover/book-cover';
+import { isValidIsbn, normalizeIsbn } from '../book-isbn';
 
 export interface BookFormValue {
   title: string;
   author?: string;
+  isbn?: string;
   coverUrl?: string;
   coverImage?: Blob | null;
   status: BookStatus;
@@ -36,16 +39,20 @@ export interface BookFormValue {
 interface BookFormModel {
   title: string;
   author: string;
+  isbn: string;
   coverUrl: string;
   status: BookStatus;
   currentPage: string;
   totalPages: string;
 }
 
+type BookFormLookupState = { kind: 'idle' | 'loading' } | BookLookupResult;
+
 function toModel(value: BookFormValue): BookFormModel {
   return {
     title: value.title,
     author: value.author ?? '',
+    isbn: value.isbn ?? '',
     coverUrl: value.coverUrl ?? '',
     status: value.status,
     currentPage: value.currentPage?.toString() ?? '',
@@ -62,6 +69,8 @@ function toModel(value: BookFormValue): BookFormModel {
 export class BookForm {
   private readonly document = inject(DOCUMENT);
   private readonly transloco = inject(TranslocoService);
+  private readonly bookLookup = inject(BookLookupService);
+  private lookupRequestId = 0;
 
   readonly mode = input<'add' | 'reading' | 'edit'>('add');
   readonly initialValue = input<BookFormValue>({ title: '', status: 'want-to-read' });
@@ -72,6 +81,7 @@ export class BookForm {
   readonly cancelled = output<void>();
 
   protected readonly statuses = BOOK_STATUSES;
+  protected readonly lookupState = signal<BookFormLookupState>({ kind: 'idle' });
   protected readonly fieldPrefix = computed(() => (this.mode() === 'reading' ? 'reading' : 'book'));
   protected readonly coverImage = linkedSignal<Blob | null | undefined>(
     () => this.initialValue().coverImage,
@@ -86,6 +96,12 @@ export class BookForm {
     );
     maxLength(path.title, 200, { message: 'books.validation.titleTooLong' });
     maxLength(path.author, 160, { message: 'books.validation.authorTooLong' });
+    validate(path.isbn, ({ value }) => {
+      const isbn = normalizeIsbn(value());
+      return this.mode() !== 'reading' && isbn && !isValidIsbn(isbn)
+        ? { kind: 'invalid-isbn', message: 'books.validation.isbn' }
+        : undefined;
+    });
     validate(path.coverUrl, ({ value }) =>
       validateCoverUrl(value()) === null
         ? { kind: 'invalid-cover', message: 'books.validation.coverUrl' }
@@ -149,6 +165,35 @@ export class BookForm {
     return undefined;
   }
 
+  protected isbnChanged(): void {
+    this.lookupRequestId += 1;
+    this.lookupState.set({ kind: 'idle' });
+    this.edited.emit();
+  }
+
+  protected async lookupIsbn(): Promise<void> {
+    const requestId = ++this.lookupRequestId;
+    this.lookupState.set({ kind: 'loading' });
+    const result = await this.bookLookup.lookup(this.model().isbn);
+    if (requestId !== this.lookupRequestId) {
+      return;
+    }
+
+    this.lookupState.set(result);
+    if (result.kind !== 'match') {
+      return;
+    }
+
+    this.model.update((current) => ({
+      ...current,
+      ...(current.title.trim() || !result.title ? {} : { title: result.title }),
+      ...(current.author.trim() || !result.author ? {} : { author: result.author }),
+      ...(current.totalPages.trim() || result.totalPages === undefined
+        ? {}
+        : { totalPages: result.totalPages.toString() }),
+    }));
+  }
+
   protected async save(event: SubmitEvent): Promise<void> {
     event.preventDefault();
     await submit(this.bookForm, async () => {
@@ -160,6 +205,7 @@ export class BookForm {
         pages = {};
       }
       const coverUrl = validateCoverUrl(model.coverUrl);
+      const isbn = normalizeIsbn(model.isbn);
       if (typeof pages === 'string' || coverUrl === null) {
         return;
       }
@@ -167,6 +213,7 @@ export class BookForm {
       this.saved.emit({
         title: model.title.trim(),
         ...(model.author.trim() ? { author: model.author.trim() } : {}),
+        ...(isbn ? { isbn } : {}),
         ...(coverUrl ? { coverUrl } : {}),
         ...(this.coverImage() === undefined ? {} : { coverImage: this.coverImage() }),
         status: model.status,

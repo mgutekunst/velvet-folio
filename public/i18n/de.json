@@ -81,6 +81,7 @@
     "fields": {
       "title": "Titel *",
       "author": "Autor:in (optional)",
+      "isbn": "ISBN (optional)",
       "coverUrl": "Cover-Bild-URL (optional)",
       "coverHelp": "Verwende einen HTTPS-Bildlink. Das Bild erscheint online; offline oder bei einem Ladefehler wird ein Platzhalter angezeigt.",
       "coverPhoto": "Coverfoto aufnehmen oder auswählen (optional)",
@@ -92,6 +93,15 @@
       "currentPage": "Aktuelle Seite (optional)",
       "currentPageReadHelp": "„Gelesen“ bedeutet, dass das Buch abgeschlossen ist. Die aktuelle Seite entspricht der Seitenzahl. Wähle „Lese ich gerade“, um sie zu ändern.",
       "totalPages": "Seitenzahl (optional)"
+    },
+    "lookup": {
+      "help": "Gib eine ISBN-10 oder ISBN-13 ein und starte die Suche. Die ISBN ist optional.",
+      "button": "Details suchen",
+      "loading": "Suche läuft…",
+      "invalidIsbn": "Gib eine gültige ISBN-10 oder ISBN-13 ein.",
+      "noMatch": "Zu dieser ISBN wurde kein Buch gefunden. Du kannst die Details trotzdem selbst eintragen.",
+      "requestFailure": "Der Buchdienst konnte nicht erreicht werden. Du kannst das Buch trotzdem manuell speichern.",
+      "match": "Buch gefunden. Verfügbare Angaben wurden nur in leere Felder übernommen."
     },
     "add": {
       "pageTitle": "Buch hinzufügen | Velvet Folio",
@@ -123,6 +133,7 @@
       "emptyTitle": "Gib einen Buchtitel ein.",
       "titleTooLong": "Buchtitel dürfen höchstens 200 Zeichen lang sein.",
       "authorTooLong": "Namen von Autor:innen dürfen höchstens 160 Zeichen lang sein.",
+      "isbn": "Gib eine gültige ISBN-10 oder ISBN-13 ein.",
       "invalid-total": "Die Seitenzahl muss eine ganze Zahl größer als null sein.",
       "invalid-current": "Die aktuelle Seite muss eine ganze Zahl ab null sein.",
       "current-exceeds-total": "Die aktuelle Seite darf nicht größer als die Gesamtseitenzahl sein.",

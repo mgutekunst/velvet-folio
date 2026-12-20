@@ -39,6 +39,11 @@ testem.log
 /typings
 __screenshots__/
 
+# Local Cloudflare development
+.dev.vars
+.dev.vars.*
+/.wrangler
+
 # System files
 .DS_Store
 Thumbs.db

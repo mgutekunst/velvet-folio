@@ -29,6 +29,7 @@ export class AddBook {
       status: 'want-to-read',
       createdAt: now,
       ...(value.author ? { author: value.author } : {}),
+      ...(value.isbn ? { isbn: value.isbn } : {}),
       ...(value.coverUrl ? { coverUrl: value.coverUrl } : {}),
       ...(value.coverImage ? { coverImage: value.coverImage } : {}),
       ...(value.totalPages === undefined ? {} : { totalPages: value.totalPages }),
