@@ -95,6 +95,83 @@
       }
     </label>
 
+    <div class="flex flex-col gap-1.5">
+      <label class="text-label-md font-bold text-on-surface" [for]="fieldPrefix() + '-isbn'">
+        {{ 'books.fields.isbn' | transloco }}
+      </label>
+      <div class="flex flex-col gap-space-sm sm:flex-row">
+        <input
+          class="min-h-12 min-w-0 flex-1 rounded-xl border border-outline-variant bg-surface px-3 text-body-md font-normal text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          [id]="fieldPrefix() + '-isbn'"
+          [formField]="bookForm.isbn"
+          [attr.aria-invalid]="
+            bookForm.isbn().touched() && bookForm.isbn().errors().length ? 'true' : null
+          "
+          [attr.aria-describedby]="
+            fieldPrefix() +
+            '-isbn-help' +
+            (bookForm.isbn().touched() && bookForm.isbn().errors().length
+              ? ' ' + fieldPrefix() + '-isbn-error'
+              : '')
+          "
+          (input)="isbnChanged()"
+          autocomplete="off"
+          autocapitalize="characters"
+          autocorrect="off"
+          spellcheck="false"
+        />
+        <button
+          class="min-h-12 rounded-full border border-secondary-border px-5 text-label-md font-bold text-on-surface transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+          [id]="fieldPrefix() + '-isbn-lookup'"
+          type="button"
+          [disabled]="lookupState().kind === 'loading'"
+          (click)="lookupIsbn()"
+        >
+          {{
+            (lookupState().kind === 'loading' ? 'books.lookup.loading' : 'books.lookup.button')
+              | transloco
+          }}
+        </button>
+      </div>
+      <span
+        class="text-body-sm font-normal text-on-surface-variant"
+        [id]="fieldPrefix() + '-isbn-help'"
+      >
+        {{ 'books.lookup.help' | transloco }}
+      </span>
+      @if (bookForm.isbn().touched() && bookForm.isbn().errors().length) {
+        <span class="text-body-sm font-normal text-error" [id]="fieldPrefix() + '-isbn-error'">
+          {{ bookForm.isbn().errors()[0].message | transloco }}
+        </span>
+      }
+      @if (lookupState().kind !== 'idle') {
+        <p
+          class="m-0 text-body-sm text-on-surface-variant"
+          role="status"
+          aria-live="polite"
+          [id]="fieldPrefix() + '-isbn-lookup-status'"
+        >
+          @switch (lookupState().kind) {
+            @case ('loading') {
+              {{ 'books.lookup.loading' | transloco }}
+            }
+            @case ('invalid-isbn') {
+              {{ 'books.lookup.invalidIsbn' | transloco }}
+            }
+            @case ('no-match') {
+              {{ 'books.lookup.noMatch' | transloco }}
+            }
+            @case ('request-failure') {
+              {{ 'books.lookup.requestFailure' | transloco }}
+            }
+            @case ('match') {
+              {{ 'books.lookup.match' | transloco }}
+            }
+          }
+        </p>
+      }
+    </div>
+
     <label
       class="flex flex-col gap-1.5 text-label-md font-bold text-on-surface"
       [for]="fieldPrefix() + '-cover-url'"

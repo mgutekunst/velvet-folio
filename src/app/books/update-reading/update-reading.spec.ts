@@ -43,6 +43,7 @@ describe('UpdateReading', () => {
     savedBook = {
       id: 'book',
       title: 'A Book',
+      isbn: '0-8044-2957-X',
       status: 'currently-reading',
       currentPage: 10,
       totalPages: 300,
@@ -80,6 +81,7 @@ describe('UpdateReading', () => {
                 fields: {
                   title: 'Title',
                   author: 'Author',
+                  isbn: 'ISBN',
                   coverUrl: 'Cover URL',
                   coverHelp: 'Online only',
                   coverPhoto: 'Take or choose a cover photo',
@@ -103,6 +105,15 @@ describe('UpdateReading', () => {
                   'current-exceeds-total': 'Current page cannot exceed total pages.',
                 },
                 update: { title: 'Update reading', submit: 'Save changes' },
+                lookup: {
+                  help: 'Enter an ISBN.',
+                  button: 'Look up details',
+                  loading: 'Looking up…',
+                  invalidIsbn: 'Enter a valid ISBN.',
+                  noMatch: 'No match.',
+                  requestFailure: 'Lookup failed. You can still save manually.',
+                  match: 'Book found.',
+                },
                 edit: {
                   title: 'Edit book details',
                   subtitle: 'Edit the book.',
@@ -204,6 +215,7 @@ describe('UpdateReading', () => {
 
     expect(savedBook.title).toBe('Revised title');
     expect(savedBook.author).toBe('New author');
+    expect(savedBook.isbn).toBe('080442957X');
     expect(savedBook.coverUrl).toBe('https://covers.example/revised.jpg');
     expect(savedBook.status).toBe('want-to-read');
     expect(savedBook.currentPage).toBe(45);
@@ -233,6 +245,23 @@ describe('UpdateReading', () => {
 
     expect(savedBook.coverImage).toBe(compressedPhoto);
     expect(savedBook.coverImage).not.toBe(source);
+  });
+
+  it('clears the optional ISBN when it is removed while editing', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/books/book/edit', UpdateReading);
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    const isbn = harness.routeNativeElement?.querySelector('#book-isbn') as HTMLInputElement;
+    isbn.value = '';
+    isbn.dispatchEvent(new Event('input'));
+    harness.fixture.detectChanges();
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+    await harness.fixture.whenStable();
+
+    expect(savedBook.isbn).toBeUndefined();
+    expect(putCalls).toBe(1);
   });
 
   it('removes an existing photo so the HTTPS URL is used instead', async () => {
@@ -276,6 +305,8 @@ describe('UpdateReading', () => {
     ) as HTMLInputElement;
     const status = fixture.nativeElement.querySelector('#reading-status') as HTMLSelectElement;
     expect(pageInput.value).toBe('10');
+    expect(fixture.nativeElement.querySelector('#reading-isbn')).toBeNull();
+    expect(fixture.nativeElement.querySelector('#reading-isbn-lookup')).toBeNull();
 
     status.value = 'read';
     status.dispatchEvent(new Event('input'));

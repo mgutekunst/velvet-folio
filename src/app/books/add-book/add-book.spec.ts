@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { afterEach, vi } from 'vitest';
 import { Book } from '../book';
+import { BookLookupResult, BookLookupService } from '../book-lookup.service';
 import { BookRepository } from '../book-repository';
 import { AddBook } from './add-book';
 
@@ -72,6 +73,7 @@ describe('AddBook', () => {
                 fields: {
                   title: 'Title *',
                   author: 'Author',
+                  isbn: 'ISBN (optional)',
                   coverUrl: 'Cover URL',
                   coverHelp: 'Online only',
                   coverPhoto: 'Take or choose a cover photo',
@@ -84,6 +86,15 @@ describe('AddBook', () => {
                   totalPages: 'Total pages',
                 },
                 add: { title: 'Add a book', subtitle: 'Add a book.', submit: 'Add to library' },
+                lookup: {
+                  help: 'Enter an ISBN.',
+                  button: 'Look up details',
+                  loading: 'Looking up…',
+                  invalidIsbn: 'Enter a valid ISBN.',
+                  noMatch: 'No match.',
+                  requestFailure: 'Lookup failed. You can still save manually.',
+                  match: 'Book found.',
+                },
                 status: {
                   'want-to-read': 'Want to read',
                   'currently-reading': 'Currently reading',
@@ -97,6 +108,7 @@ describe('AddBook', () => {
                   emptyTitle: 'Enter a book title.',
                   titleTooLong: 'Title too long.',
                   authorTooLong: 'Author too long.',
+                  isbn: 'Enter a valid ISBN-10 or ISBN-13.',
                   'invalid-total': 'Total pages must be a whole number greater than zero.',
                   'invalid-current': 'Current page must be a whole number zero or greater.',
                   'current-exceeds-total': 'Current page cannot exceed total pages.',
@@ -137,6 +149,7 @@ describe('AddBook', () => {
                 fields: {
                   title: 'Titel *',
                   author: 'Autor:in',
+                  isbn: 'ISBN (optional)',
                   coverUrl: 'Cover-URL',
                   coverHelp: 'Nur online',
                   coverPhoto: 'Coverfoto aufnehmen oder auswählen',
@@ -153,6 +166,15 @@ describe('AddBook', () => {
                   subtitle: 'Buch hinzufügen.',
                   submit: 'Hinzufügen',
                 },
+                lookup: {
+                  help: 'Gib eine ISBN ein.',
+                  button: 'Details suchen',
+                  loading: 'Suche läuft…',
+                  invalidIsbn: 'Gib eine gültige ISBN ein.',
+                  noMatch: 'Kein Treffer.',
+                  requestFailure: 'Suche fehlgeschlagen. Du kannst manuell speichern.',
+                  match: 'Buch gefunden.',
+                },
                 status: {
                   'want-to-read': 'Möchte ich lesen',
                   'currently-reading': 'Lese ich gerade',
@@ -166,6 +188,7 @@ describe('AddBook', () => {
                   emptyTitle: 'Gib einen Buchtitel ein.',
                   titleTooLong: 'Titel zu lang.',
                   authorTooLong: 'Autor:in zu lang.',
+                  isbn: 'Gib eine gültige ISBN-10 oder ISBN-13 ein.',
                   'invalid-total': 'Ungültige Seitenzahl.',
                   'invalid-current': 'Ungültige aktuelle Seite.',
                   'current-exceeds-total': 'Aktuelle Seite ist zu hoch.',
@@ -231,8 +254,10 @@ describe('AddBook', () => {
 
   it('saves an explicitly entered book and optional HTTPS cover', async () => {
     const fixture = await createFixture();
+    const lookup = vi.spyOn(TestBed.inject(BookLookupService), 'lookup');
     setInput(fixture, '#book-title', '  A New Book  ');
     setInput(fixture, '#book-author', 'A. Writer');
+    setInput(fixture, '#book-isbn', ' 978-0-306-40615-7 ');
     setInput(fixture, '#book-cover-url', 'https://covers.example/book.jpg');
     fixture.nativeElement.querySelector('button[type="submit"]').click();
     await fixture.whenStable();
@@ -240,8 +265,150 @@ describe('AddBook', () => {
     expect(savedBooks).toHaveLength(1);
     expect(savedBooks[0].title).toBe('A New Book');
     expect(savedBooks[0].author).toBe('A. Writer');
+    expect(savedBooks[0].isbn).toBe('9780306406157');
     expect(savedBooks[0].coverUrl).toBe('https://covers.example/book.jpg');
     expect(savedBooks[0].status).toBe('want-to-read');
+    expect(lookup).not.toHaveBeenCalled();
+  });
+
+  it('does not save an invalid ISBN without lookup and shows validation feedback', async () => {
+    const fixture = await createFixture();
+    setInput(fixture, '#book-title', 'A New Book');
+    setInput(fixture, '#book-isbn', '0306406153');
+
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(savedBooks).toHaveLength(0);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Enter a valid ISBN-10 or ISBN-13.',
+    );
+    expect(
+      (fixture.nativeElement.querySelector('#book-isbn') as HTMLInputElement).getAttribute(
+        'aria-invalid',
+      ),
+    ).toBe('true');
+  });
+
+  it('looks up only on request and keeps suggestions editable', async () => {
+    const fixture = await createFixture();
+    let finishLookup!: (result: BookLookupResult) => void;
+    const lookup = vi.spyOn(TestBed.inject(BookLookupService), 'lookup').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishLookup = resolve;
+        }),
+    );
+
+    setInput(fixture, '#book-isbn', '978-0-306-40615-7');
+    expect(lookup).not.toHaveBeenCalled();
+
+    fixture.nativeElement.querySelector('#book-isbn-lookup').click();
+    expect(lookup).toHaveBeenCalledOnce();
+    expect(lookup).toHaveBeenCalledWith('978-0-306-40615-7');
+
+    setInput(fixture, '#book-title', 'My chosen title');
+    finishLookup({
+      kind: 'match',
+      title: 'Suggested title',
+      author: 'A. Writer',
+      totalPages: 240,
+      coverUrl: 'https://books.google.com/books/content?id=abc',
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement.querySelector('#book-title') as HTMLInputElement).value).toBe(
+      'My chosen title',
+    );
+    expect((fixture.nativeElement.querySelector('#book-author') as HTMLInputElement).value).toBe(
+      'A. Writer',
+    );
+    expect(
+      (fixture.nativeElement.querySelector('#book-total-pages') as HTMLInputElement).value,
+    ).toBe('240');
+    expect((fixture.nativeElement.querySelector('#book-cover-url') as HTMLInputElement).value).toBe(
+      'https://books.google.com/books/content?id=abc',
+    );
+
+    setInput(fixture, '#book-author', 'My chosen author');
+    expect((fixture.nativeElement.querySelector('#book-author') as HTMLInputElement).value).toBe(
+      'My chosen author',
+    );
+  });
+
+  it('keeps a user-entered cover URL when a lookup suggests a different cover', async () => {
+    const fixture = await createFixture();
+    let finishLookup!: (result: BookLookupResult) => void;
+    vi.spyOn(TestBed.inject(BookLookupService), 'lookup').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishLookup = resolve;
+        }),
+    );
+
+    setInput(fixture, '#book-isbn', '978-0-306-40615-7');
+    setInput(fixture, '#book-cover-url', 'https://covers.example/chosen.jpg');
+    fixture.nativeElement.querySelector('#book-isbn-lookup').click();
+    finishLookup({
+      kind: 'match',
+      title: 'Suggested title',
+      coverUrl: 'https://books.google.com/books/content?id=abc',
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement.querySelector('#book-title') as HTMLInputElement).value).toBe(
+      'Suggested title',
+    );
+    expect((fixture.nativeElement.querySelector('#book-cover-url') as HTMLInputElement).value).toBe(
+      'https://covers.example/chosen.jpg',
+    );
+  });
+
+  it('shows localized feedback for invalid ISBNs without sending a request', async () => {
+    const fixture = await createFixture();
+    const lookup = vi.spyOn(TestBed.inject(BookLookupService), 'lookup');
+    setInput(fixture, '#book-isbn', '0306406153');
+
+    fixture.nativeElement.querySelector('#book-isbn-lookup').click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(lookup).toHaveBeenCalledOnce();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Enter a valid ISBN.');
+  });
+
+  it('distinguishes no match from network failure and still allows manual saving', async () => {
+    const fixture = await createFixture();
+    const lookup = vi
+      .spyOn(TestBed.inject(BookLookupService), 'lookup')
+      .mockResolvedValueOnce({ kind: 'no-match' })
+      .mockResolvedValueOnce({ kind: 'request-failure' });
+    setInput(fixture, '#book-isbn', '0306406152');
+
+    fixture.nativeElement.querySelector('#book-isbn-lookup').click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('No match.');
+
+    fixture.nativeElement.querySelector('#book-isbn-lookup').click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Lookup failed. You can still save manually.',
+    );
+
+    setInput(fixture, '#book-isbn', '');
+    setInput(fixture, '#book-title', 'Saved without lookup');
+    fixture.nativeElement.querySelector('button[type="submit"]').click();
+    await fixture.whenStable();
+
+    expect(lookup).toHaveBeenCalledTimes(2);
+    expect(savedBooks).toHaveLength(1);
+    expect(savedBooks[0].title).toBe('Saved without lookup');
+    expect(savedBooks[0].isbn).toBeUndefined();
   });
 
   it('compresses and persists a selected photo as the book cover', async () => {
