@@ -40,13 +40,20 @@ describe('BookLookupService', () => {
 
     expect(request.request.method).toBe('GET');
 
-    request.flush({ kind: 'match', title: 'A Book', author: 'A. Writer', totalPages: 240 });
+    request.flush({
+      kind: 'match',
+      title: 'A Book',
+      author: 'A. Writer',
+      totalPages: 240,
+      coverUrl: 'https://books.google.com/books/content?id=abc',
+    });
 
     await expect(result).resolves.toEqual({
       kind: 'match',
       title: 'A Book',
       author: 'A. Writer',
       totalPages: 240,
+      coverUrl: 'https://books.google.com/books/content?id=abc',
     });
   });
 
@@ -55,6 +62,19 @@ describe('BookLookupService', () => {
     expectLookupRequest('0306406152').flush({ kind: 'match', title: 'A Book' });
 
     await expect(result).resolves.toEqual({ kind: 'match', title: 'A Book' });
+  });
+
+  it('returns a cover-only match', async () => {
+    const result = service.lookup('0306406152');
+    expectLookupRequest('0306406152').flush({
+      kind: 'match',
+      coverUrl: 'https://books.google.com/books/content?id=abc',
+    });
+
+    await expect(result).resolves.toEqual({
+      kind: 'match',
+      coverUrl: 'https://books.google.com/books/content?id=abc',
+    });
   });
 
   it('distinguishes no match from invalid ISBN without sending an invalid request', async () => {
@@ -96,6 +116,9 @@ describe('BookLookupService', () => {
       { kind: 'match', author: '   ' },
       { kind: 'match', title: 'A Book', totalPages: 0 },
       { kind: 'match', title: 'A Book', totalPages: '240' },
+      { kind: 'match', title: 'A Book', coverUrl: 42 },
+      { kind: 'match', title: 'A Book', coverUrl: 'http://books.google.com/cover.jpg' },
+      { kind: 'match', title: 'A Book', coverUrl: 'not a url' },
     ];
 
     for (const payload of malformedPayloads) {

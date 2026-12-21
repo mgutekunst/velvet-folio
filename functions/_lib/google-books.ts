@@ -1,7 +1,7 @@
 import { normalizeIsbn } from '../../src/app/books/book-isbn';
 
 export type GoogleBooksLookupResult =
-  | { kind: 'match'; title?: string; author?: string; totalPages?: number }
+  | { kind: 'match'; title?: string; author?: string; totalPages?: number; coverUrl?: string }
   | { kind: 'no-match' }
   | { kind: 'invalid-response' };
 
@@ -9,6 +9,7 @@ interface LookupMetadata {
   title?: string;
   author?: string;
   totalPages?: number;
+  coverUrl?: string;
 }
 
 export function parseGoogleBooksResponse(
@@ -49,7 +50,8 @@ export function parseGoogleBooksResponse(
   if (
     metadata.title === undefined &&
     metadata.author === undefined &&
-    metadata.totalPages === undefined
+    metadata.totalPages === undefined &&
+    metadata.coverUrl === undefined
   ) {
     return { kind: 'invalid-response' };
   }
@@ -89,12 +91,39 @@ function extractMetadata(volumeInfo: Record<string, unknown>): LookupMetadata {
     typeof pageCount === 'number' && Number.isSafeInteger(pageCount) && pageCount > 0
       ? pageCount
       : undefined;
+  const coverUrl = extractCoverUrl(volumeInfo['imageLinks']);
 
   return {
     ...(title ? { title } : {}),
     ...(author ? { author } : {}),
     ...(totalPages === undefined ? {} : { totalPages }),
+    ...(coverUrl ? { coverUrl } : {}),
   };
+}
+
+function extractCoverUrl(value: unknown): string | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+  return (
+    toHttpsUrl(nonEmptyString(value['thumbnail'])) ??
+    toHttpsUrl(nonEmptyString(value['smallThumbnail']))
+  );
+}
+
+function toHttpsUrl(value: string | undefined): string | undefined {
+  if (!value) {
+    return undefined;
+  }
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'http:') {
+      url.protocol = 'https:';
+    }
+    return url.protocol === 'https:' ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 function composeTitle(title: string | undefined, subtitle: string | undefined): string | undefined {

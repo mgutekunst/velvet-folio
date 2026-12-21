@@ -191,6 +191,7 @@ export class BookForm {
       ...(current.totalPages.trim() || result.totalPages === undefined
         ? {}
         : { totalPages: result.totalPages.toString() }),
+      ...(current.coverUrl.trim() || !result.coverUrl ? {} : { coverUrl: result.coverUrl }),
     }));
   }
 

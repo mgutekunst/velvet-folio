@@ -51,6 +51,9 @@ function matchPayload(isbn: string) {
           authors: ['Andreas Eschbach'],
           pageCount: 901,
           industryIdentifiers: [{ type: 'ISBN_13', identifier: isbn }],
+          imageLinks: {
+            thumbnail: 'http://books.google.com/books/content?id=test&printsec=frontcover&zoom=1',
+          },
         },
       },
     ],
@@ -120,6 +123,7 @@ describe('onRequestGet ISBN lookup function', () => {
       title: 'Ausgebrannt: Thriller',
       author: 'Andreas Eschbach',
       totalPages: 901,
+      coverUrl: 'https://books.google.com/books/content?id=test&printsec=frontcover&zoom=1',
     });
 
     const calledUrl = new URL(String(fetchMock.mock.calls[0]?.[0]));

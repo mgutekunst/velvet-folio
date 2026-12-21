@@ -4,18 +4,73 @@ import { parseGoogleBooksResponse } from '../../../functions/_lib/google-books';
 
 describe('parseGoogleBooksResponse', () => {
   it('parses the Ausgebrannt fixture for ISBN-13 and ISBN-10', () => {
-    expect(parseGoogleBooksResponse(ausgebrannt, '9783838706030')).toEqual({
+    const expected = {
       kind: 'match',
       title: 'Ausgebrannt: Thriller',
       author: 'Andreas Eschbach',
       totalPages: 901,
+      coverUrl:
+        'https://books.google.com/books/content?id=DhXxOi7-LgsC&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api',
+    };
+
+    expect(parseGoogleBooksResponse(ausgebrannt, '9783838706030')).toEqual(expected);
+    expect(parseGoogleBooksResponse(ausgebrannt, '383870603X')).toEqual(expected);
+  });
+
+  it('upgrades thumbnail links to HTTPS and falls back to smallThumbnail', () => {
+    const thumbnailPayload = {
+      items: [
+        {
+          volumeInfo: {
+            title: 'A Book',
+            imageLinks: {
+              thumbnail: 'http://books.google.com/books/content?id=abc&zoom=1',
+              smallThumbnail: 'https://books.google.com/books/content?id=abc&zoom=5',
+            },
+          },
+        },
+      ],
+    };
+    expect(parseGoogleBooksResponse(thumbnailPayload, '0306406152')).toEqual({
+      kind: 'match',
+      title: 'A Book',
+      coverUrl: 'https://books.google.com/books/content?id=abc&zoom=1',
     });
 
-    expect(parseGoogleBooksResponse(ausgebrannt, '383870603X')).toEqual({
+    const smallThumbnailPayload = {
+      items: [
+        {
+          volumeInfo: {
+            title: 'A Book',
+            imageLinks: {
+              thumbnail: 'ftp://books.google.com/cover.jpg',
+              smallThumbnail: 'http://books.google.com/books/content?id=abc&zoom=5',
+            },
+          },
+        },
+      ],
+    };
+    expect(parseGoogleBooksResponse(smallThumbnailPayload, '0306406152')).toEqual({
       kind: 'match',
-      title: 'Ausgebrannt: Thriller',
-      author: 'Andreas Eschbach',
-      totalPages: 901,
+      title: 'A Book',
+      coverUrl: 'https://books.google.com/books/content?id=abc&zoom=5',
+    });
+  });
+
+  it('returns a match with only a cover when no other metadata is present', () => {
+    const payload = {
+      items: [
+        {
+          volumeInfo: {
+            imageLinks: { thumbnail: 'https://books.google.com/books/content?id=abc' },
+          },
+        },
+      ],
+    };
+
+    expect(parseGoogleBooksResponse(payload, '0306406152')).toEqual({
+      kind: 'match',
+      coverUrl: 'https://books.google.com/books/content?id=abc',
     });
   });
 

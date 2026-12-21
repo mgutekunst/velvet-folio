@@ -309,7 +309,13 @@ describe('AddBook', () => {
     expect(lookup).toHaveBeenCalledWith('978-0-306-40615-7');
 
     setInput(fixture, '#book-title', 'My chosen title');
-    finishLookup({ kind: 'match', title: 'Suggested title', author: 'A. Writer', totalPages: 240 });
+    finishLookup({
+      kind: 'match',
+      title: 'Suggested title',
+      author: 'A. Writer',
+      totalPages: 240,
+      coverUrl: 'https://books.google.com/books/content?id=abc',
+    });
     await fixture.whenStable();
     fixture.detectChanges();
 
@@ -322,10 +328,42 @@ describe('AddBook', () => {
     expect(
       (fixture.nativeElement.querySelector('#book-total-pages') as HTMLInputElement).value,
     ).toBe('240');
+    expect((fixture.nativeElement.querySelector('#book-cover-url') as HTMLInputElement).value).toBe(
+      'https://books.google.com/books/content?id=abc',
+    );
 
     setInput(fixture, '#book-author', 'My chosen author');
     expect((fixture.nativeElement.querySelector('#book-author') as HTMLInputElement).value).toBe(
       'My chosen author',
+    );
+  });
+
+  it('keeps a user-entered cover URL when a lookup suggests a different cover', async () => {
+    const fixture = await createFixture();
+    let finishLookup!: (result: BookLookupResult) => void;
+    vi.spyOn(TestBed.inject(BookLookupService), 'lookup').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finishLookup = resolve;
+        }),
+    );
+
+    setInput(fixture, '#book-isbn', '978-0-306-40615-7');
+    setInput(fixture, '#book-cover-url', 'https://covers.example/chosen.jpg');
+    fixture.nativeElement.querySelector('#book-isbn-lookup').click();
+    finishLookup({
+      kind: 'match',
+      title: 'Suggested title',
+      coverUrl: 'https://books.google.com/books/content?id=abc',
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement.querySelector('#book-title') as HTMLInputElement).value).toBe(
+      'Suggested title',
+    );
+    expect((fixture.nativeElement.querySelector('#book-cover-url') as HTMLInputElement).value).toBe(
+      'https://covers.example/chosen.jpg',
     );
   });
 

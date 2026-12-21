@@ -1,12 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { validateCoverUrl } from './book';
 import { isValidIsbn, normalizeIsbn } from './book-isbn';
 
 export interface BookLookupMetadata {
   title?: string;
   author?: string;
   totalPages?: number;
+  coverUrl?: string;
 }
 
 export type BookLookupResult =
@@ -76,6 +78,7 @@ function parseLookupResponse(payload: unknown): BookLookupResult {
   const titleValue = response['title'];
   const authorValue = response['author'];
   const totalPagesValue = response['totalPages'];
+  const coverUrlValue = response['coverUrl'];
   const title = titleValue === undefined ? undefined : nonEmptyString(titleValue);
   const author = authorValue === undefined ? undefined : nonEmptyString(authorValue);
   const totalPages =
@@ -84,12 +87,18 @@ function parseLookupResponse(payload: unknown): BookLookupResult {
     totalPagesValue > 0
       ? totalPagesValue
       : undefined;
+  const coverUrl =
+    typeof coverUrlValue === 'string' ? (validateCoverUrl(coverUrlValue) ?? undefined) : undefined;
 
   if (
     (titleValue !== undefined && title === undefined) ||
     (authorValue !== undefined && author === undefined) ||
     (totalPagesValue !== undefined && totalPages === undefined) ||
-    (title === undefined && author === undefined && totalPages === undefined)
+    (coverUrlValue !== undefined && coverUrl === undefined) ||
+    (title === undefined &&
+      author === undefined &&
+      totalPages === undefined &&
+      coverUrl === undefined)
   ) {
     return { kind: 'request-failure' };
   }
@@ -99,6 +108,7 @@ function parseLookupResponse(payload: unknown): BookLookupResult {
     ...(title ? { title } : {}),
     ...(author ? { author } : {}),
     ...(totalPages === undefined ? {} : { totalPages }),
+    ...(coverUrl ? { coverUrl } : {}),
   };
 }
 
