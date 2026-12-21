@@ -1,7 +1,0 @@
-{
-  "/api": {
-    "target": "https://velvetfolio.pages.dev",
-    "secure": true,
-    "changeOrigin": true
-  }
-}
