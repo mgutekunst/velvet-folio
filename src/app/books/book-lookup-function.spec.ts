@@ -135,7 +135,7 @@ describe('onRequestGet ISBN lookup function', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(cache.put).toHaveBeenCalledTimes(1);
 
-    const cached = entries.get('https://velvetfolio.pages.dev/api/isbn/9783838706030');
+    const cached = entries.get('https://velvetfolio.pages.dev/api/isbn/9783838706030?v=2');
     expect(cached?.headers.get('cache-control')).toBe('max-age=2592000');
   });
 
@@ -153,7 +153,7 @@ describe('onRequestGet ISBN lookup function', () => {
 
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({ kind: 'no-match' });
-    const cached = entries.get('https://velvetfolio.pages.dev/api/isbn/9783838706030');
+    const cached = entries.get('https://velvetfolio.pages.dev/api/isbn/9783838706030?v=2');
     expect(cached?.headers.get('cache-control')).toBe('max-age=86400');
   });
 
@@ -166,7 +166,7 @@ describe('onRequestGet ISBN lookup function', () => {
       status: 200,
       headers: { 'content-type': 'application/json' },
     });
-    entries.set('https://velvetfolio.pages.dev/api/isbn/9783838706030', cachedResponse);
+    entries.set('https://velvetfolio.pages.dev/api/isbn/9783838706030?v=2', cachedResponse);
     const { context } = createContext({ isbn: '9783838706030', key: 'test-key' });
 
     const response = await onRequestGet(context);

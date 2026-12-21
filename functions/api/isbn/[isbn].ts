@@ -17,6 +17,7 @@ const GOOGLE_BOOKS_API_URL = 'https://www.googleapis.com/books/v1/volumes';
 const REQUEST_TIMEOUT_MS = 8000;
 const MATCH_CACHE_CONTROL = 'max-age=2592000';
 const NO_MATCH_CACHE_CONTROL = 'max-age=86400';
+const CACHE_VERSION = '2';
 
 export async function onRequestGet(context: PagesContext): Promise<Response> {
   const isbn = normalizeIsbn(context.params.isbn);
@@ -26,7 +27,10 @@ export async function onRequestGet(context: PagesContext): Promise<Response> {
 
   const cache = defaultCache();
   const cacheKey = new Request(
-    new URL(`/api/isbn/${encodeURIComponent(isbn)}`, context.request.url).toString(),
+    new URL(
+      `/api/isbn/${encodeURIComponent(isbn)}?v=${CACHE_VERSION}`,
+      context.request.url,
+    ).toString(),
     { method: 'GET' },
   );
   const cached = await cache?.match(cacheKey);
