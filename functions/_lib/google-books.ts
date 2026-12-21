@@ -15,26 +15,27 @@ export function parseGoogleBooksResponse(
   payload: unknown,
   requestedIsbn: string,
 ): GoogleBooksLookupResult {
-  const response = asRecord(payload);
-  if (!response) {
+  if (!isRecord(payload)) {
     return { kind: 'invalid-response' };
   }
 
-  const itemsValue = response['items'];
+  const itemsValue = payload['items'];
   if (itemsValue !== undefined && !Array.isArray(itemsValue)) {
     return { kind: 'invalid-response' };
   }
 
   const items = itemsValue ?? [];
   if (items.length === 0) {
-    const totalItems = response['totalItems'];
+    const totalItems = payload['totalItems'];
     return totalItems === 0 || totalItems === undefined
       ? { kind: 'no-match' }
       : { kind: 'invalid-response' };
   }
 
   const volumeInfos = items
-    .map((item) => asRecord(asRecord(item)?.['volumeInfo']))
+    .map((item) =>
+      isRecord(item) && isRecord(item['volumeInfo']) ? item['volumeInfo'] : undefined,
+    )
     .filter((volumeInfo): volumeInfo is Record<string, unknown> => volumeInfo !== undefined);
   if (volumeInfos.length === 0) {
     return { kind: 'invalid-response' };
@@ -61,9 +62,11 @@ function hasIsbn(value: unknown, normalizedIsbn: string): boolean {
     return false;
   }
   return value.some((entry) => {
-    const identifier = asRecord(entry);
-    const type = identifier?.['type'];
-    const rawIdentifier = identifier?.['identifier'];
+    if (!isRecord(entry)) {
+      return false;
+    }
+    const type = entry['type'];
+    const rawIdentifier = entry['identifier'];
     if (type !== 'ISBN_10' && type !== 'ISBN_13') {
       return false;
     }
@@ -101,11 +104,8 @@ function composeTitle(title: string | undefined, subtitle: string | undefined): 
   return title ?? subtitle;
 }
 
-function asRecord(value: unknown): Record<string, unknown> | undefined {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return undefined;
-  }
-  return value as Record<string, unknown>;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 function nonEmptyString(value: unknown): string | undefined {
