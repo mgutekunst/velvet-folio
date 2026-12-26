@@ -1,0 +1,293 @@
+<section
+  class="flex flex-col rounded-2xl bg-surface-container-lowest p-space-lg shadow-card md:p-space-xl"
+  aria-labelledby="welcome-card-heading"
+>
+  <h2 class="sr-only" id="welcome-card-heading">{{ 'auth.tabLogin' | transloco }}</h2>
+
+  @if (mode() === 'reset') {
+    <button
+      class="mb-space-md inline-flex min-h-10 w-fit items-center gap-1 rounded-full px-2 text-label-md font-bold text-primary transition-colors hover:text-on-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+      type="button"
+      [disabled]="busy()"
+      (click)="backToLogin()"
+    >
+      <span class="material-symbols-outlined text-lg" aria-hidden="true">arrow_back</span>
+      {{ 'auth.reset.backToLogin' | transloco }}
+    </button>
+
+    @if (resetSent()) {
+      <div class="flex flex-col items-center gap-space-sm py-space-md text-center" role="status">
+        <span
+          class="grid size-12 place-items-center rounded-full bg-secondary-container text-on-secondary-container"
+          aria-hidden="true"
+        >
+          <span class="material-symbols-outlined text-2xl">mark_email_read</span>
+        </span>
+        <h3 class="m-0 font-display text-headline-md font-bold text-on-surface">
+          {{ 'auth.reset.sentTitle' | transloco }}
+        </h3>
+        <p class="m-0 text-body-md text-on-surface-variant">
+          {{ 'auth.reset.sentDescription' | transloco: { email: resetEmail().trim() } }}
+        </p>
+        <button
+          class="mt-space-xs inline-flex min-h-11 items-center justify-center rounded-full bg-primary-container px-5 text-label-lg font-bold text-white transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          type="button"
+          (click)="backToLogin()"
+        >
+          {{ 'auth.reset.backToLogin' | transloco }}
+        </button>
+      </div>
+    } @else {
+      <h3 class="m-0 mb-space-xs font-display text-headline-md font-bold text-on-surface">
+        {{ 'auth.reset.title' | transloco }}
+      </h3>
+      <p class="m-0 mb-space-md text-body-md text-on-surface-variant">
+        {{ 'auth.reset.description' | transloco }}
+      </p>
+
+      @if (displayError(); as errorKey) {
+        <p
+          class="m-0 mb-space-md rounded-xl bg-error-container px-space-md py-2.5 text-body-sm font-semibold text-on-error-container"
+          role="alert"
+        >
+          {{ 'auth.errors.' + errorKey | transloco }}
+        </p>
+      }
+
+      <form class="flex flex-col gap-space-md" novalidate (submit)="submit($event)">
+        <div class="flex flex-col gap-1.5">
+          <label class="text-label-md font-semibold text-on-surface-variant" for="welcome-reset-email">
+            {{ 'auth.emailLabel' | transloco }}
+          </label>
+          <div class="relative flex items-center">
+            <span
+              class="material-symbols-outlined pointer-events-none absolute left-3.5 text-[20px] text-on-surface-variant"
+              aria-hidden="true"
+              >mail</span
+            >
+            <input
+              class="h-12 w-full rounded-xl bg-surface-container pl-11 pr-4 text-body-md text-on-surface placeholder:text-outline transition-colors focus:bg-surface-container-high focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+              id="welcome-reset-email"
+              name="email"
+              type="email"
+              inputmode="email"
+              autocomplete="email"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="{{ 'auth.emailPlaceholder' | transloco }}"
+              [value]="resetEmail()"
+              [disabled]="busy()"
+              (input)="onInput(resetEmail, $event)"
+            />
+          </div>
+        </div>
+        <button
+          class="mt-space-xs flex h-12 w-full items-center justify-center gap-space-xs rounded-full bg-primary-container text-label-lg font-bold text-white shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+          type="submit"
+          [disabled]="busy()"
+        >
+          {{ resetSubmitLabel() | transloco }}
+        </button>
+      </form>
+    }
+  } @else {
+    <div
+      class="mb-space-lg flex items-center rounded-full bg-surface-container-high p-1"
+      role="group"
+      [attr.aria-label]="'auth.modeLabel' | transloco"
+    >
+      <button
+        class="flex-1 rounded-full py-2 text-center text-label-md font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+        type="button"
+        [class.bg-surface-container-lowest]="mode() === 'login'"
+        [class.text-primary]="mode() === 'login'"
+        [class.shadow-sm]="mode() === 'login'"
+        [class.text-on-surface-variant]="mode() !== 'login'"
+        [attr.aria-pressed]="mode() === 'login'"
+        [disabled]="busy()"
+        (click)="setMode('login')"
+      >
+        {{ 'auth.tabLogin' | transloco }}
+      </button>
+      <button
+        class="flex-1 rounded-full py-2 text-center text-label-md font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+        type="button"
+        [class.bg-surface-container-lowest]="mode() === 'register'"
+        [class.text-primary]="mode() === 'register'"
+        [class.shadow-sm]="mode() === 'register'"
+        [class.text-on-surface-variant]="mode() !== 'register'"
+        [attr.aria-pressed]="mode() === 'register'"
+        [disabled]="busy()"
+        (click)="setMode('register')"
+      >
+        {{ 'auth.tabRegister' | transloco }}
+      </button>
+    </div>
+
+    <button
+      class="mb-space-md flex h-12 w-full items-center justify-center gap-space-sm rounded-full bg-surface-container-low text-label-lg font-bold text-on-surface transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+      type="button"
+      [disabled]="busy()"
+      (click)="continueWithGoogle()"
+    >
+      @if (pending() === 'google') {
+        <span class="material-symbols-outlined animate-spin text-[20px]" aria-hidden="true"
+          >progress_activity</span
+        >
+      } @else {
+        <svg class="size-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+            fill="#4285F4"
+          ></path>
+          <path
+            d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+            fill="#34A853"
+          ></path>
+          <path
+            d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+            fill="#FBBC05"
+          ></path>
+          <path
+            d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+            fill="#EA4335"
+          ></path>
+        </svg>
+      }
+      <span>{{ googleLabel() | transloco }}</span>
+    </button>
+
+    <div class="mb-space-md my-space-xs flex items-center gap-space-sm" aria-hidden="true">
+      <div class="h-px flex-1 bg-surface-variant"></div>
+      <span
+        class="text-label-sm font-bold uppercase tracking-wider text-on-surface-variant"
+        >{{ 'auth.divider' | transloco }}</span
+      >
+      <div class="h-px flex-1 bg-surface-variant"></div>
+    </div>
+
+    @if (displayError(); as errorKey) {
+      <p
+        class="m-0 mb-space-md rounded-xl bg-error-container px-space-md py-2.5 text-body-sm font-semibold text-on-error-container"
+        role="alert"
+      >
+        {{ 'auth.errors.' + errorKey | transloco }}
+      </p>
+    }
+
+    <form class="flex flex-col gap-space-md" novalidate (submit)="submit($event)">
+      @if (mode() === 'register') {
+        <div class="flex flex-col gap-1.5">
+          <label class="flex items-center justify-between text-label-md font-semibold text-on-surface-variant" for="welcome-name">
+            <span>{{ 'auth.displayNameLabel' | transloco }}</span>
+            <span class="text-label-sm font-bold text-primary">{{
+              'auth.displayNameHint' | transloco
+            }}</span>
+          </label>
+          <div class="relative flex items-center">
+            <span
+              class="material-symbols-outlined pointer-events-none absolute left-3.5 text-[20px] text-on-surface-variant"
+              aria-hidden="true"
+              >edit_note</span
+            >
+            <input
+              class="h-12 w-full rounded-xl bg-surface-container pl-11 pr-4 text-body-md text-on-surface placeholder:text-outline transition-colors focus:bg-surface-container-high focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+              id="welcome-name"
+              name="displayName"
+              type="text"
+              autocomplete="nickname"
+              placeholder="{{ 'auth.displayNamePlaceholder' | transloco }}"
+              [value]="displayName()"
+              [disabled]="busy()"
+              (input)="onInput(displayName, $event)"
+            />
+          </div>
+        </div>
+      }
+
+      <div class="flex flex-col gap-1.5">
+        <label class="text-label-md font-semibold text-on-surface-variant" for="welcome-email">
+          {{ 'auth.emailLabel' | transloco }}
+        </label>
+        <div class="relative flex items-center">
+          <span
+            class="material-symbols-outlined pointer-events-none absolute left-3.5 text-[20px] text-on-surface-variant"
+            aria-hidden="true"
+            >mail</span
+          >
+          <input
+            class="h-12 w-full rounded-xl bg-surface-container pl-11 pr-4 text-body-md text-on-surface placeholder:text-outline transition-colors focus:bg-surface-container-high focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+            id="welcome-email"
+            name="email"
+            type="email"
+            inputmode="email"
+            autocomplete="email"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="{{ 'auth.emailPlaceholder' | transloco }}"
+            [value]="email()"
+            [disabled]="busy()"
+            (input)="onInput(email, $event)"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-space-sm">
+          <label class="text-label-md font-semibold text-on-surface-variant" for="welcome-password">
+            {{ 'auth.passwordLabel' | transloco }}
+          </label>
+          @if (mode() === 'login') {
+            <button
+              class="rounded-full text-label-sm font-bold text-primary transition-colors hover:text-on-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+              type="button"
+              [disabled]="busy()"
+              (click)="openReset()"
+            >
+              {{ 'auth.forgotPassword' | transloco }}
+            </button>
+          }
+        </div>
+        <div class="relative flex items-center">
+          <span
+            class="material-symbols-outlined pointer-events-none absolute left-3.5 text-[20px] text-on-surface-variant"
+            aria-hidden="true"
+            >lock</span
+          >
+          <input
+            class="h-12 w-full rounded-xl bg-surface-container pl-11 pr-11 text-body-md text-on-surface placeholder:text-outline transition-colors focus:bg-surface-container-high focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+            id="welcome-password"
+            name="password"
+            [type]="passwordVisible() ? 'text' : 'password'"
+            [attr.autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"
+            placeholder="{{ 'auth.passwordPlaceholder' | transloco }}"
+            [value]="password()"
+            [disabled]="busy()"
+            (input)="onInput(password, $event)"
+          />
+          <button
+            class="absolute right-3.5 flex items-center justify-center rounded-full p-1 text-on-surface-variant transition-colors hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+            type="button"
+            [attr.aria-label]="(passwordVisible() ? 'auth.hidePassword' : 'auth.showPassword') | transloco"
+            [attr.aria-pressed]="passwordVisible()"
+            [disabled]="busy()"
+            (click)="togglePassword()"
+          >
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">{{
+              passwordVisible() ? 'visibility_off' : 'visibility'
+            }}</span>
+          </button>
+        </div>
+      </div>
+
+      <button
+        class="mt-space-xs flex h-12 w-full items-center justify-center gap-space-xs rounded-full bg-primary-container text-label-lg font-bold text-white shadow-sm transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+        type="submit"
+        [disabled]="busy()"
+      >
+        {{ submitLabel() | transloco }}
+        <span class="text-sm" aria-hidden="true">♡</span>
+      </button>
+    </form>
+  }
+</section>

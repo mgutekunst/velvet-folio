@@ -16,7 +16,9 @@
     "label": "Hauptnavigation",
     "home": "Start",
     "library": "Bibliothek",
-    "add": "Hinzufügen"
+    "add": "Hinzufügen",
+    "profileLabel": "Profil / Login",
+    "profile": "Profil"
   },
   "dashboard": {
     "eyebrow": "Deine Leseecke",
@@ -150,6 +152,124 @@
         "too-large": "Dieses Foto ist nach der Komprimierung zu groß. Wähle ein kleineres Bild."
       },
       "retry": "Erneut versuchen"
+    }
+  },
+  "auth": {
+    "errors": {
+      "emailRequired": "Gib deine E-Mail-Adresse ein.",
+      "invalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
+      "passwordRequired": "Gib dein Passwort ein.",
+      "weakPassword": "Dein Passwort muss mindestens 6 Zeichen lang sein.",
+      "invalidCredentials": "E-Mail-Adresse oder Passwort ist falsch. Bitte versuche es erneut.",
+      "emailAlreadyInUse": "Mit dieser E-Mail-Adresse gibt es bereits ein Konto. Melde dich stattdessen an.",
+      "linkedOtherProvider": "Diese E-Mail-Adresse ist bereits mit einer anderen Anmeldemethode verknüpft. Melde dich mit der bisherigen Methode an und verknüpfe die neue danach in deinem Konto.",
+      "providerAlreadyLinked": "Diese Anmeldemethode ist bereits mit deinem Konto verknüpft.",
+      "tooManyRequests": "Zu viele Versuche. Bitte warte einen Moment und versuche es erneut.",
+      "network": "Keine Verbindung zum Anmeldedienst. Prüfe deine Internetverbindung und versuche es erneut.",
+      "requiresRecentLogin": "Bitte melde dich erneut an, bevor du diese Änderung vornimmst.",
+      "operationNotAllowed": "Diese Anmeldemethode ist gerade nicht verfügbar.",
+      "unauthorizedDomain": "Diese Domain ist für die Anmeldung nicht freigegeben. Bitte versuche es über die gewohnte Adresse der App erneut.",
+      "userDisabled": "Dieses Konto wurde deaktiviert.",
+      "popupClosed": "Das Anmeldefenster wurde geschlossen oder blockiert, bevor der Vorgang abgeschlossen war. Bitte versuche es erneut.",
+      "notSignedIn": "Du bist nicht angemeldet. Bitte melde dich an und versuche es erneut.",
+      "deleteFailed": "Deine Bibliothek konnte nicht aus der Cloud gelöscht werden. Dein Konto wurde nicht gelöscht; bitte versuche es erneut.",
+      "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    },
+    "profile": {
+      "quote": "Ein stiller Ort für deine Bücher",
+      "headline": "Willkommen in deiner persönlichen Bücherwelt",
+      "subtitle": "Erfasse deine Bücher, organisiere deine Leseliste und behalte deinen Lesefortschritt im Blick – auf diesem Gerät oder synchronisiert über dein Konto."
+    },
+    "tabLogin": "Anmelden",
+    "tabRegister": "Konto erstellen",
+    "modeLabel": "Anmelde- oder Registrierungsmodus",
+    "google": "Weiter mit Google",
+    "googlePending": "Weiterleitung zu Google…",
+    "divider": "oder mit E-Mail",
+    "displayNameLabel": "Dein Vorname oder Pseudonym",
+    "displayNameHint": "für deine Anzeige",
+    "displayNamePlaceholder": "z. B. Nele",
+    "emailLabel": "E-Mail-Adresse",
+    "emailPlaceholder": "deine.email@beispiel.de",
+    "passwordLabel": "Passwort",
+    "passwordPlaceholder": "••••••••",
+    "showPassword": "Passwort anzeigen",
+    "hidePassword": "Passwort ausblenden",
+    "forgotPassword": "Passwort vergessen?",
+    "submitLogin": "Jetzt anmelden",
+    "submitRegister": "Konto erstellen",
+    "submitting": "Bitte warten…",
+    "reset": {
+      "title": "Passwort zurücksetzen",
+      "description": "Gib deine E-Mail-Adresse ein. Wir senden dir einen Link zum Zurücksetzen.",
+      "submit": "Link senden",
+      "submitting": "Wird gesendet…",
+      "sentTitle": "Prüfe dein Postfach",
+      "sentDescription": "Wenn ein Konto mit {{email}} existiert, ist ein Link zum Zurücksetzen unterwegs.",
+      "backToLogin": "Zurück zur Anmeldung"
+    },
+    "guest": {
+      "cta": "Als Gast fortfahren",
+      "notice": "Deine Bücher bleiben nur in diesem Browser auf diesem Gerät gespeichert. Wenn du Browserdaten löschst, gehen sie verloren. Wenn du dich später anmeldest, kannst du sie in ein Konto übernehmen."
+    },
+    "advantages": {
+      "title": "Deine Vorteile mit Velvet Folio",
+      "offline": {
+        "title": "PWA & offlinefähig",
+        "description": "Verwalte deine Bücher, Cover und Lesefortschritte auch ohne Internetverbindung."
+      },
+      "sync": {
+        "title": "Automatische Cloud-Synchronisation",
+        "description": "Melde dich an, um Bücher, Cover und Lesefortschritt sicher über deine Geräte hinweg zu synchronisieren."
+      },
+      "private": {
+        "title": "Deine private Lese-Oase",
+        "description": "Keine Werbung, kein Druck. Behalte deine Bücher und deinen Lesefortschritt in einem ruhigen Raum, der nur dir gehört."
+      }
+    },
+    "account": {
+      "eyebrow": "Dein Konto",
+      "noName": "Velvet-Folio-Leser:in",
+      "linked": "Verknüpft",
+      "signOut": "Abmelden",
+      "signingOut": "Wird abgemeldet…",
+      "providers": {
+        "label": "Anmeldemethoden",
+        "google": "Google",
+        "password": "E-Mail & Passwort"
+      },
+      "verification": {
+        "title": "Bestätige deine E-Mail-Adresse",
+        "description": "Wir haben dir eine Bestätigungs-E-Mail an {{email}} geschickt. Bestätige sie, damit dein Konto vollständig eingerichtet ist.",
+        "resend": "Erneut senden",
+        "resending": "Wird gesendet…",
+        "check": "Jetzt prüfen",
+        "checking": "Wird geprüft…",
+        "sent": "Bestätigungs-E-Mail wurde erneut gesendet.",
+        "verified": "Deine E-Mail-Adresse ist bestätigt."
+      },
+      "methods": {
+        "title": "Anmeldemethoden",
+        "linkGoogle": "Google verknüpfen",
+        "linkingGoogle": "Weiterleitung zu Google…",
+        "addPasswordLabel": "Passwort hinzufügen",
+        "addPasswordPlaceholder": "Mindestens 6 Zeichen",
+        "addPasswordButton": "Passwort hinzufügen",
+        "addingPassword": "Wird hinzugefügt…",
+        "passwordLinked": "Passwort wurde hinzugefügt."
+      },
+      "delete": {
+        "title": "Konto löschen",
+        "description": "Löscht dein Konto sowie alle Bücher und Cover, die in deinem Konto gespeichert sind. Dies kann nicht rückgängig gemacht werden.",
+        "action": "Konto löschen",
+        "confirmTitle": "Konto wirklich löschen?",
+        "confirmDescription": "Alle Bücher und Cover in deinem Konto werden dauerhaft gelöscht. Gib dein Passwort ein, um zu bestätigen.",
+        "confirmDescriptionGoogle": "Alle Bücher und Cover in deinem Konto werden dauerhaft gelöscht. Bestätige mit Google, um fortzufahren.",
+        "passwordLabel": "Aktuelles Passwort",
+        "confirm": "Endgültig löschen",
+        "deleting": "Konto wird gelöscht…",
+        "cancel": "Abbrechen"
+      }
     }
   }
 }
