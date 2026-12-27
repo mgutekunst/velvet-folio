@@ -1,0 +1,11 @@
+@if (banner(); as banner) {
+  <div
+    [class]="'flex items-center gap-2.5 rounded-2xl px-space-md py-2.5 text-body-sm ' + banner.tone"
+    [attr.role]="banner.role"
+  >
+    <span class="material-symbols-outlined shrink-0 text-lg" aria-hidden="true">{{
+      banner.icon
+    }}</span>
+    <p class="m-0">{{ 'books.sync.' + banner.state | transloco }}</p>
+  </div>
+}

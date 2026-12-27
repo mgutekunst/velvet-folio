@@ -40,7 +40,7 @@ export class UpdateReading {
   constructor() {
     effect(() => {
       const id = this.id();
-      if (this.store.booksResource.error() || !this.store.booksResource.hasValue()) {
+      if (this.store.loadError() || !this.store.hasValue()) {
         return;
       }
 

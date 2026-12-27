@@ -5,11 +5,12 @@ import { AuthService } from '../auth/auth.service';
 import { Book, getProgress } from '../books/book';
 import { BookPreview } from '../books/book-preview/book-preview';
 import { BookStore } from '../books/book-store';
+import { SyncBanner } from '../books/sync-banner/sync-banner';
 import { AppNavigation } from '../shared/app-navigation/app-navigation';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [AppNavigation, BookPreview, RouterLink, TranslocoPipe],
+  imports: [AppNavigation, BookPreview, RouterLink, SyncBanner, TranslocoPipe],
   templateUrl: './dashboard.html',
 })
 export class Dashboard {

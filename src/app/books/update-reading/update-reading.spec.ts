@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { afterEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import { Book } from '../book';
+import { BookCoverStore } from '../book-cover-store';
 import { LocalBookRepository } from '../local-book-repository';
 import { UpdateReading } from './update-reading';
 
@@ -17,10 +18,22 @@ describe('UpdateReading', () => {
   let savedBook: Book;
   let putCalls: number;
   let compressedPhoto: Blob;
+  let coverStore: {
+    userId: ReturnType<typeof signal<string | null>>;
+    load: ReturnType<typeof vi.fn>;
+    remember: ReturnType<typeof vi.fn>;
+    clear: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
     putCalls = 0;
     compressedPhoto = new Blob(['jpeg data'], { type: 'image/jpeg' });
+    coverStore = {
+      userId: signal<string | null>('reader-1'),
+      load: vi.fn(async () => new Blob(['cloud cover'], { type: 'image/jpeg' })),
+      remember: vi.fn(),
+      clear: vi.fn(),
+    };
     const bitmap = {
       width: 1200,
       height: 1800,
@@ -149,6 +162,7 @@ describe('UpdateReading', () => {
           ],
           withComponentInputBinding(),
         ),
+        { provide: BookCoverStore, useValue: coverStore },
         {
           provide: LocalBookRepository,
           useValue: {
@@ -311,6 +325,66 @@ describe('UpdateReading', () => {
     expect(savedBook).not.toHaveProperty('coverImage');
     expect(savedBook).not.toHaveProperty('hasCover');
     expect(savedBook).not.toHaveProperty('coverUpdatedAt');
+  });
+
+  it('lazily displays a stored cloud cover without a local image and clears its metadata on removal', async () => {
+    const { coverImage: _storedImage, ...withoutImage } = savedBook;
+    savedBook = { ...withoutImage, hasCover: true, coverUpdatedAt: 42 };
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/books/book/edit', UpdateReading);
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    expect(coverStore.load).toHaveBeenCalledWith('book', 42);
+    expect(
+      harness.routeNativeElement?.querySelector('app-book-cover img')?.getAttribute('src'),
+    ).toBe('blob:cover-preview');
+    expect(harness.routeNativeElement?.textContent).toContain('Retake or choose another');
+
+    const removeButton = [...(harness.routeNativeElement?.querySelectorAll('button') ?? [])].find(
+      (button) => button.textContent?.trim() === 'Remove photo',
+    ) as HTMLButtonElement;
+    expect(removeButton).toBeTruthy();
+    removeButton.click();
+    harness.fixture.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('app-book-cover')).toBeNull();
+
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+    await harness.fixture.whenStable();
+
+    expect(putCalls).toBe(1);
+    expect(savedBook).not.toHaveProperty('coverImage');
+    expect(savedBook).not.toHaveProperty('hasCover');
+    expect(savedBook).not.toHaveProperty('coverUpdatedAt');
+  });
+
+  it('keeps a stored cloud cover hidden behind the URL fallback when removed', async () => {
+    const { coverImage: _storedImage, ...withoutImage } = savedBook;
+    savedBook = {
+      ...withoutImage,
+      coverUrl: 'https://covers.example/fallback.jpg',
+      hasCover: true,
+      coverUpdatedAt: 42,
+    };
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/books/book/edit', UpdateReading);
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    const removeButton = [...(harness.routeNativeElement?.querySelectorAll('button') ?? [])].find(
+      (button) => button.textContent?.trim() === 'Remove photo',
+    ) as HTMLButtonElement;
+    removeButton.click();
+    harness.fixture.detectChanges();
+
+    expect(
+      harness.routeNativeElement?.querySelector('app-book-cover img')?.getAttribute('src'),
+    ).toBe('https://covers.example/fallback.jpg');
+    expect(harness.routeNativeElement?.textContent).toContain('Take or choose a cover photo');
   });
 
   it('hydrates signal fields and saves updated reading progress', async () => {

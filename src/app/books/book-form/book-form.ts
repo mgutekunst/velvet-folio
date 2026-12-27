@@ -74,6 +74,9 @@ export class BookForm {
 
   readonly mode = input<'add' | 'reading' | 'edit'>('add');
   readonly initialValue = input<BookFormValue>({ title: '', status: 'want-to-read' });
+  readonly coverBookId = input<string | undefined>();
+  readonly hasStoredCover = input(false);
+  readonly coverUpdatedAt = input<number | undefined>();
   readonly saveError = input<string | undefined>();
   readonly saving = input(false);
   readonly saved = output<BookFormValue>();
@@ -89,6 +92,19 @@ export class BookForm {
   protected readonly coverImageError = signal<string | undefined>(undefined);
   protected readonly compressingCoverImage = signal(false);
   protected readonly model = linkedSignal(() => toModel(this.initialValue()));
+  protected readonly hasRemovableCover = computed(
+    () => this.coverImage() !== null && (this.coverImage() !== undefined || this.hasStoredCover()),
+  );
+  protected readonly showCoverPreview = computed(() => {
+    const image = this.coverImage();
+    if (image !== undefined && image !== null) {
+      return true;
+    }
+    if (this.model().coverUrl) {
+      return true;
+    }
+    return image === undefined && this.hasStoredCover();
+  });
   protected readonly bookForm = form(this.model, (path) => {
     required(path.title, { message: 'books.validation.emptyTitle' });
     validate(path.title, ({ value }) =>

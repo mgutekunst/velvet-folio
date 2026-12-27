@@ -7,6 +7,7 @@ import { vi } from 'vitest';
 import type { AuthUser } from '../auth/auth-user';
 import { AuthService } from '../auth/auth.service';
 import { Book } from '../books/book';
+import { BookLibrarySnapshot } from '../books/book-repository';
 import { CloudBookRepository } from '../books/cloud-book-repository';
 import { LocalBookRepository } from '../books/local-book-repository';
 import { Dashboard } from './dashboard';
@@ -26,10 +27,12 @@ describe('Dashboard', () => {
     user: WritableSignal<AuthUser | null | undefined>;
     isSignedIn: WritableSignal<boolean>;
   };
+  let cloudBooks: Book[];
   let cloudRepository: {
     getAll: ReturnType<typeof vi.fn>;
     put: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
+    watchAll: ReturnType<typeof vi.fn>;
   };
 
   const books: Book[] = [
@@ -76,10 +79,24 @@ describe('Dashboard', () => {
       user: signal<AuthUser | null | undefined>(null),
       isSignedIn: signal(false),
     };
+    cloudBooks = [...books];
     cloudRepository = {
-      getAll: vi.fn(async (): Promise<Book[]> => [...books]),
+      getAll: vi.fn(async (): Promise<Book[]> => [...cloudBooks]),
       put: vi.fn(async (): Promise<void> => undefined),
       delete: vi.fn(async (): Promise<void> => undefined),
+      watchAll: vi.fn(
+        (
+          onSnapshot: (snapshot: BookLibrarySnapshot) => void,
+          _onError: (error: unknown) => void,
+        ) => {
+          onSnapshot({
+            books: [...cloudBooks],
+            fromCache: false,
+            hasPendingWrites: false,
+          });
+          return vi.fn();
+        },
+      ),
     };
 
     await TestBed.configureTestingModule({
@@ -141,6 +158,12 @@ describe('Dashboard', () => {
                   missingTotal: 'Seitenzahl ergänzen',
                   missingCurrent: 'Aktuelle Seite ergänzen',
                 },
+                sync: {
+                  offline: 'Offline – gespeicherte Bücher werden angezeigt.',
+                  pending: 'Änderungen werden synchronisiert…',
+                  synced: 'Alle Änderungen sind synchronisiert',
+                  error: 'Einige Änderungen konnten nicht synchronisiert werden.',
+                },
               },
               library: { updateReading: 'Lesestatus ändern' },
             },
@@ -184,6 +207,12 @@ describe('Dashboard', () => {
                 progressHint: {
                   missingTotal: 'Add total pages',
                   missingCurrent: 'Add current page',
+                },
+                sync: {
+                  offline: 'Offline — showing saved books.',
+                  pending: 'Syncing changes…',
+                  synced: 'All changes synced',
+                  error: 'Some changes could not be synced.',
                 },
               },
               library: { updateReading: 'Update reading' },
@@ -259,13 +288,15 @@ describe('Dashboard', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).not.toContain('Lokal gespeichert');
     expect(compiled.textContent).toContain('The Book in Progress');
-    expect(cloudRepository.getAll).toHaveBeenCalledTimes(1);
+    expect(cloudRepository.watchAll).toHaveBeenCalledTimes(1);
+    expect(cloudRepository.getAll).not.toHaveBeenCalled();
+    expect(compiled.textContent).toContain('Alle Änderungen sind synchronisiert');
   });
 
   it('hides the local storage notice in the empty state when signed in', async () => {
     auth.user.set(signedInReader);
     auth.isSignedIn.set(true);
-    cloudRepository.getAll.mockResolvedValue([]);
+    cloudBooks = [];
     const fixture = TestBed.createComponent(Dashboard);
     await fixture.whenStable();
     fixture.detectChanges();
@@ -273,6 +304,7 @@ describe('Dashboard', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Hier beginnt deine Bibliothek');
     expect(compiled.textContent).not.toContain('Lokal gespeichert');
+    expect(cloudRepository.watchAll).toHaveBeenCalledTimes(1);
   });
 
   it('explains why progress is unavailable when a reading book has no page count', async () => {

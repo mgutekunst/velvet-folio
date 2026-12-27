@@ -2,13 +2,15 @@ import { Injectable, inject } from '@angular/core';
 import { AuthService } from '../auth/auth.service';
 import { FIREBASE_LOADER } from '../firebase/firebase-loader';
 import { Book, BookId } from './book';
-import { BookRepository } from './book-repository';
+import { BookCoverStore } from './book-cover-store';
+import { BookLibrarySnapshot, BookRepository } from './book-repository';
 import { fromBookDocument, toBookDocument } from './book-firestore-mapper';
 
 @Injectable({ providedIn: 'root' })
 export class CloudBookRepository implements BookRepository {
   private readonly auth = inject(AuthService);
   private readonly loadClient = inject(FIREBASE_LOADER);
+  private readonly coverStore = inject(BookCoverStore);
 
   async getAll(): Promise<Book[]> {
     const uid = this.requireUid();
@@ -21,48 +23,103 @@ export class CloudBookRepository implements BookRepository {
       .filter((book): book is Book => book !== null);
   }
 
+  watchAll(
+    onSnapshot: (snapshot: BookLibrarySnapshot) => void,
+    onError: (error: unknown) => void,
+  ): () => void {
+    const uid = this.requireUid();
+    let closed = false;
+    let unsubscribeFirestore: (() => void) | undefined;
+
+    void (async () => {
+      try {
+        const { db } = await this.loadClient();
+        const { collection, onSnapshot: observe } = await import('firebase/firestore');
+        if (closed) {
+          return;
+        }
+
+        unsubscribeFirestore = observe(
+          collection(db, 'users', uid, 'books'),
+          (snapshot) => {
+            if (closed) {
+              return;
+            }
+            const books = snapshot.docs
+              .map((entry) => fromBookDocument(entry.id, entry.data()))
+              .filter((book): book is Book => book !== null);
+            onSnapshot({
+              books,
+              fromCache: snapshot.metadata.fromCache,
+              hasPendingWrites: snapshot.metadata.hasPendingWrites,
+            });
+          },
+          (error: unknown) => {
+            if (closed) {
+              return;
+            }
+            onError(error);
+          },
+        );
+      } catch (error) {
+        if (!closed) {
+          onError(error);
+        }
+      }
+    })();
+
+    return () => {
+      closed = true;
+      const unsubscribe = unsubscribeFirestore;
+      unsubscribeFirestore = undefined;
+      unsubscribe?.();
+    };
+  }
+
   async put(book: Book): Promise<void> {
     const uid = this.requireUid();
     const { db } = await this.loadClient();
-    const { Bytes, deleteDoc, doc, setDoc } = await import('firebase/firestore');
+    const { Bytes, doc, writeBatch } = await import('firebase/firestore');
     const bookRef = doc(db, 'users', uid, 'books', book.id);
     const coverRef = doc(db, 'users', uid, 'covers', book.id);
+    const batch = writeBatch(db);
 
     if (book.coverImage) {
       const now = new Date();
       const bytes = new Uint8Array(await book.coverImage.arrayBuffer());
       const image = Bytes.fromUint8Array(bytes);
-      await setDoc(coverRef, { image, updatedAt: now });
-      await setDoc(
-        bookRef,
-        toBookDocument(book, { hasCover: true, coverUpdatedAt: now.getTime() }),
-      );
+      batch.set(coverRef, { image, updatedAt: now });
+      batch.set(bookRef, toBookDocument(book, { hasCover: true, coverUpdatedAt: now.getTime() }));
+      this.coverStore.remember(book.id, book.coverImage, now.getTime());
+      await batch.commit();
       return;
     }
 
     if (book.hasCover === true) {
-      await setDoc(
+      batch.set(
         bookRef,
         toBookDocument(book, {
           hasCover: true,
-          ...(book.coverUpdatedAt === undefined
-            ? {}
-            : { coverUpdatedAt: book.coverUpdatedAt }),
+          ...(book.coverUpdatedAt === undefined ? {} : { coverUpdatedAt: book.coverUpdatedAt }),
         }),
       );
+      await batch.commit();
       return;
     }
 
-    await deleteDoc(coverRef);
-    await setDoc(bookRef, toBookDocument(book, { hasCover: false }));
+    batch.delete(coverRef);
+    batch.set(bookRef, toBookDocument(book, { hasCover: false }));
+    await batch.commit();
   }
 
   async delete(id: BookId): Promise<void> {
     const uid = this.requireUid();
     const { db } = await this.loadClient();
-    const { deleteDoc, doc } = await import('firebase/firestore');
-    await deleteDoc(doc(db, 'users', uid, 'books', id));
-    await deleteDoc(doc(db, 'users', uid, 'covers', id));
+    const { doc, writeBatch } = await import('firebase/firestore');
+    const batch = writeBatch(db);
+    batch.delete(doc(db, 'users', uid, 'books', id));
+    batch.delete(doc(db, 'users', uid, 'covers', id));
+    await batch.commit();
   }
 
   private requireUid(): string {

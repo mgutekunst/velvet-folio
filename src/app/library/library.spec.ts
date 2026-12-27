@@ -6,6 +6,7 @@ import { vi } from 'vitest';
 import type { AuthUser } from '../auth/auth-user';
 import { AuthService } from '../auth/auth.service';
 import { Book } from '../books/book';
+import { BookLibrarySnapshot } from '../books/book-repository';
 import { CloudBookRepository } from '../books/cloud-book-repository';
 import { LocalBookRepository } from '../books/local-book-repository';
 import { Library } from './library';
@@ -36,6 +37,7 @@ describe('Library', () => {
     getAll: ReturnType<typeof vi.fn>;
     put: ReturnType<typeof vi.fn>;
     delete: ReturnType<typeof vi.fn>;
+    watchAll: ReturnType<typeof vi.fn>;
   };
 
   beforeEach(async () => {
@@ -50,6 +52,19 @@ describe('Library', () => {
       getAll: vi.fn(async (): Promise<Book[]> => [...persistedBooks]),
       put: vi.fn(async (): Promise<void> => undefined),
       delete: vi.fn(async (): Promise<void> => undefined),
+      watchAll: vi.fn(
+        (
+          onSnapshot: (snapshot: BookLibrarySnapshot) => void,
+          _onError: (error: unknown) => void,
+        ) => {
+          onSnapshot({
+            books: [...persistedBooks],
+            fromCache: false,
+            hasPendingWrites: false,
+          });
+          return vi.fn();
+        },
+      ),
     };
     await TestBed.configureTestingModule({
       imports: [
@@ -102,6 +117,12 @@ describe('Library', () => {
                   delete: 'This book could not be removed. Please try again.',
                   retry: 'Try again',
                 },
+                sync: {
+                  offline: 'Offline — showing saved books. Changes will sync when you reconnect.',
+                  pending: 'Syncing changes…',
+                  synced: 'All changes synced',
+                  error: 'Some changes could not be synced. Check your connection and try again.',
+                },
               },
               common: { loading: 'Loading' },
             },
@@ -153,6 +174,12 @@ describe('Library', () => {
                   load: 'Laden fehlgeschlagen',
                   delete: 'Dieses Buch konnte nicht gelöscht werden. Bitte versuche es erneut.',
                   retry: 'Erneut versuchen',
+                },
+                sync: {
+                  offline: 'Offline – gespeicherte Bücher werden angezeigt.',
+                  pending: 'Änderungen werden synchronisiert…',
+                  synced: 'Alle Änderungen sind synchronisiert',
+                  error: 'Einige Änderungen konnten nicht synchronisiert werden.',
                 },
               },
               common: { loading: 'Lädt' },
@@ -338,9 +365,8 @@ describe('Library', () => {
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
-      'Stored on this device',
-    );
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Stored on this device');
+    expect(cloudRepository.watchAll).not.toHaveBeenCalled();
     expect(cloudRepository.getAll).not.toHaveBeenCalled();
   });
 
@@ -353,7 +379,9 @@ describe('Library', () => {
 
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).not.toContain('Stored on this device');
-    expect(cloudRepository.getAll).toHaveBeenCalledTimes(1);
+    expect(cloudRepository.watchAll).toHaveBeenCalledTimes(1);
+    expect(cloudRepository.getAll).not.toHaveBeenCalled();
     expect(compiled.textContent).toContain('Reading book');
+    expect(compiled.textContent).toContain('All changes synced');
   });
 });

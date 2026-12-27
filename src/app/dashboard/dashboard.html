@@ -36,6 +36,8 @@
       {{ 'dashboard.greeting.question' | transloco }}
     </p>
 
+    <app-sync-banner />
+
     <aside
       class="relative overflow-hidden rounded-2xl bg-surface-container-lowest/80 p-space-md shadow-card backdrop-blur-md"
       [attr.aria-label]="'dashboard.quote.label' | transloco"
@@ -59,7 +61,7 @@
       </div>
     </aside>
 
-    @if (store.booksResource.error()) {
+    @if (store.loadError()) {
       <div
         class="rounded-xl border border-error/30 bg-error-container p-space-md text-on-error-container"
         role="alert"
@@ -73,7 +75,7 @@
           {{ 'books.errors.retry' | transloco }}
         </button>
       </div>
-    } @else if (store.booksResource.isLoading()) {
+    } @else if (store.isLoading()) {
       <p
         class="m-0 rounded-2xl bg-surface-container-lowest p-space-lg text-body-md text-on-surface-variant"
         role="status"

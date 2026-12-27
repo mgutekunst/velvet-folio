@@ -5,7 +5,7 @@
   id="main-content"
 >
   <div class="mx-auto flex w-full max-w-[42rem] flex-col gap-space-lg">
-    @if (store.booksResource.error()) {
+    @if (store.loadError()) {
       <div
         class="rounded-xl border border-error/30 bg-error-container p-space-md text-on-error-container"
         role="alert"
@@ -19,7 +19,7 @@
           {{ 'books.errors.retry' | transloco }}
         </button>
       </div>
-    } @else if (store.booksResource.isLoading()) {
+    } @else if (store.isLoading()) {
       <p class="m-0 rounded-2xl bg-surface-container-lowest p-space-lg text-body-md" role="status">
         {{ 'common.loading' | transloco }}
       </p>

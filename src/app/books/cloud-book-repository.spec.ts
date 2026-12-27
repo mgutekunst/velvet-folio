@@ -12,8 +12,8 @@ const firestore = vi.hoisted(() => ({
   collection: vi.fn(),
   doc: vi.fn(),
   getDocs: vi.fn(),
-  setDoc: vi.fn(),
-  deleteDoc: vi.fn(),
+  onSnapshot: vi.fn(),
+  writeBatch: vi.fn(),
 }));
 
 vi.mock('firebase/firestore', () => ({
@@ -21,11 +21,12 @@ vi.mock('firebase/firestore', () => ({
   collection: firestore.collection,
   doc: firestore.doc,
   getDocs: firestore.getDocs,
-  setDoc: firestore.setDoc,
-  deleteDoc: firestore.deleteDoc,
+  onSnapshot: firestore.onSnapshot,
+  writeBatch: firestore.writeBatch,
 }));
 
 import { Book } from './book';
+import { BookCoverStore } from './book-cover-store';
 import { CloudBookRepository } from './cloud-book-repository';
 
 const reader: AuthUser = {
@@ -42,6 +43,18 @@ const authState: { user: ReturnType<typeof signal<AuthUser | null | undefined>> 
   user: signal<AuthUser | null | undefined>(reader),
 };
 let loadFirebase: ReturnType<typeof vi.fn>;
+let coverStore: {
+  remember: ReturnType<typeof vi.fn>;
+  load: ReturnType<typeof vi.fn>;
+  clear: ReturnType<typeof vi.fn>;
+  userId: ReturnType<typeof signal<string | null>>;
+};
+let events: string[];
+let batch: {
+  set: ReturnType<typeof vi.fn>;
+  delete: ReturnType<typeof vi.fn>;
+  commit: ReturnType<typeof vi.fn>;
+};
 
 function makeBook(overrides: Partial<Book> = {}): Book {
   return {
@@ -60,7 +73,25 @@ describe('CloudBookRepository', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    events = [];
+    batch = {
+      set: vi.fn((ref: string) => {
+        events.push(`set:${ref}`);
+      }),
+      delete: vi.fn((ref: string) => {
+        events.push(`delete:${ref}`);
+      }),
+      commit: vi.fn(async () => {
+        events.push('commit');
+      }),
+    };
     authState.user = signal<AuthUser | null | undefined>(reader);
+    coverStore = {
+      remember: vi.fn(),
+      load: vi.fn(),
+      clear: vi.fn(),
+      userId: signal<string | null>('reader-1'),
+    };
     loadFirebase = vi.fn().mockResolvedValue({
       app: { name: 'app' },
       auth: { name: 'auth' },
@@ -72,16 +103,16 @@ describe('CloudBookRepository', () => {
     firestore.collection.mockImplementation((_db: unknown, ...segments: string[]) =>
       segments.join('/'),
     );
-    firestore.doc.mockImplementation((_db: unknown, ...segments: string[]) =>
-      segments.join('/'),
-    );
+    firestore.doc.mockImplementation((_db: unknown, ...segments: string[]) => segments.join('/'));
     firestore.getDocs.mockResolvedValue({ docs: [] });
-    firestore.setDoc.mockResolvedValue(undefined);
-    firestore.deleteDoc.mockResolvedValue(undefined);
+    firestore.onSnapshot.mockReset();
+    firestore.onSnapshot.mockImplementation(() => vi.fn());
+    firestore.writeBatch.mockReturnValue(batch);
 
     TestBed.configureTestingModule({
       providers: [
         { provide: AuthService, useValue: authState },
+        { provide: BookCoverStore, useValue: coverStore },
         { provide: FIREBASE_LOADER, useValue: loadFirebase },
       ],
     });
@@ -94,6 +125,7 @@ describe('CloudBookRepository', () => {
     await expect(repository.getAll()).rejects.toThrow();
     await expect(repository.put(makeBook())).rejects.toThrow();
     await expect(repository.delete('book-1')).rejects.toThrow();
+    expect(() => repository.watchAll(vi.fn(), vi.fn())).toThrow();
     expect(loadFirebase).not.toHaveBeenCalled();
   });
 
@@ -101,6 +133,7 @@ describe('CloudBookRepository', () => {
     authState.user.set(undefined);
 
     await expect(repository.getAll()).rejects.toThrow();
+    expect(() => repository.watchAll(vi.fn(), vi.fn())).toThrow();
     expect(loadFirebase).not.toHaveBeenCalled();
   });
 
@@ -161,14 +194,161 @@ describe('CloudBookRepository', () => {
     expect(books.every((book) => !('coverImage' in book))).toBe(true);
   });
 
-  it('writes a new cover document before the book advertises it', async () => {
-    const events: string[] = [];
-    firestore.setDoc.mockImplementation(async (ref: string) => {
-      events.push(`set:${ref}`);
+  describe('watchAll', () => {
+    it('subscribes to the user books collection and maps snapshot documents and metadata', async () => {
+      let next!: (snapshot: unknown) => void;
+      const unsubscribeFirestore = vi.fn();
+      firestore.onSnapshot.mockImplementation(
+        (_ref: unknown, onNext: (snapshot: unknown) => void) => {
+          next = onNext;
+          return unsubscribeFirestore;
+        },
+      );
+      const onSnapshot = vi.fn();
+      const onError = vi.fn();
+
+      const unsubscribe = repository.watchAll(onSnapshot, onError);
+      await vi.waitFor(() => expect(firestore.onSnapshot).toHaveBeenCalledTimes(1));
+
+      expect(firestore.collection).toHaveBeenCalledWith(db, 'users', 'reader-1', 'books');
+      expect(firestore.onSnapshot.mock.calls[0][0]).toBe('users/reader-1/books');
+
+      next({
+        docs: [
+          {
+            id: 'one',
+            data: () => ({
+              title: 'First',
+              status: 'read',
+              createdAt: { toMillis: () => 1000 },
+              hasCover: true,
+              coverUpdatedAt: { toMillis: () => 4000 },
+            }),
+          },
+          {
+            id: 'invalid',
+            data: () => ({ title: ' ', status: 'read', createdAt: { toMillis: () => 1000 } }),
+          },
+          {
+            id: 'two',
+            data: () => ({
+              title: 'Second',
+              status: 'want-to-read',
+              createdAt: { toMillis: () => 2000 },
+            }),
+          },
+        ],
+        metadata: { fromCache: true, hasPendingWrites: true },
+      });
+
+      expect(onSnapshot).toHaveBeenCalledWith({
+        books: [
+          {
+            id: 'one',
+            title: 'First',
+            status: 'read',
+            createdAt: 1000,
+            hasCover: true,
+            coverUpdatedAt: 4000,
+          },
+          { id: 'two', title: 'Second', status: 'want-to-read', createdAt: 2000 },
+        ],
+        fromCache: true,
+        hasPendingWrites: true,
+      });
+      expect(onError).not.toHaveBeenCalled();
+
+      unsubscribe();
+      expect(unsubscribeFirestore).toHaveBeenCalledTimes(1);
     });
-    firestore.deleteDoc.mockImplementation(async (ref: string) => {
-      events.push(`delete:${ref}`);
+
+    it('stops forwarding snapshots and errors after unsubscribe', async () => {
+      let next!: (snapshot: unknown) => void;
+      let error!: (error: unknown) => void;
+      const unsubscribeFirestore = vi.fn();
+      firestore.onSnapshot.mockImplementation(
+        (_ref: unknown, onNext: (snapshot: unknown) => void, onErr: (error: unknown) => void) => {
+          next = onNext;
+          error = onErr;
+          return unsubscribeFirestore;
+        },
+      );
+      const onSnapshot = vi.fn();
+      const onError = vi.fn();
+
+      const unsubscribe = repository.watchAll(onSnapshot, onError);
+      await vi.waitFor(() => expect(firestore.onSnapshot).toHaveBeenCalledTimes(1));
+      unsubscribe();
+
+      next({ docs: [], metadata: { fromCache: false, hasPendingWrites: false } });
+      error(new Error('late error'));
+      expect(onSnapshot).not.toHaveBeenCalled();
+      expect(onError).not.toHaveBeenCalled();
     });
+
+    it('forwards listener errors to onError', async () => {
+      let error!: (error: unknown) => void;
+      firestore.onSnapshot.mockImplementation(
+        (_ref: unknown, _onNext: (snapshot: unknown) => void, onErr: (error: unknown) => void) => {
+          error = onErr;
+          return vi.fn();
+        },
+      );
+      const onSnapshot = vi.fn();
+      const onError = vi.fn();
+
+      repository.watchAll(onSnapshot, onError);
+      await vi.waitFor(() => expect(firestore.onSnapshot).toHaveBeenCalledTimes(1));
+
+      const failure = new Error('permission-denied');
+      error(failure);
+      expect(onError).toHaveBeenCalledWith(failure);
+      expect(onSnapshot).not.toHaveBeenCalled();
+    });
+
+    it('forwards setup and load failures to onError', async () => {
+      const onSnapshot = vi.fn();
+      const onError = vi.fn();
+      loadFirebase.mockRejectedValueOnce(new Error('offline'));
+
+      repository.watchAll(onSnapshot, onError);
+      await vi.waitFor(() => expect(onError).toHaveBeenCalledWith(expect.any(Error)));
+      expect(onError.mock.calls[0][0]).toMatchObject({ message: 'offline' });
+      expect(firestore.onSnapshot).not.toHaveBeenCalled();
+      expect(onSnapshot).not.toHaveBeenCalled();
+
+      onError.mockClear();
+      firestore.onSnapshot.mockImplementationOnce(() => {
+        throw new Error('subscribe failed');
+      });
+      repository.watchAll(onSnapshot, onError);
+      await vi.waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
+      expect(onError.mock.calls[0][0]).toMatchObject({ message: 'subscribe failed' });
+    });
+
+    it('never subscribes when unsubscribed before setup resolves', async () => {
+      let resolveLoad!: (value: unknown) => void;
+      loadFirebase.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            resolveLoad = resolve;
+          }),
+      );
+      const onSnapshot = vi.fn();
+      const onError = vi.fn();
+
+      const unsubscribe = repository.watchAll(onSnapshot, onError);
+      unsubscribe();
+      resolveLoad({ app: { name: 'app' }, auth: { name: 'auth' }, db });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+
+      expect(firestore.onSnapshot).not.toHaveBeenCalled();
+      expect(onSnapshot).not.toHaveBeenCalled();
+      expect(onError).not.toHaveBeenCalled();
+    });
+  });
+
+  it('writes a new cover and book atomically in one batch and remembers the cover', async () => {
     const book = makeBook({
       title: 'With Cover',
       updatedAt: 2000,
@@ -179,15 +359,19 @@ describe('CloudBookRepository', () => {
     await repository.put(book);
 
     const after = Date.now();
+    expect(firestore.writeBatch).toHaveBeenCalledWith(db);
     expect(events).toEqual([
       'set:users/reader-1/covers/book-1',
       'set:users/reader-1/books/book-1',
+      'commit',
     ]);
+    expect(batch.set).toHaveBeenCalledTimes(2);
+    expect(batch.delete).not.toHaveBeenCalled();
+    expect(batch.commit).toHaveBeenCalledTimes(1);
     expect(firestore.Bytes.fromUint8Array).toHaveBeenCalledTimes(1);
     expect(firestore.Bytes.fromUint8Array).toHaveBeenCalledWith(new Uint8Array([1, 2, 3]));
-    expect(firestore.deleteDoc).not.toHaveBeenCalled();
 
-    const [coverCall, bookCall] = firestore.setDoc.mock.calls;
+    const [coverCall, bookCall] = batch.set.mock.calls;
     expect(coverCall[0]).toBe('users/reader-1/covers/book-1');
     const coverData = coverCall[1] as { image: unknown; updatedAt: Date };
     expect(coverData.image).toEqual({ bytes: [1, 2, 3] });
@@ -208,92 +392,96 @@ describe('CloudBookRepository', () => {
       coverUpdatedAt: coverData.updatedAt,
     });
     expect(bookData).not.toHaveProperty('coverImage');
+
+    expect(coverStore.remember).toHaveBeenCalledWith(
+      'book-1',
+      book.coverImage,
+      coverData.updatedAt.getTime(),
+    );
+    expect(coverStore.remember.mock.invocationCallOrder[0]).toBeLessThan(
+      batch.commit.mock.invocationCallOrder[0],
+    );
   });
 
-  it('preserves an existing cloud cover without reading, writing, or deleting the cover document', async () => {
-    const events: string[] = [];
-    firestore.setDoc.mockImplementation(async (ref: string) => {
-      events.push(`set:${ref}`);
-    });
-    firestore.deleteDoc.mockImplementation(async (ref: string) => {
-      events.push(`delete:${ref}`);
-    });
-    firestore.getDocs.mockRejectedValue(new Error('cover must not be read'));
-
+  it('preserves an existing cloud cover without touching the cover document', async () => {
     await repository.put(makeBook({ hasCover: true, coverUpdatedAt: 4000 }));
 
-    expect(events).toEqual(['set:users/reader-1/books/book-1']);
+    expect(events).toEqual(['set:users/reader-1/books/book-1', 'commit']);
+    expect(batch.set).toHaveBeenCalledTimes(1);
+    expect(batch.delete).not.toHaveBeenCalled();
     expect(firestore.Bytes.fromUint8Array).not.toHaveBeenCalled();
     expect(firestore.getDocs).not.toHaveBeenCalled();
-    const bookData = firestore.setDoc.mock.calls[0][1] as Record<string, unknown>;
+    expect(coverStore.remember).not.toHaveBeenCalled();
+    expect(batch.set.mock.calls[0][0]).toBe('users/reader-1/books/book-1');
+    const bookData = batch.set.mock.calls[0][1] as Record<string, unknown>;
     expect(bookData).toMatchObject({
       hasCover: true,
       coverUpdatedAt: new Date(4000),
     });
 
-    firestore.setDoc.mockClear();
+    batch.set.mockClear();
+    events = [];
     await repository.put(makeBook({ hasCover: true }));
-    const withoutTimestamp = firestore.setDoc.mock.calls[0][1] as Record<string, unknown>;
+    expect(events).toEqual(['set:users/reader-1/books/book-1', 'commit']);
+    const withoutTimestamp = batch.set.mock.calls[0][1] as Record<string, unknown>;
     expect(withoutTimestamp).toMatchObject({ hasCover: true });
     expect(withoutTimestamp).not.toHaveProperty('coverUpdatedAt');
-    expect(firestore.deleteDoc).not.toHaveBeenCalled();
   });
 
-  it('deletes a stale cover document before writing a book without cover metadata', async () => {
-    const events: string[] = [];
-    firestore.setDoc.mockImplementation(async (ref: string) => {
-      events.push(`set:${ref}`);
-    });
-    firestore.deleteDoc.mockImplementation(async (ref: string) => {
-      events.push(`delete:${ref}`);
-    });
-
+  it('deletes a stale cover and writes a book without cover metadata in one batch', async () => {
     await repository.put(makeBook({ hasCover: false, coverUpdatedAt: 4000 }));
 
     expect(events).toEqual([
       'delete:users/reader-1/covers/book-1',
       'set:users/reader-1/books/book-1',
+      'commit',
     ]);
-    expect(firestore.deleteDoc).toHaveBeenCalledWith('users/reader-1/covers/book-1');
-    const bookData = firestore.setDoc.mock.calls[0][1] as Record<string, unknown>;
+    expect(batch.delete).toHaveBeenCalledWith('users/reader-1/covers/book-1');
+    expect(batch.set).toHaveBeenCalledTimes(1);
+    const bookData = batch.set.mock.calls[0][1] as Record<string, unknown>;
     expect(bookData).not.toHaveProperty('hasCover');
     expect(bookData).not.toHaveProperty('coverUpdatedAt');
+    expect(coverStore.remember).not.toHaveBeenCalled();
   });
 
-  it('deletes both the book and its cover document', async () => {
-    const events: string[] = [];
-    firestore.deleteDoc.mockImplementation(async (ref: string) => {
-      events.push(`delete:${ref}`);
-    });
-
+  it('deletes both the book and its cover document in one batch', async () => {
     await repository.delete('book-1');
 
     expect(events).toEqual([
       'delete:users/reader-1/books/book-1',
       'delete:users/reader-1/covers/book-1',
+      'commit',
     ]);
+    expect(batch.commit).toHaveBeenCalledTimes(1);
   });
 
-  it('propagates Firestore failures from reads, writes, and deletes', async () => {
+  it('propagates Firestore failures from reads, mapping, writes, and deletes', async () => {
     firestore.getDocs.mockRejectedValueOnce(new Error('permission-denied'));
     await expect(repository.getAll()).rejects.toThrow('permission-denied');
 
-    firestore.setDoc.mockRejectedValueOnce(new Error('cover failed'));
+    firestore.Bytes.fromUint8Array.mockImplementationOnce(() => {
+      throw new Error('mapping failed');
+    });
     await expect(
       repository.put(makeBook({ coverImage: new Blob(['cover'], { type: 'image/jpeg' }) })),
-    ).rejects.toThrow('cover failed');
-    expect(firestore.setDoc).toHaveBeenCalledTimes(1);
-    expect(firestore.setDoc.mock.calls[0][0]).toBe('users/reader-1/covers/book-1');
+    ).rejects.toThrow('mapping failed');
+    expect(batch.commit).not.toHaveBeenCalled();
+    expect(coverStore.remember).not.toHaveBeenCalled();
 
-    firestore.setDoc.mockRejectedValueOnce(new Error('book failed'));
-    await expect(repository.put(makeBook())).rejects.toThrow('book failed');
+    batch.commit.mockRejectedValueOnce(new Error('cover batch failed'));
+    await expect(
+      repository.put(makeBook({ coverImage: new Blob(['cover'], { type: 'image/jpeg' }) })),
+    ).rejects.toThrow('cover batch failed');
 
-    firestore.setDoc.mockClear();
-    firestore.deleteDoc.mockRejectedValueOnce(new Error('no-cover delete failed'));
-    await expect(repository.put(makeBook())).rejects.toThrow('no-cover delete failed');
-    expect(firestore.setDoc).not.toHaveBeenCalled();
+    batch.commit.mockRejectedValueOnce(new Error('preserved cover batch failed'));
+    await expect(repository.put(makeBook({ hasCover: true }))).rejects.toThrow(
+      'preserved cover batch failed',
+    );
 
-    firestore.deleteDoc.mockRejectedValueOnce(new Error('delete failed'));
-    await expect(repository.delete('book-1')).rejects.toThrow('delete failed');
+    batch.commit.mockRejectedValueOnce(new Error('no-cover batch failed'));
+    await expect(repository.put(makeBook())).rejects.toThrow('no-cover batch failed');
+
+    batch.commit.mockRejectedValueOnce(new Error('delete batch failed'));
+    await expect(repository.delete('book-1')).rejects.toThrow('delete batch failed');
   });
 });

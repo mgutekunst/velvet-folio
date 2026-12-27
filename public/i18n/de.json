@@ -75,6 +75,12 @@
     "backToLibrary": "Zurück zur Bibliothek",
     "coverAlt": "Cover von {{title}}",
     "placeholderCover": "Platzhalter-Cover für {{title}}",
+    "sync": {
+      "offline": "Offline – gespeicherte Bücher werden angezeigt. Änderungen werden synchronisiert, sobald du wieder verbunden bist.",
+      "pending": "Änderungen werden synchronisiert…",
+      "synced": "Alle Änderungen sind synchronisiert",
+      "error": "Einige Änderungen konnten nicht synchronisiert werden. Prüfe deine Verbindung und versuche es erneut."
+    },
     "status": {
       "want-to-read": "Möchte ich lesen",
       "currently-reading": "Lese ich gerade",
@@ -88,7 +94,7 @@
       "coverHelp": "Verwende einen HTTPS-Bildlink. Das Bild erscheint online; offline oder bei einem Ladefehler wird ein Platzhalter angezeigt.",
       "coverPhoto": "Coverfoto aufnehmen oder auswählen (optional)",
       "replaceCoverPhoto": "Erneut aufnehmen oder anderes Foto auswählen",
-      "coverPhotoHelp": "Ein ausgewähltes Bild wird komprimiert und auf diesem Gerät gespeichert. Ohne Foto wird dein HTTPS-Bildlink verwendet.",
+      "coverPhotoHelp": "Ein ausgewähltes Bild wird komprimiert und mit deiner Bibliothek gespeichert, damit es über deine Geräte hinweg synchronisiert werden kann. Ohne Foto wird dein HTTPS-Bildlink verwendet.",
       "coverPhotoCompressing": "Foto wird vorbereitet …",
       "removeCoverPhoto": "Foto entfernen",
       "status": "Lesestatus",

@@ -5,7 +5,7 @@
   id="main-content"
 >
   <div class="mx-auto flex w-full max-w-[42rem] flex-col gap-space-lg">
-    @if (store.booksResource.error()) {
+    @if (store.loadError()) {
       <a
         class="w-fit text-label-md font-bold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         routerLink="/library"
@@ -44,6 +44,9 @@
       <app-book-form
         [mode]="formMode()"
         [initialValue]="initialValue()"
+        [coverBookId]="book()?.id"
+        [hasStoredCover]="book()?.hasCover === true"
+        [coverUpdatedAt]="book()?.coverUpdatedAt"
         [saveError]="saveError()"
         [saving]="saving()"
         (saved)="save($event)"
