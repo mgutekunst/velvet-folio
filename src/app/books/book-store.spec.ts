@@ -1,9 +1,29 @@
-import { ApplicationRef } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import type { AuthUser } from '../auth/auth-user';
+import { AuthService } from '../auth/auth.service';
 import { Book } from './book';
-import { BookRepository } from './book-repository';
 import { BookStore } from './book-store';
+import { CloudBookRepository } from './cloud-book-repository';
+import { LocalBookRepository } from './local-book-repository';
 import { vi } from 'vitest';
+
+const signedInReader: AuthUser = {
+  uid: 'reader-1',
+  email: 'reader@example.com',
+  emailVerified: true,
+  displayName: 'Reader',
+  photoURL: null,
+  providerIds: ['password'],
+};
+
+function repositoryFake(books: Book[] = []) {
+  return {
+    getAll: vi.fn(async (): Promise<Book[]> => [...books]),
+    put: vi.fn(async (_book: Book): Promise<void> => undefined),
+    delete: vi.fn(async (_id: string): Promise<void> => undefined),
+  };
+}
 
 describe('BookStore', () => {
   it('does not publish an unsaved book when IndexedDB persistence fails', async () => {
@@ -15,7 +35,7 @@ describe('BookStore', () => {
     };
 
     await TestBed.configureTestingModule({
-      providers: [{ provide: BookRepository, useValue: repository }],
+      providers: [{ provide: LocalBookRepository, useValue: repository }],
     }).compileComponents();
 
     const store = TestBed.inject(BookStore);
@@ -42,7 +62,7 @@ describe('BookStore', () => {
     };
 
     await TestBed.configureTestingModule({
-      providers: [{ provide: BookRepository, useValue: repository }],
+      providers: [{ provide: LocalBookRepository, useValue: repository }],
     }).compileComponents();
 
     const store = TestBed.inject(BookStore);
@@ -84,7 +104,7 @@ describe('BookStore', () => {
     };
 
     await TestBed.configureTestingModule({
-      providers: [{ provide: BookRepository, useValue: repository }],
+      providers: [{ provide: LocalBookRepository, useValue: repository }],
     }).compileComponents();
 
     const store = TestBed.inject(BookStore);
@@ -114,7 +134,7 @@ describe('BookStore', () => {
     };
 
     await TestBed.configureTestingModule({
-      providers: [{ provide: BookRepository, useValue: repository }],
+      providers: [{ provide: LocalBookRepository, useValue: repository }],
     }).compileComponents();
 
     const store = TestBed.inject(BookStore);
@@ -133,7 +153,7 @@ describe('BookStore', () => {
     };
 
     await TestBed.configureTestingModule({
-      providers: [{ provide: BookRepository, useValue: repository }],
+      providers: [{ provide: LocalBookRepository, useValue: repository }],
     }).compileComponents();
 
     const store = TestBed.inject(BookStore);
@@ -164,7 +184,7 @@ describe('BookStore', () => {
     };
 
     await TestBed.configureTestingModule({
-      providers: [{ provide: BookRepository, useValue: repository }],
+      providers: [{ provide: LocalBookRepository, useValue: repository }],
     }).compileComponents();
 
     const store = TestBed.inject(BookStore);
@@ -179,4 +199,193 @@ describe('BookStore', () => {
     expect(store.booksResource.error()).toBeUndefined();
     expect(store.books()).toHaveLength(1);
   });
+
+  it('reads the local repository while auth is loading or signed out', async () => {
+    const localBook: Book = {
+      id: 'local',
+      title: 'Local Book',
+      status: 'want-to-read',
+      createdAt: 1,
+    };
+    const auth = { user: signal<AuthUser | null | undefined>(undefined) };
+    const local = repositoryFake([localBook]);
+    const cloud = repositoryFake([{ ...localBook, id: 'cloud', title: 'Cloud Book' }]);
+
+    await TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: auth },
+        { provide: LocalBookRepository, useValue: local },
+        { provide: CloudBookRepository, useValue: cloud },
+      ],
+    }).compileComponents();
+
+    const store = TestBed.inject(BookStore);
+    const applicationRef = TestBed.inject(ApplicationRef);
+    await applicationRef.whenStable();
+
+    expect(local.getAll).toHaveBeenCalledTimes(1);
+    expect(cloud.getAll).not.toHaveBeenCalled();
+    expect(store.books()).toEqual([localBook]);
+
+    auth.user.set(null);
+    await applicationRef.whenStable();
+
+    expect(local.getAll).toHaveBeenCalledTimes(2);
+    expect(cloud.getAll).not.toHaveBeenCalled();
+    expect(store.books()).toEqual([localBook]);
+  });
+
+  it('reads the cloud repository when signed in', async () => {
+    const cloudBook: Book = {
+      id: 'cloud',
+      title: 'Cloud Book',
+      status: 'currently-reading',
+      currentPage: 20,
+      totalPages: 100,
+      createdAt: 2,
+    };
+    const auth = { user: signal<AuthUser | null | undefined>(signedInReader) };
+    const local = repositoryFake([
+      { id: 'local', title: 'Local Book', status: 'want-to-read', createdAt: 1 },
+    ]);
+    const cloud = repositoryFake([cloudBook]);
+
+    await TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: auth },
+        { provide: LocalBookRepository, useValue: local },
+        { provide: CloudBookRepository, useValue: cloud },
+      ],
+    }).compileComponents();
+
+    const store = TestBed.inject(BookStore);
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(cloud.getAll).toHaveBeenCalledTimes(1);
+    expect(local.getAll).not.toHaveBeenCalled();
+    expect(store.books()).toEqual([cloudBook]);
+  });
+
+  it('reloads from the matching repository when the auth user or uid changes', async () => {
+    const localBook: Book = {
+      id: 'local',
+      title: 'Local Book',
+      status: 'want-to-read',
+      createdAt: 1,
+    };
+    const firstReaderBook: Book = {
+      id: 'cloud-1',
+      title: 'First reader book',
+      status: 'read',
+      createdAt: 2,
+    };
+    const secondReaderBook: Book = {
+      id: 'cloud-2',
+      title: 'Second reader book',
+      status: 'read',
+      createdAt: 3,
+    };
+    const auth = { user: signal<AuthUser | null | undefined>(null) };
+    const local = repositoryFake([localBook]);
+    const cloud = {
+      getAll: vi.fn(async (): Promise<Book[]> => {
+        const uid = auth.user()?.uid;
+        return uid === 'reader-2' ? [secondReaderBook] : [firstReaderBook];
+      }),
+      put: vi.fn(async (_book: Book): Promise<void> => undefined),
+      delete: vi.fn(async (_id: string): Promise<void> => undefined),
+    };
+
+    await TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: auth },
+        { provide: LocalBookRepository, useValue: local },
+        { provide: CloudBookRepository, useValue: cloud },
+      ],
+    }).compileComponents();
+
+    const store = TestBed.inject(BookStore);
+    const applicationRef = TestBed.inject(ApplicationRef);
+    await applicationRef.whenStable();
+    expect(store.books()).toEqual([localBook]);
+
+    auth.user.set(signedInReader);
+    await applicationRef.whenStable();
+    expect(cloud.getAll).toHaveBeenCalledTimes(1);
+    expect(store.books()).toEqual([firstReaderBook]);
+
+    auth.user.set({ ...signedInReader, uid: 'reader-2' });
+    await applicationRef.whenStable();
+    expect(cloud.getAll).toHaveBeenCalledTimes(2);
+    expect(store.books()).toEqual([secondReaderBook]);
+
+    auth.user.set(null);
+    await applicationRef.whenStable();
+    expect(local.getAll).toHaveBeenCalledTimes(2);
+    expect(store.books()).toEqual([localBook]);
+  });
+
+  it('saves and removes through the local repository when signed out', async () => {
+    const auth = { user: signal<AuthUser | null | undefined>(null) };
+    const local = repositoryFake();
+    const cloud = repositoryFake();
+
+    await TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: auth },
+        { provide: LocalBookRepository, useValue: local },
+        { provide: CloudBookRepository, useValue: cloud },
+      ],
+    }).compileComponents();
+
+    const store = TestBed.inject(BookStore);
+    const applicationRef = TestBed.inject(ApplicationRef);
+    await applicationRef.whenStable();
+    const book: Book = { id: 'book', title: 'A Book', status: 'want-to-read', createdAt: 1 };
+
+    expect(await store.save(book)).toBe(true);
+    expect(local.put).toHaveBeenCalledTimes(1);
+    expect(cloud.put).not.toHaveBeenCalled();
+    expect(local.put.mock.calls[0][0].updatedAt).toEqual(expect.any(Number));
+
+    expect(await store.remove(book)).toBe(true);
+    await applicationRef.whenStable();
+    expect(local.delete).toHaveBeenCalledWith('book');
+    expect(cloud.delete).not.toHaveBeenCalled();
+    expect(local.getAll).toHaveBeenCalledTimes(2);
+    expect(cloud.getAll).not.toHaveBeenCalled();
+  });
+
+  it('saves and removes through the cloud repository when signed in', async () => {
+    const auth = { user: signal<AuthUser | null | undefined>(signedInReader) };
+    const local = repositoryFake();
+    const cloud = repositoryFake();
+
+    await TestBed.configureTestingModule({
+      providers: [
+        { provide: AuthService, useValue: auth },
+        { provide: LocalBookRepository, useValue: local },
+        { provide: CloudBookRepository, useValue: cloud },
+      ],
+    }).compileComponents();
+
+    const store = TestBed.inject(BookStore);
+    const applicationRef = TestBed.inject(ApplicationRef);
+    await applicationRef.whenStable();
+    const book: Book = { id: 'book', title: 'A Book', status: 'want-to-read', createdAt: 1 };
+
+    expect(await store.save(book)).toBe(true);
+    expect(cloud.put).toHaveBeenCalledTimes(1);
+    expect(local.put).not.toHaveBeenCalled();
+    expect(cloud.put.mock.calls[0][0].updatedAt).toEqual(expect.any(Number));
+    expect(store.books()).toEqual([cloud.put.mock.calls[0][0]]);
+
+    expect(await store.remove(book)).toBe(true);
+    await applicationRef.whenStable();
+    expect(cloud.delete).toHaveBeenCalledWith('book');
+    expect(local.delete).not.toHaveBeenCalled();
+    expect(cloud.getAll).toHaveBeenCalledTimes(2);
+    expect(local.getAll).not.toHaveBeenCalled();
+  });
+
 });

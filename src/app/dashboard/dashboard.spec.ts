@@ -1,13 +1,36 @@
+import { WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoMessageformat } from '@jsverse/transloco-messageformat';
+import { vi } from 'vitest';
+import type { AuthUser } from '../auth/auth-user';
+import { AuthService } from '../auth/auth.service';
 import { Book } from '../books/book';
-import { BookRepository } from '../books/book-repository';
+import { CloudBookRepository } from '../books/cloud-book-repository';
+import { LocalBookRepository } from '../books/local-book-repository';
 import { Dashboard } from './dashboard';
+
+const signedInReader: AuthUser = {
+  uid: 'reader-1',
+  email: 'reader@example.com',
+  emailVerified: true,
+  displayName: 'Reader',
+  photoURL: null,
+  providerIds: ['password'],
+};
 
 describe('Dashboard', () => {
   let repository: { getAll: () => Promise<Book[]>; put: (book: Book) => Promise<void> };
+  let auth: {
+    user: WritableSignal<AuthUser | null | undefined>;
+    isSignedIn: WritableSignal<boolean>;
+  };
+  let cloudRepository: {
+    getAll: ReturnType<typeof vi.fn>;
+    put: ReturnType<typeof vi.fn>;
+    delete: ReturnType<typeof vi.fn>;
+  };
 
   const books: Book[] = [
     {
@@ -48,6 +71,15 @@ describe('Dashboard', () => {
     repository = {
       getAll: async () => books,
       put: async () => undefined,
+    };
+    auth = {
+      user: signal<AuthUser | null | undefined>(null),
+      isSignedIn: signal(false),
+    };
+    cloudRepository = {
+      getAll: vi.fn(async (): Promise<Book[]> => [...books]),
+      put: vi.fn(async (): Promise<void> => undefined),
+      delete: vi.fn(async (): Promise<void> => undefined),
     };
 
     await TestBed.configureTestingModule({
@@ -167,7 +199,9 @@ describe('Dashboard', () => {
       providers: [
         provideRouter([]),
         provideTranslocoMessageformat({ locales: ['en', 'de'] }),
-        { provide: BookRepository, useValue: repository },
+        { provide: AuthService, useValue: auth },
+        { provide: LocalBookRepository, useValue: repository },
+        { provide: CloudBookRepository, useValue: cloudRepository },
       ],
     }).compileComponents();
   });
@@ -210,8 +244,35 @@ describe('Dashboard', () => {
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Hier beginnt deine Bibliothek');
     expect(compiled.textContent).toContain('Keine Bücher');
+    expect(compiled.textContent).toContain('Lokal gespeichert');
     expect(compiled.querySelectorAll('app-book-preview')).toHaveLength(0);
     expect(compiled.querySelector('a[routerLink="/books/new"]')).toBeTruthy();
+  });
+
+  it('hides the local storage notice when signed in and reads the cloud library', async () => {
+    auth.user.set(signedInReader);
+    auth.isSignedIn.set(true);
+    const fixture = TestBed.createComponent(Dashboard);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).not.toContain('Lokal gespeichert');
+    expect(compiled.textContent).toContain('The Book in Progress');
+    expect(cloudRepository.getAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the local storage notice in the empty state when signed in', async () => {
+    auth.user.set(signedInReader);
+    auth.isSignedIn.set(true);
+    cloudRepository.getAll.mockResolvedValue([]);
+    const fixture = TestBed.createComponent(Dashboard);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).toContain('Hier beginnt deine Bibliothek');
+    expect(compiled.textContent).not.toContain('Lokal gespeichert');
   });
 
   it('explains why progress is unavailable when a reading book has no page count', async () => {

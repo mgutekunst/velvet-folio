@@ -10,6 +10,8 @@ export interface Book {
   isbn?: string;
   coverUrl?: string;
   coverImage?: Blob;
+  hasCover?: boolean;
+  coverUpdatedAt?: number;
   status: BookStatus;
   totalPages?: number;
   currentPage?: number;

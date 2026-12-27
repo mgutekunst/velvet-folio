@@ -1,10 +1,23 @@
+import { WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { vi } from 'vitest';
+import type { AuthUser } from '../auth/auth-user';
+import { AuthService } from '../auth/auth.service';
 import { Book } from '../books/book';
-import { BookRepository } from '../books/book-repository';
+import { CloudBookRepository } from '../books/cloud-book-repository';
+import { LocalBookRepository } from '../books/local-book-repository';
 import { Library } from './library';
+
+const signedInReader: AuthUser = {
+  uid: 'reader-1',
+  email: 'reader@example.com',
+  emailVerified: true,
+  displayName: 'Reader',
+  photoURL: null,
+  providerIds: ['password'],
+};
 
 describe('Library', () => {
   const books: Book[] = [
@@ -15,11 +28,29 @@ describe('Library', () => {
   let persistedBooks: Book[];
   let deletedBookIds: string[];
   let deleteFails: boolean;
+  let auth: {
+    user: WritableSignal<AuthUser | null | undefined>;
+    isSignedIn: WritableSignal<boolean>;
+  };
+  let cloudRepository: {
+    getAll: ReturnType<typeof vi.fn>;
+    put: ReturnType<typeof vi.fn>;
+    delete: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
     persistedBooks = [...books];
     deletedBookIds = [];
     deleteFails = false;
+    auth = {
+      user: signal<AuthUser | null | undefined>(null),
+      isSignedIn: signal(false),
+    };
+    cloudRepository = {
+      getAll: vi.fn(async (): Promise<Book[]> => [...persistedBooks]),
+      put: vi.fn(async (): Promise<void> => undefined),
+      delete: vi.fn(async (): Promise<void> => undefined),
+    };
     await TestBed.configureTestingModule({
       imports: [
         Library,
@@ -132,8 +163,9 @@ describe('Library', () => {
       ],
       providers: [
         provideRouter([]),
+        { provide: AuthService, useValue: auth },
         {
-          provide: BookRepository,
+          provide: LocalBookRepository,
           useValue: {
             getAll: async () => [...persistedBooks],
             put: async () => undefined,
@@ -146,6 +178,7 @@ describe('Library', () => {
             },
           },
         },
+        { provide: CloudBookRepository, useValue: cloudRepository },
       ],
     }).compileComponents();
   });
@@ -298,5 +331,29 @@ describe('Library', () => {
       'This book could not be removed. Please try again.',
     );
     expect(compiled.querySelectorAll('article')).toHaveLength(3);
+  });
+
+  it('shows the local storage notice when signed out', async () => {
+    const fixture = TestBed.createComponent(Library);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Stored on this device',
+    );
+    expect(cloudRepository.getAll).not.toHaveBeenCalled();
+  });
+
+  it('hides the local storage notice and reads the cloud library when signed in', async () => {
+    auth.user.set(signedInReader);
+    auth.isSignedIn.set(true);
+    const fixture = TestBed.createComponent(Library);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).not.toContain('Stored on this device');
+    expect(cloudRepository.getAll).toHaveBeenCalledTimes(1);
+    expect(compiled.textContent).toContain('Reading book');
   });
 });

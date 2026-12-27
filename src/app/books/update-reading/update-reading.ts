@@ -82,6 +82,8 @@ export class UpdateReading {
       };
       if (value.coverImage === null) {
         delete updated.coverImage;
+        delete updated.hasCover;
+        delete updated.coverUpdatedAt;
       } else if (value.coverImage) {
         updated.coverImage = value.coverImage;
       }

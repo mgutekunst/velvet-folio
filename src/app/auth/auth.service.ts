@@ -1,21 +1,12 @@
-import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Auth, User } from 'firebase/auth';
-import type { FirebaseClient } from '../firebase/firebase';
-import { loadFirebase } from '../firebase/firebase';
+import { FIREBASE_LOADER } from '../firebase/firebase-loader';
 import { AuthErrorKey, AuthResult, authErrorCode, mapAuthError } from './auth-errors';
 import { AuthStatus, AuthUser, providerIdsOf, toAuthUser } from './auth-user';
 import { deleteUserLibrary } from './delete-user-library';
 import { GuestChoice } from './guest-choice';
 
 type AuthModule = typeof import('firebase/auth');
-
-export const FIREBASE_LOADER = new InjectionToken<() => Promise<FirebaseClient>>(
-  'FIREBASE_LOADER',
-  {
-    providedIn: 'root',
-    factory: () => loadFirebase,
-  },
-);
 
 interface AuthContext {
   readonly auth: Auth;

@@ -55,7 +55,8 @@ vi.mock('firebase/firestore', () => ({
   collection: firebase.collection,
 }));
 
-import { AuthService, FIREBASE_LOADER } from './auth.service';
+import { FIREBASE_LOADER } from '../firebase/firebase-loader';
+import { AuthService } from './auth.service';
 import { GUEST_CHOICE_STORAGE_KEY, GuestChoice } from './guest-choice';
 
 interface FakeUser {

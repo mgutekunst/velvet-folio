@@ -101,9 +101,11 @@
         {{ 'navigation.addBook' | transloco }}
       </a>
     </header>
-    <p class="m-0 text-body-sm text-on-surface-variant">
-      {{ 'dashboard.localStorageNotice' | transloco }}
-    </p>
+    @if (!auth.isSignedIn()) {
+      <p class="m-0 text-body-sm text-on-surface-variant">
+        {{ 'dashboard.localStorageNotice' | transloco }}
+      </p>
+    }
 
     @if (store.booksResource.error()) {
       <div

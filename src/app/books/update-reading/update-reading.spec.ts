@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { afterEach, vi } from 'vitest';
 import { Book } from '../book';
-import { BookRepository } from '../book-repository';
+import { LocalBookRepository } from '../local-book-repository';
 import { UpdateReading } from './update-reading';
 
 @Component({ template: '' })
@@ -150,7 +150,7 @@ describe('UpdateReading', () => {
           withComponentInputBinding(),
         ),
         {
-          provide: BookRepository,
+          provide: LocalBookRepository,
           useValue: {
             getAll: async () => [savedBook],
             put: async (book: Book) => {
@@ -291,6 +291,26 @@ describe('UpdateReading', () => {
 
     expect(savedBook.coverUrl).toBe('https://covers.example/fallback.jpg');
     expect(savedBook).not.toHaveProperty('coverImage');
+  });
+
+  it('clears cloud cover metadata when the photo is removed', async () => {
+    savedBook = { ...savedBook, hasCover: true, coverUpdatedAt: 42 };
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/books/book/edit', UpdateReading);
+    await harness.fixture.whenStable();
+    harness.fixture.detectChanges();
+
+    const removeButton = [...(harness.routeNativeElement?.querySelectorAll('button') ?? [])].find(
+      (button) => button.textContent?.trim() === 'Remove photo',
+    ) as HTMLButtonElement;
+    removeButton.click();
+    harness.fixture.detectChanges();
+    harness.routeNativeElement?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+    await harness.fixture.whenStable();
+
+    expect(savedBook).not.toHaveProperty('coverImage');
+    expect(savedBook).not.toHaveProperty('hasCover');
+    expect(savedBook).not.toHaveProperty('coverUpdatedAt');
   });
 
   it('hydrates signal fields and saves updated reading progress', async () => {

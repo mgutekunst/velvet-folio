@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { AuthService } from '../auth/auth.service';
 import { Book, BookStatus } from '../books/book';
 import { BookCover } from '../books/book-cover/book-cover';
 import { BookStore } from '../books/book-store';
@@ -20,6 +21,7 @@ type DeleteDialogState =
   templateUrl: './library.html',
 })
 export class Library {
+  protected readonly auth = inject(AuthService);
   protected readonly store = inject(BookStore);
   protected readonly filter = signal<LibraryFilter>('all');
   protected readonly deleteState = signal<DeleteDialogState>({ kind: 'closed' });

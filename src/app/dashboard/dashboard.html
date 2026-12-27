@@ -149,9 +149,11 @@
             <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
             {{ 'navigation.addBook' | transloco }}
           </a>
-          <p class="mt-4 text-body-sm text-on-surface-variant">
-            {{ 'dashboard.localStorageNotice' | transloco }}
-          </p>
+          @if (!auth.isSignedIn()) {
+            <p class="mt-4 text-body-sm text-on-surface-variant">
+              {{ 'dashboard.localStorageNotice' | transloco }}
+            </p>
+          }
         </section>
       } @else {
         @if (currentlyReading()[0]; as book) {
@@ -239,9 +241,11 @@
             <app-book-preview [book]="book" />
           </section>
         }
-        <p class="m-0 text-center text-body-sm text-on-surface-variant">
-          {{ 'dashboard.localStorageNotice' | transloco }}
-        </p>
+        @if (!auth.isSignedIn()) {
+          <p class="m-0 text-center text-body-sm text-on-surface-variant">
+            {{ 'dashboard.localStorageNotice' | transloco }}
+          </p>
+        }
       }
     }
   </div>
