@@ -81,6 +81,14 @@
       "synced": "Alle Änderungen sind synchronisiert",
       "error": "Einige Änderungen konnten nicht synchronisiert werden. Prüfe deine Verbindung und versuche es erneut."
     },
+    "link": {
+      "title": "{count, plural, one {# Buch ist auf diesem Gerät gespeichert} other {# Bücher sind auf diesem Gerät gespeichert}}",
+      "description": "Füge sie zu deinem Konto hinzu, um sie über deine Geräte hinweg zu synchronisieren. Sie bleiben in diesem Browser, bis die Übertragung abgeschlossen ist.",
+      "add": "Zum Konto hinzufügen",
+      "adding": "Bücher werden hinzugefügt…",
+      "dismiss": "Nicht jetzt",
+      "error": "Deine lokalen Bücher konnten nicht hinzugefügt werden. Sie sind noch auf diesem Gerät; bitte versuche es erneut."
+    },
     "status": {
       "want-to-read": "Möchte ich lesen",
       "currently-reading": "Lese ich gerade",

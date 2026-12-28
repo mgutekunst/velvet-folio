@@ -9,6 +9,7 @@ import { Book } from '../books/book';
 import { BookLibrarySnapshot } from '../books/book-repository';
 import { CloudBookRepository } from '../books/cloud-book-repository';
 import { LocalBookRepository } from '../books/local-book-repository';
+import { LocalLibraryLinkService } from '../books/local-library-link.service';
 import { Library } from './library';
 
 const signedInReader: AuthUser = {
@@ -39,6 +40,14 @@ describe('Library', () => {
     delete: ReturnType<typeof vi.fn>;
     watchAll: ReturnType<typeof vi.fn>;
   };
+  let linker: {
+    shouldOffer: WritableSignal<boolean>;
+    localBookCount: WritableSignal<number>;
+    linking: WritableSignal<boolean>;
+    error: WritableSignal<boolean>;
+    linkLocalBooks: ReturnType<typeof vi.fn>;
+    dismissOffer: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
     persistedBooks = [...books];
@@ -47,6 +56,14 @@ describe('Library', () => {
     auth = {
       user: signal<AuthUser | null | undefined>(null),
       isSignedIn: signal(false),
+    };
+    linker = {
+      shouldOffer: signal(false),
+      localBookCount: signal(0),
+      linking: signal(false),
+      error: signal(false),
+      linkLocalBooks: vi.fn(async () => true),
+      dismissOffer: vi.fn(),
     };
     cloudRepository = {
       getAll: vi.fn(async (): Promise<Book[]> => [...persistedBooks]),
@@ -123,6 +140,17 @@ describe('Library', () => {
                   synced: 'All changes synced',
                   error: 'Some changes could not be synced. Check your connection and try again.',
                 },
+                link: {
+                  title:
+                    '{count, plural, one {# book is saved on this device} other {# books are saved on this device}}',
+                  description:
+                    'Add them to your account to sync them across your devices. They stay in this browser until the transfer finishes.',
+                  add: 'Add to account',
+                  adding: 'Adding books…',
+                  dismiss: 'Not now',
+                  error:
+                    'Your local books could not be added. They are still on this device; please try again.',
+                },
               },
               common: { loading: 'Loading' },
             },
@@ -181,6 +209,17 @@ describe('Library', () => {
                   synced: 'Alle Änderungen sind synchronisiert',
                   error: 'Einige Änderungen konnten nicht synchronisiert werden.',
                 },
+                link: {
+                  title:
+                    '{count, plural, one {# Buch ist auf diesem Gerät gespeichert} other {# Bücher sind auf diesem Gerät gespeichert}}',
+                  description:
+                    'Füge sie zu deinem Konto hinzu, um sie über deine Geräte hinweg zu synchronisieren. Sie bleiben in diesem Browser, bis die Übertragung abgeschlossen ist.',
+                  add: 'Zum Konto hinzufügen',
+                  adding: 'Bücher werden hinzugefügt…',
+                  dismiss: 'Nicht jetzt',
+                  error:
+                    'Deine lokalen Bücher konnten nicht hinzugefügt werden. Sie sind noch auf diesem Gerät; bitte versuche es erneut.',
+                },
               },
               common: { loading: 'Lädt' },
             },
@@ -206,6 +245,7 @@ describe('Library', () => {
           },
         },
         { provide: CloudBookRepository, useValue: cloudRepository },
+        { provide: LocalLibraryLinkService, useValue: linker },
       ],
     }).compileComponents();
   });

@@ -10,6 +10,7 @@ import { Book } from '../books/book';
 import { BookLibrarySnapshot } from '../books/book-repository';
 import { CloudBookRepository } from '../books/cloud-book-repository';
 import { LocalBookRepository } from '../books/local-book-repository';
+import { LocalLibraryLinkService } from '../books/local-library-link.service';
 import { Dashboard } from './dashboard';
 
 const signedInReader: AuthUser = {
@@ -26,6 +27,14 @@ describe('Dashboard', () => {
   let auth: {
     user: WritableSignal<AuthUser | null | undefined>;
     isSignedIn: WritableSignal<boolean>;
+  };
+  let linker: {
+    shouldOffer: WritableSignal<boolean>;
+    localBookCount: WritableSignal<number>;
+    linking: WritableSignal<boolean>;
+    error: WritableSignal<boolean>;
+    linkLocalBooks: ReturnType<typeof vi.fn>;
+    dismissOffer: ReturnType<typeof vi.fn>;
   };
   let cloudBooks: Book[];
   let cloudRepository: {
@@ -78,6 +87,14 @@ describe('Dashboard', () => {
     auth = {
       user: signal<AuthUser | null | undefined>(null),
       isSignedIn: signal(false),
+    };
+    linker = {
+      shouldOffer: signal(false),
+      localBookCount: signal(0),
+      linking: signal(false),
+      error: signal(false),
+      linkLocalBooks: vi.fn(async () => true),
+      dismissOffer: vi.fn(),
     };
     cloudBooks = [...books];
     cloudRepository = {
@@ -164,6 +181,17 @@ describe('Dashboard', () => {
                   synced: 'Alle Änderungen sind synchronisiert',
                   error: 'Einige Änderungen konnten nicht synchronisiert werden.',
                 },
+                link: {
+                  title:
+                    '{count, plural, one {# Buch ist auf diesem Gerät gespeichert} other {# Bücher sind auf diesem Gerät gespeichert}}',
+                  description:
+                    'Füge sie zu deinem Konto hinzu, um sie über deine Geräte hinweg zu synchronisieren. Sie bleiben in diesem Browser, bis die Übertragung abgeschlossen ist.',
+                  add: 'Zum Konto hinzufügen',
+                  adding: 'Bücher werden hinzugefügt…',
+                  dismiss: 'Nicht jetzt',
+                  error:
+                    'Deine lokalen Bücher konnten nicht hinzugefügt werden. Sie sind noch auf diesem Gerät; bitte versuche es erneut.',
+                },
               },
               library: { updateReading: 'Lesestatus ändern' },
             },
@@ -214,6 +242,17 @@ describe('Dashboard', () => {
                   synced: 'All changes synced',
                   error: 'Some changes could not be synced.',
                 },
+                link: {
+                  title:
+                    '{count, plural, one {# book is saved on this device} other {# books are saved on this device}}',
+                  description:
+                    'Add them to your account to sync them across your devices. They stay in this browser until the transfer finishes.',
+                  add: 'Add to account',
+                  adding: 'Adding books…',
+                  dismiss: 'Not now',
+                  error:
+                    'Your local books could not be added. They are still on this device; please try again.',
+                },
               },
               library: { updateReading: 'Update reading' },
             },
@@ -231,6 +270,7 @@ describe('Dashboard', () => {
         { provide: AuthService, useValue: auth },
         { provide: LocalBookRepository, useValue: repository },
         { provide: CloudBookRepository, useValue: cloudRepository },
+        { provide: LocalLibraryLinkService, useValue: linker },
       ],
     }).compileComponents();
   });
@@ -305,6 +345,18 @@ describe('Dashboard', () => {
     expect(compiled.textContent).toContain('Hier beginnt deine Bibliothek');
     expect(compiled.textContent).not.toContain('Lokal gespeichert');
     expect(cloudRepository.watchAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the local library link offer when the linker offers it', async () => {
+    linker.shouldOffer.set(true);
+    linker.localBookCount.set(2);
+    const fixture = TestBed.createComponent(Dashboard);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('app-local-library-offer aside')).toBeTruthy();
+    expect(compiled.textContent).toContain('2 Bücher sind auf diesem Gerät gespeichert');
   });
 
   it('explains why progress is unavailable when a reading book has no page count', async () => {

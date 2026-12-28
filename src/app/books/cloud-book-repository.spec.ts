@@ -124,6 +124,8 @@ describe('CloudBookRepository', () => {
 
     await expect(repository.getAll()).rejects.toThrow();
     await expect(repository.put(makeBook())).rejects.toThrow();
+    await expect(repository.putMany([])).rejects.toThrow();
+    await expect(repository.putMany([makeBook()])).rejects.toThrow();
     await expect(repository.delete('book-1')).rejects.toThrow();
     expect(() => repository.watchAll(vi.fn(), vi.fn())).toThrow();
     expect(loadFirebase).not.toHaveBeenCalled();
@@ -453,6 +455,159 @@ describe('CloudBookRepository', () => {
     expect(bookData).not.toHaveProperty('hasCover');
     expect(bookData).not.toHaveProperty('coverUpdatedAt');
     expect(coverStore.remember).not.toHaveBeenCalled();
+  });
+
+  describe('putMany', () => {
+    it('resolves for an empty list without loading Firebase or writing', async () => {
+      await expect(repository.putMany([])).resolves.toBeUndefined();
+
+      expect(loadFirebase).not.toHaveBeenCalled();
+      expect(firestore.writeBatch).not.toHaveBeenCalled();
+    });
+
+    it('writes covered, preserved-cover, and plain books in one batch', async () => {
+      const coverImage = new Blob([new Uint8Array([4, 5, 6])], { type: 'image/jpeg' });
+      const covered = makeBook({
+        id: 'covered',
+        title: 'Covered',
+        coverImage,
+      });
+      const preserved = makeBook({
+        id: 'preserved',
+        title: 'Preserved',
+        hasCover: true,
+        coverUpdatedAt: 4000,
+      });
+      const plain = makeBook({ id: 'plain', title: 'Plain' });
+
+      await repository.putMany([covered, preserved, plain]);
+
+      expect(firestore.writeBatch).toHaveBeenCalledTimes(1);
+      expect(events).toEqual([
+        'set:users/reader-1/covers/covered',
+        'set:users/reader-1/books/covered',
+        'set:users/reader-1/books/preserved',
+        'delete:users/reader-1/covers/plain',
+        'set:users/reader-1/books/plain',
+        'commit',
+      ]);
+      expect(batch.commit).toHaveBeenCalledTimes(1);
+      expect(firestore.Bytes.fromUint8Array).toHaveBeenCalledTimes(1);
+      expect(coverStore.remember).toHaveBeenCalledTimes(1);
+      expect(coverStore.remember).toHaveBeenCalledWith('covered', coverImage, expect.any(Number));
+      expect(coverStore.remember.mock.invocationCallOrder[0]).toBeLessThan(
+        batch.commit.mock.invocationCallOrder[0],
+      );
+
+      const coveredBook = batch.set.mock.calls[1][1] as Record<string, unknown>;
+      expect(batch.set.mock.calls[1][0]).toBe('users/reader-1/books/covered');
+      expect(coveredBook).toMatchObject({ title: 'Covered', hasCover: true });
+      expect(coveredBook['coverUpdatedAt']).toBeInstanceOf(Date);
+
+      const preservedBook = batch.set.mock.calls[2][1] as Record<string, unknown>;
+      expect(batch.set.mock.calls[2][0]).toBe('users/reader-1/books/preserved');
+      expect(preservedBook).toMatchObject({
+        title: 'Preserved',
+        hasCover: true,
+        coverUpdatedAt: new Date(4000),
+      });
+      expect(preservedBook).not.toHaveProperty('coverImage');
+
+      const plainBook = batch.set.mock.calls[3][1] as Record<string, unknown>;
+      expect(batch.set.mock.calls[3][0]).toBe('users/reader-1/books/plain');
+      expect(plainBook).not.toHaveProperty('hasCover');
+      expect(plainBook).not.toHaveProperty('coverUpdatedAt');
+      expect(batch.delete).toHaveBeenCalledWith('users/reader-1/covers/plain');
+    });
+
+    it('splits writes into batches of at most 450 writes and commits sequentially', async () => {
+      const batches: Array<{
+        set: ReturnType<typeof vi.fn>;
+        delete: ReturnType<typeof vi.fn>;
+        commit: ReturnType<typeof vi.fn>;
+      }> = [];
+      firestore.writeBatch.mockImplementation((_db: unknown) => {
+        const created = {
+          set: vi.fn(),
+          delete: vi.fn(),
+          commit: vi.fn(async () => {
+            events.push(`commit:${batches.indexOf(created)}`);
+          }),
+        };
+        events.push(`batch:${batches.length}`);
+        batches.push(created);
+        return created;
+      });
+      const books = Array.from({ length: 226 }, (_, index) =>
+        makeBook({
+          id: `book-${index}`,
+          title: `Book ${index}`,
+          coverImage: new Blob([new Uint8Array([index % 256])], { type: 'image/jpeg' }),
+        }),
+      );
+
+      await repository.putMany(books);
+
+      expect(batches).toHaveLength(2);
+      expect(batches[0].set).toHaveBeenCalledTimes(450);
+      expect(batches[1].set).toHaveBeenCalledTimes(2);
+      expect(batches[0].commit).toHaveBeenCalledTimes(1);
+      expect(batches[1].commit).toHaveBeenCalledTimes(1);
+      expect(events).toEqual(['batch:0', 'commit:0', 'batch:1', 'commit:1']);
+      expect(batches[0].commit.mock.invocationCallOrder[0]).toBeLessThan(
+        batches[1].commit.mock.invocationCallOrder[0],
+      );
+      expect(coverStore.remember).toHaveBeenCalledTimes(226);
+    });
+
+    it('rejects when a later batch fails and keeps earlier commits', async () => {
+      const batches: Array<{
+        set: ReturnType<typeof vi.fn>;
+        delete: ReturnType<typeof vi.fn>;
+        commit: ReturnType<typeof vi.fn>;
+      }> = [];
+      firestore.writeBatch.mockImplementation((_db: unknown) => {
+        const index = batches.length;
+        const created = {
+          set: vi.fn(),
+          delete: vi.fn(),
+          commit: vi.fn(async () => {
+            if (index === 1) {
+              throw new Error('second batch failed');
+            }
+          }),
+        };
+        batches.push(created);
+        return created;
+      });
+      const books = Array.from({ length: 226 }, (_, index) =>
+        makeBook({
+          id: `book-${index}`,
+          coverImage: new Blob([new Uint8Array([1])], { type: 'image/jpeg' }),
+        }),
+      );
+
+      await expect(repository.putMany(books)).rejects.toThrow('second batch failed');
+
+      expect(batches).toHaveLength(2);
+      expect(batches[0].commit).toHaveBeenCalledTimes(1);
+      expect(batches[1].commit).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects without writing when any cover conversion fails', async () => {
+      const failingCover = new Blob([new Uint8Array([1])], { type: 'image/jpeg' });
+      vi.spyOn(failingCover, 'arrayBuffer').mockRejectedValue(new Error('cover read failed'));
+
+      await expect(
+        repository.putMany([
+          makeBook({ id: 'first', coverImage: new Blob(['ok'], { type: 'image/jpeg' }) }),
+          makeBook({ id: 'second', coverImage: failingCover }),
+        ]),
+      ).rejects.toThrow('cover read failed');
+
+      expect(firestore.writeBatch).not.toHaveBeenCalled();
+      expect(coverStore.remember).not.toHaveBeenCalled();
+    });
   });
 
   it('deletes both the book and its cover document in one batch', async () => {

@@ -2,13 +2,28 @@ import { WritableSignal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideTranslocoMessageformat } from '@jsverse/transloco-messageformat';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { LocalLibraryLinkService } from '../../books/local-library-link.service';
 import { AuthErrorKey, AuthResult } from '../auth-errors';
 import { AuthService } from '../auth.service';
 import { AuthUser } from '../auth-user';
 import { AccountCard } from './account-card';
 
 const translation = {
+  books: {
+    link: {
+      title:
+        '{count, plural, one {# book is saved on this device} other {# books are saved on this device}}',
+      description:
+        'Add them to your account to sync them across your devices. They stay in this browser until the transfer finishes.',
+      add: 'Add to account',
+      adding: 'Adding books…',
+      dismiss: 'Not now',
+      error:
+        'Your local books could not be added. They are still on this device; please try again.',
+    },
+  },
   auth: {
     errors: {
       passwordRequired: 'Password is required.',
@@ -154,11 +169,31 @@ function alertText(fixture: ComponentFixture<AccountCard>): string | null {
   return alert ? alert.textContent!.replace(/\s+/g, ' ').trim() : null;
 }
 
+interface MockLinker {
+  readonly localBookCount: WritableSignal<number>;
+  readonly hasLocalBooks: WritableSignal<boolean>;
+  readonly shouldOffer: WritableSignal<boolean>;
+  readonly linking: WritableSignal<boolean>;
+  readonly error: WritableSignal<boolean>;
+  readonly linkLocalBooks: ReturnType<typeof vi.fn>;
+  readonly dismissOffer: ReturnType<typeof vi.fn>;
+}
+
 describe('AccountCard', () => {
   let auth: MockAuth;
+  let linker: MockLinker;
   let router: { navigate: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
+    linker = {
+      localBookCount: signal(0),
+      hasLocalBooks: signal(false),
+      shouldOffer: signal(false),
+      linking: signal(false),
+      error: signal(false),
+      linkLocalBooks: vi.fn(async () => true),
+      dismissOffer: vi.fn(),
+    };
     const redirectError = signal<AuthErrorKey | null>(null);
     auth = {
       user: signal<AuthUser | null | undefined>(null),
@@ -186,7 +221,9 @@ describe('AccountCard', () => {
       ],
       providers: [
         { provide: AuthService, useValue: auth },
+        { provide: LocalLibraryLinkService, useValue: linker },
         { provide: Router, useValue: router },
+        provideTranslocoMessageformat({ locales: ['en'] }),
       ],
     }).compileComponents();
   });
@@ -466,6 +503,61 @@ describe('AccountCard', () => {
 
     expect(auth.deleteAccount).toHaveBeenCalledWith(undefined);
     expect(router.navigate).toHaveBeenCalledWith(['/welcome']);
+  });
+
+  it('hides the local books section when there are no local books', () => {
+    const fixture = create();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.querySelector('section[aria-labelledby="local-books-heading"]')).toBeNull();
+    expect(hasButton(root, 'Add to account')).toBe(false);
+  });
+
+  it('retries adding local books from the account page even after the offer is dismissed', () => {
+    linker.localBookCount.set(2);
+    linker.hasLocalBooks.set(true);
+    linker.shouldOffer.set(false);
+    const fixture = create(makeUser());
+    const root = fixture.nativeElement as HTMLElement;
+
+    const section = root.querySelector('section[aria-labelledby="local-books-heading"]');
+    expect(section).toBeTruthy();
+    expect(root.querySelector('#local-books-heading')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      '2 books are saved on this device',
+    );
+    expect(section?.textContent).toContain(
+      'Add them to your account to sync them across your devices. They stay in this browser until the transfer finishes.',
+    );
+
+    buttonByText(root, 'Add to account').click();
+
+    expect(linker.linkLocalBooks).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a local books failure alert, disables retry while linking, and retries', () => {
+    linker.localBookCount.set(1);
+    linker.hasLocalBooks.set(true);
+    linker.error.set(true);
+    linker.linking.set(true);
+    const fixture = create(makeUser());
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(alertText(fixture)).toBe(
+      'Your local books could not be added. They are still on this device; please try again.',
+    );
+    expect(
+      root.querySelector('#local-books-heading')?.textContent?.replace(/\s+/g, ' ').trim(),
+    ).toBe('1 book is saved on this device');
+    const adding = buttonByText(root, 'Adding books…');
+    expect(adding.disabled).toBe(true);
+
+    linker.linking.set(false);
+    fixture.detectChanges();
+
+    const retry = buttonByText(root, 'Add to account');
+    expect(retry.disabled).toBe(false);
+    retry.click();
+    expect(linker.linkLocalBooks).toHaveBeenCalledTimes(1);
   });
 
   it('surfaces deletion failures and keeps the confirmation open', async () => {

@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { LocalLibraryLinkService } from '../../books/local-library-link.service';
 import { AuthErrorKey } from '../auth-errors';
 import { AuthService } from '../auth.service';
 import { AuthUser } from '../auth-user';
@@ -21,6 +22,7 @@ type PendingAction =
 })
 export class AccountCard {
   protected readonly auth = inject(AuthService);
+  protected readonly linker = inject(LocalLibraryLinkService);
   private readonly router = inject(Router);
 
   protected readonly user = computed(() => this.auth.user() ?? null);
@@ -60,6 +62,10 @@ export class AccountCard {
 
   protected onDeletePassword(event: Event): void {
     this.deletePassword.set((event.target as HTMLInputElement).value);
+  }
+
+  protected addLocalBooks(): void {
+    void this.linker.linkLocalBooks();
   }
 
   protected async resendVerification(): Promise<void> {

@@ -81,6 +81,14 @@
       "synced": "All changes synced",
       "error": "Some changes could not be synced. Check your connection and try again."
     },
+    "link": {
+      "title": "{count, plural, one {# book is saved on this device} other {# books are saved on this device}}",
+      "description": "Add them to your account to sync them across your devices. They stay in this browser until the transfer finishes.",
+      "add": "Add to account",
+      "adding": "Adding books…",
+      "dismiss": "Not now",
+      "error": "Your local books could not be added. They are still on this device; please try again."
+    },
     "status": {
       "want-to-read": "Want to read",
       "currently-reading": "Currently reading",

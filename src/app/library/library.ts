@@ -5,6 +5,7 @@ import { AuthService } from '../auth/auth.service';
 import { Book, BookStatus } from '../books/book';
 import { BookCover } from '../books/book-cover/book-cover';
 import { BookStore } from '../books/book-store';
+import { LocalLibraryOffer } from '../books/local-library-offer/local-library-offer';
 import { SyncBanner } from '../books/sync-banner/sync-banner';
 import { AppNavigation } from '../shared/app-navigation/app-navigation';
 
@@ -18,7 +19,14 @@ type DeleteDialogState =
 
 @Component({
   selector: 'app-library',
-  imports: [AppNavigation, BookCover, RouterLink, SyncBanner, TranslocoPipe],
+  imports: [
+    AppNavigation,
+    BookCover,
+    LocalLibraryOffer,
+    RouterLink,
+    SyncBanner,
+    TranslocoPipe,
+  ],
   templateUrl: './library.html',
 })
 export class Library {

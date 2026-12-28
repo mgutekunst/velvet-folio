@@ -78,39 +78,106 @@ export class CloudBookRepository implements BookRepository {
   }
 
   async put(book: Book): Promise<void> {
+    await this.putMany([book]);
+  }
+
+  async putMany(books: Book[]): Promise<void> {
     const uid = this.requireUid();
+    if (books.length === 0) {
+      return;
+    }
+
     const { db } = await this.loadClient();
     const { Bytes, doc, writeBatch } = await import('firebase/firestore');
-    const bookRef = doc(db, 'users', uid, 'books', book.id);
-    const coverRef = doc(db, 'users', uid, 'covers', book.id);
-    const batch = writeBatch(db);
+    type Batch = ReturnType<typeof writeBatch>;
 
-    if (book.coverImage) {
-      const now = new Date();
-      const bytes = new Uint8Array(await book.coverImage.arrayBuffer());
-      const image = Bytes.fromUint8Array(bytes);
-      batch.set(coverRef, { image, updatedAt: now });
-      batch.set(bookRef, toBookDocument(book, { hasCover: true, coverUpdatedAt: now.getTime() }));
-      this.coverStore.remember(book.id, book.coverImage, now.getTime());
-      await batch.commit();
-      return;
+    interface PreparedBook {
+      readonly writes: number;
+      readonly apply: (batch: Batch) => void;
+      readonly remember?: () => void;
     }
 
-    if (book.hasCover === true) {
-      batch.set(
-        bookRef,
-        toBookDocument(book, {
+    const prepared: PreparedBook[] = [];
+    for (const book of books) {
+      const bookRef = doc(db, 'users', uid, 'books', book.id);
+      const coverRef = doc(db, 'users', uid, 'covers', book.id);
+
+      if (book.coverImage) {
+        const now = new Date();
+        const coverUpdatedAt = now.getTime();
+        const coverImage = book.coverImage;
+        const bytes = new Uint8Array(await coverImage.arrayBuffer());
+        const image = Bytes.fromUint8Array(bytes);
+        prepared.push({
+          writes: 2,
+          apply: (batch) => {
+            batch.set(coverRef, { image, updatedAt: now });
+            batch.set(
+              bookRef,
+              toBookDocument(book, { hasCover: true, coverUpdatedAt }),
+            );
+          },
+          remember: () => this.coverStore.remember(book.id, coverImage, coverUpdatedAt),
+        });
+        continue;
+      }
+
+      if (book.hasCover === true) {
+        const document = toBookDocument(book, {
           hasCover: true,
           ...(book.coverUpdatedAt === undefined ? {} : { coverUpdatedAt: book.coverUpdatedAt }),
-        }),
-      );
-      await batch.commit();
-      return;
+        });
+        prepared.push({
+          writes: 1,
+          apply: (batch) => {
+            batch.set(bookRef, document);
+          },
+        });
+        continue;
+      }
+
+      const document = toBookDocument(book, { hasCover: false });
+      prepared.push({
+        writes: 2,
+        apply: (batch) => {
+          batch.delete(coverRef);
+          batch.set(bookRef, document);
+        },
+      });
     }
 
-    batch.delete(coverRef);
-    batch.set(bookRef, toBookDocument(book, { hasCover: false }));
-    await batch.commit();
+    const MAX_WRITES_PER_BATCH = 450;
+    let batch: Batch | undefined;
+    let writesInBatch = 0;
+    let pendingRemembers: (() => void)[] = [];
+
+    const commitBatch = async (): Promise<void> => {
+      if (!batch) {
+        return;
+      }
+      const current = batch;
+      const remembers = pendingRemembers;
+      batch = undefined;
+      writesInBatch = 0;
+      pendingRemembers = [];
+      for (const remember of remembers) {
+        remember();
+      }
+      await current.commit();
+    };
+
+    for (const entry of prepared) {
+      if (batch && writesInBatch + entry.writes > MAX_WRITES_PER_BATCH) {
+        await commitBatch();
+      }
+      batch ??= writeBatch(db);
+      entry.apply(batch);
+      writesInBatch += entry.writes;
+      if (entry.remember) {
+        pendingRemembers.push(entry.remember);
+      }
+    }
+    await commitBatch();
   }
 
   async delete(id: BookId): Promise<void> {

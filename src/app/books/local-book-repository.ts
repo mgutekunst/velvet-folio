@@ -39,6 +39,20 @@ export class LocalBookRepository implements BookRepository {
     });
   }
 
+  async clear(): Promise<void> {
+    const database = await this.openDatabase();
+
+    return new Promise<void>((resolve, reject) => {
+      const transaction = database.transaction(BOOK_STORE, 'readwrite');
+      transaction.objectStore(BOOK_STORE).clear();
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () =>
+        reject(transaction.error ?? new Error('Unable to clear the local library.'));
+      transaction.onabort = () =>
+        reject(transaction.error ?? new Error('Unable to clear the local library.'));
+    });
+  }
+
   async delete(id: BookId): Promise<void> {
     const database = await this.openDatabase();
     return new Promise<void>((resolve, reject) => {
