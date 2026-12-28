@@ -41,6 +41,7 @@ export class CloudBookRepository implements BookRepository {
 
         unsubscribeFirestore = observe(
           collection(db, 'users', uid, 'books'),
+          { includeMetadataChanges: true },
           (snapshot) => {
             if (closed) {
               return;

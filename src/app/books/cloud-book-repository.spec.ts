@@ -199,7 +199,7 @@ describe('CloudBookRepository', () => {
       let next!: (snapshot: unknown) => void;
       const unsubscribeFirestore = vi.fn();
       firestore.onSnapshot.mockImplementation(
-        (_ref: unknown, onNext: (snapshot: unknown) => void) => {
+        (_ref: unknown, _options: unknown, onNext: (snapshot: unknown) => void) => {
           next = onNext;
           return unsubscribeFirestore;
         },
@@ -212,6 +212,7 @@ describe('CloudBookRepository', () => {
 
       expect(firestore.collection).toHaveBeenCalledWith(db, 'users', 'reader-1', 'books');
       expect(firestore.onSnapshot.mock.calls[0][0]).toBe('users/reader-1/books');
+      expect(firestore.onSnapshot.mock.calls[0][1]).toEqual({ includeMetadataChanges: true });
 
       next({
         docs: [
@@ -267,7 +268,12 @@ describe('CloudBookRepository', () => {
       let error!: (error: unknown) => void;
       const unsubscribeFirestore = vi.fn();
       firestore.onSnapshot.mockImplementation(
-        (_ref: unknown, onNext: (snapshot: unknown) => void, onErr: (error: unknown) => void) => {
+        (
+          _ref: unknown,
+          _options: unknown,
+          onNext: (snapshot: unknown) => void,
+          onErr: (error: unknown) => void,
+        ) => {
           next = onNext;
           error = onErr;
           return unsubscribeFirestore;
@@ -289,7 +295,12 @@ describe('CloudBookRepository', () => {
     it('forwards listener errors to onError', async () => {
       let error!: (error: unknown) => void;
       firestore.onSnapshot.mockImplementation(
-        (_ref: unknown, _onNext: (snapshot: unknown) => void, onErr: (error: unknown) => void) => {
+        (
+          _ref: unknown,
+          _options: unknown,
+          _onNext: (snapshot: unknown) => void,
+          onErr: (error: unknown) => void,
+        ) => {
           error = onErr;
           return vi.fn();
         },
