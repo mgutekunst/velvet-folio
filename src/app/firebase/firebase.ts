@@ -8,6 +8,7 @@ export interface FirebaseClient {
   readonly app: FirebaseApp;
   readonly auth: Auth;
   readonly db: Firestore;
+  clearLocalCache(): Promise<void>;
 }
 
 export async function initializeFirebase(config: FirebaseRuntimeConfig): Promise<FirebaseClient> {
@@ -38,12 +39,32 @@ export async function initializeFirebase(config: FirebaseRuntimeConfig): Promise
     connectFirestoreEmulator(db, config.emulators.firestoreHost, config.emulators.firestorePort);
   }
 
-  return { app, auth, db };
+  const clearLocalCache = async (): Promise<void> => {
+    const { terminate, clearIndexedDbPersistence } = await import('firebase/firestore');
+    await terminate(db);
+    await clearIndexedDbPersistence(db);
+  };
+
+  return { app, auth, db, clearLocalCache };
 }
 
 let clientPromise: Promise<FirebaseClient> | undefined;
 
 export function loadFirebase(): Promise<FirebaseClient> {
-  clientPromise ??= initializeFirebase(environment.firebase);
+  if (!clientPromise) {
+    const initialized = initializeFirebase(environment.firebase).then((client) => ({
+      ...client,
+      clearLocalCache: async () => {
+        try {
+          await client.clearLocalCache();
+        } finally {
+          if (clientPromise === initialized) {
+            clientPromise = undefined;
+          }
+        }
+      },
+    }));
+    clientPromise = initialized;
+  }
   return clientPromise;
 }

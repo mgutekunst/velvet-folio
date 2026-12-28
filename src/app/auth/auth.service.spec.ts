@@ -91,13 +91,17 @@ describe('AuthService', () => {
   const db = { name: 'db' };
   let stateCallbacks: Array<(user: FakeUser | null) => void>;
   let loadFirebase: ReturnType<typeof vi.fn>;
+  let clearLocalCache: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     vi.clearAllMocks();
     localStorage.clear();
     auth.currentUser = null;
     stateCallbacks = [];
-    loadFirebase = vi.fn().mockResolvedValue({ app: { name: 'app' }, auth, db });
+    clearLocalCache = vi.fn().mockResolvedValue(undefined);
+    loadFirebase = vi
+      .fn()
+      .mockResolvedValue({ app: { name: 'app' }, auth, db, clearLocalCache });
     TestBed.configureTestingModule({
       providers: [{ provide: FIREBASE_LOADER, useValue: loadFirebase }],
     });
@@ -424,6 +428,38 @@ describe('AuthService', () => {
 
     expect(result).toEqual({ ok: true });
     expect(firebase.signOut).toHaveBeenCalledWith(auth);
+    expect(clearLocalCache).toHaveBeenCalledTimes(1);
+    expect(firebase.signOut.mock.invocationCallOrder[0]).toBeLessThan(
+      clearLocalCache.mock.invocationCallOrder[0],
+    );
+    expect(service.user()).toBeNull();
+    expect(service.status()).toBe('signed-out');
+    expect(guest.isGuest()).toBe(false);
+    expect(localStorage.getItem(GUEST_CHOICE_STORAGE_KEY)).toBeNull();
+  });
+
+  it('skips clearing the local cache when Firebase sign-out fails', async () => {
+    auth.currentUser = makeUser();
+    firebase.signOut.mockRejectedValue(authError('auth/network-request-failed'));
+    const service = TestBed.inject(AuthService);
+    await service.whenReady();
+
+    expect(await service.signOut()).toEqual({ ok: false, error: 'network' });
+    expect(clearLocalCache).not.toHaveBeenCalled();
+    expect(service.isSignedIn()).toBe(true);
+  });
+
+  it('signs out and clears guest mode even when clearing the local cache fails', async () => {
+    auth.currentUser = makeUser();
+    firebase.signOut.mockResolvedValue(undefined);
+    clearLocalCache.mockRejectedValue(new Error('cache cleanup failed'));
+    const service = TestBed.inject(AuthService);
+    const guest = TestBed.inject(GuestChoice);
+    await service.whenReady();
+    guest.choose();
+
+    expect(await service.signOut()).toEqual({ ok: false, error: 'generic' });
+    expect(clearLocalCache).toHaveBeenCalledTimes(1);
     expect(service.user()).toBeNull();
     expect(service.status()).toBe('signed-out');
     expect(guest.isGuest()).toBe(false);
@@ -514,6 +550,9 @@ describe('AuthService', () => {
           },
         };
       });
+      clearLocalCache.mockImplementation(async () => {
+        events.push('clearCache');
+      });
       firebase.deleteUser.mockImplementation(async () => {
         events.push('deleteUser');
       });
@@ -540,6 +579,7 @@ describe('AuthService', () => {
         'commit:book-ref',
         'read:users/reader-1/covers',
         'commit:cover-ref',
+        'clearCache',
         'deleteUser',
       ]);
       expect(service.user()).toBeNull();
@@ -577,8 +617,26 @@ describe('AuthService', () => {
         ok: false,
         error: 'deleteFailed',
       });
+      expect(clearLocalCache).not.toHaveBeenCalled();
       expect(firebase.deleteUser).not.toHaveBeenCalled();
       expect(service.isSignedIn()).toBe(true);
+    });
+
+    it('stops before deleting the user when clearing the local cache fails', async () => {
+      const user = makeUser({ providerData: [{ providerId: 'password' }] });
+      auth.currentUser = user;
+      firebase.reauthenticateWithCredential.mockResolvedValue({ user });
+      clearLocalCache.mockRejectedValue(new Error('cache cleanup failed'));
+      const service = TestBed.inject(AuthService);
+
+      expect(await service.deleteAccount('secret123')).toEqual({
+        ok: false,
+        error: 'generic',
+      });
+      expect(clearLocalCache).toHaveBeenCalledTimes(1);
+      expect(firebase.deleteUser).not.toHaveBeenCalled();
+      expect(service.isSignedIn()).toBe(true);
+      expect(service.user()?.uid).toBe('reader-1');
     });
 
     it('maps reauthentication failures and does not touch the library', async () => {

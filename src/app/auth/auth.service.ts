@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Auth, User } from 'firebase/auth';
+import type { FirebaseClient } from '../firebase/firebase';
 import { FIREBASE_LOADER } from '../firebase/firebase-loader';
 import { AuthErrorKey, AuthResult, authErrorCode, mapAuthError } from './auth-errors';
 import { AuthStatus, AuthUser, providerIdsOf, toAuthUser } from './auth-user';
@@ -10,6 +11,7 @@ type AuthModule = typeof import('firebase/auth');
 
 interface AuthContext {
   readonly auth: Auth;
+  readonly client: FirebaseClient;
   readonly authModule: AuthModule;
 }
 
@@ -175,10 +177,11 @@ export class AuthService {
   async signOut(): Promise<AuthResult> {
     try {
       await this.whenReady();
-      const { auth, authModule } = await this.context();
+      const { auth, client, authModule } = await this.context();
       await authModule.signOut(auth);
       this.user.set(null);
       this.guestChoice.clear();
+      await client.clearLocalCache();
       return { ok: true };
     } catch (error) {
       return { ok: false, error: mapAuthError(error) };
@@ -188,7 +191,7 @@ export class AuthService {
   async deleteAccount(password?: string): Promise<AuthResult> {
     try {
       await this.whenReady();
-      const { auth, authModule } = await this.context();
+      const { auth, client, authModule } = await this.context();
       const user = auth.currentUser;
       if (!user) {
         return { ok: false, error: 'notSignedIn' };
@@ -207,13 +210,13 @@ export class AuthService {
         return { ok: false, error: 'generic' };
       }
 
-      const { db } = await this.loadClient();
       try {
-        await deleteUserLibrary(db, user.uid);
+        await deleteUserLibrary(client.db, user.uid);
       } catch {
         return { ok: false, error: 'deleteFailed' };
       }
 
+      await client.clearLocalCache();
       await authModule.deleteUser(user);
       this.user.set(null);
       this.guestChoice.clear();
@@ -263,9 +266,9 @@ export class AuthService {
   }
 
   private async context(): Promise<AuthContext> {
-    const { auth } = await this.loadClient();
+    const client = await this.loadClient();
     const authModule = await import('firebase/auth');
-    return { auth, authModule };
+    return { auth: client.auth, client, authModule };
   }
 
   private applyUser(user: User | null): void {
