@@ -20,6 +20,7 @@ export class AuthService {
   private readonly guestChoice = inject(GuestChoice);
   private readonly loadClient = inject(FIREBASE_LOADER);
   private readyPromise?: Promise<void>;
+  private registrationInFlight = false;
 
   readonly user = signal<AuthUser | null | undefined>(undefined);
   readonly status = computed<AuthStatus>(() => {
@@ -61,26 +62,29 @@ export class AuthService {
     try {
       await this.whenReady();
       const { auth, authModule } = await this.context();
-      const credential = await authModule.createUserWithEmailAndPassword(
-        auth,
-        email.trim(),
-        password,
-      );
-      const user = credential.user;
-      const name = displayName?.trim();
-      if (name) {
-        await authModule.updateProfile(user, { displayName: name });
-      }
-      this.applyUser(user);
-      if (name) {
-        this.user.set({ ...toAuthUser(user), displayName: name });
-      }
+      this.registrationInFlight = true;
       try {
-        await authModule.sendEmailVerification(user);
-      } catch {
-        // The verification email is best effort; the account is already created.
+        const credential = await authModule.createUserWithEmailAndPassword(
+          auth,
+          email.trim(),
+          password,
+        );
+        const user = credential.user;
+        const name = displayName?.trim();
+        if (name) {
+          await authModule.updateProfile(user, { displayName: name });
+        }
+        this.applyUser(user);
+        if (name) {
+          this.user.set({ ...toAuthUser(user), displayName: name });
+        }
+        void authModule.sendEmailVerification(user).catch(() => {
+          // The verification email is best effort; the account is already created.
+        });
+        return { ok: true };
+      } finally {
+        this.registrationInFlight = false;
       }
-      return { ok: true };
     } catch (error) {
       return { ok: false, error: mapAuthError(error) };
     }
@@ -240,7 +244,9 @@ export class AuthService {
         authModule.onAuthStateChanged(
           auth,
           (user) => {
-            this.applyUser(user);
+            if (!this.registrationInFlight) {
+              this.applyUser(user);
+            }
             settle();
           },
           () => {

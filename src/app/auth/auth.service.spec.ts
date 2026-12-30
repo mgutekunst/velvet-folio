@@ -284,6 +284,74 @@ describe('AuthService', () => {
     expect(service.user()?.displayName).toBeNull();
   });
 
+  it('resolves register while the verification email is pending and ignores its rejection', async () => {
+    const user = makeUser();
+    firebase.createUserWithEmailAndPassword.mockResolvedValue({ user });
+    let rejectVerification!: (error: unknown) => void;
+    firebase.sendEmailVerification.mockReturnValue(
+      new Promise<void>((_resolve, reject) => {
+        rejectVerification = reject;
+      }),
+    );
+    const service = TestBed.inject(AuthService);
+
+    const result = await service.register('reader@example.com', 'secret123');
+
+    expect(result).toEqual({ ok: true });
+    expect(firebase.sendEmailVerification).toHaveBeenCalledWith(user);
+    expect(service.user()?.email).toBe('reader@example.com');
+
+    rejectVerification(authError('auth/too-many-requests'));
+    await tick();
+  });
+
+  it('ignores auth state updates while registration is still awaiting the profile update', async () => {
+    const user = makeUser();
+    firebase.createUserWithEmailAndPassword.mockResolvedValue({ user });
+    let finishProfile!: () => void;
+    firebase.updateProfile.mockReturnValue(
+      new Promise<void>((resolve) => {
+        finishProfile = resolve;
+      }),
+    );
+    firebase.sendEmailVerification.mockResolvedValue(undefined);
+    const service = TestBed.inject(AuthService);
+    await service.whenReady();
+    expect(service.status()).toBe('signed-out');
+
+    const pending = service.register('reader@example.com', 'secret123', 'Nele');
+    await tick();
+
+    stateCallbacks[0](user);
+    expect(service.status()).toBe('signed-out');
+    expect(service.user()).toBeNull();
+
+    finishProfile();
+    expect(await pending).toEqual({ ok: true });
+    expect(service.user()).toMatchObject({
+      uid: 'reader-1',
+      email: 'reader@example.com',
+      displayName: 'Nele',
+    });
+    expect(service.status()).toBe('signed-in');
+  });
+
+  it('applies auth state updates again after a failed registration', async () => {
+    const user = makeUser();
+    firebase.createUserWithEmailAndPassword.mockResolvedValue({ user });
+    firebase.updateProfile.mockRejectedValue(authError('auth/network-request-failed'));
+    const service = TestBed.inject(AuthService);
+    await service.whenReady();
+
+    expect(await service.register('reader@example.com', 'secret123', 'Nele')).toEqual({
+      ok: false,
+      error: 'network',
+    });
+
+    stateCallbacks[0](user);
+    expect(service.isSignedIn()).toBe(true);
+  });
+
   it('maps registration failures', async () => {
     firebase.createUserWithEmailAndPassword.mockRejectedValue(
       authError('auth/email-already-in-use'),
