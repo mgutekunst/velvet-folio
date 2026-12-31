@@ -13,7 +13,7 @@ export interface FirebaseClient {
 
 export async function initializeFirebase(config: FirebaseRuntimeConfig): Promise<FirebaseClient> {
   const [
-    { initializeApp },
+    { initializeApp, deleteApp },
     { connectAuthEmulator, getAuth },
     {
       connectFirestoreEmulator,
@@ -42,7 +42,11 @@ export async function initializeFirebase(config: FirebaseRuntimeConfig): Promise
   const clearLocalCache = async (): Promise<void> => {
     const { terminate, clearIndexedDbPersistence } = await import('firebase/firestore');
     await terminate(db);
-    await clearIndexedDbPersistence(db);
+    try {
+      await clearIndexedDbPersistence(db);
+    } finally {
+      await deleteApp(app);
+    }
   };
 
   return { app, auth, db, clearLocalCache };

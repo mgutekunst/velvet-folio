@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const firebase = vi.hoisted(() => ({
   initializeApp: vi.fn(),
+  deleteApp: vi.fn(),
   getAuth: vi.fn(),
   connectAuthEmulator: vi.fn(),
   initializeFirestore: vi.fn(),
@@ -12,7 +13,10 @@ const firebase = vi.hoisted(() => ({
   clearIndexedDbPersistence: vi.fn(),
 }));
 
-vi.mock('firebase/app', () => ({ initializeApp: firebase.initializeApp }));
+vi.mock('firebase/app', () => ({
+  initializeApp: firebase.initializeApp,
+  deleteApp: firebase.deleteApp,
+}));
 vi.mock('firebase/auth', () => ({
   getAuth: firebase.getAuth,
   connectAuthEmulator: firebase.connectAuthEmulator,
@@ -49,6 +53,7 @@ describe('Firebase', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     firebase.initializeApp.mockReturnValue(app);
+    firebase.deleteApp.mockResolvedValue(undefined);
     firebase.getAuth.mockReturnValue(auth);
     firebase.persistentMultipleTabManager.mockReturnValue(tabManager);
     firebase.persistentLocalCache.mockReturnValue(cache);
@@ -85,7 +90,7 @@ describe('Firebase', () => {
     );
   });
 
-  it('terminates Firestore before clearing the persisted local cache', async () => {
+  it('terminates Firestore, clears persistence, and deletes the Firebase app', async () => {
     const events: string[] = [];
     firebase.terminate.mockImplementation(async () => {
       events.push('terminate');
@@ -93,13 +98,17 @@ describe('Firebase', () => {
     firebase.clearIndexedDbPersistence.mockImplementation(async () => {
       events.push('clearIndexedDbPersistence');
     });
+    firebase.deleteApp.mockImplementation(async () => {
+      events.push('deleteApp');
+    });
     const client = await initializeFirebase({ options });
 
     await client.clearLocalCache();
 
-    expect(events).toEqual(['terminate', 'clearIndexedDbPersistence']);
+    expect(events).toEqual(['terminate', 'clearIndexedDbPersistence', 'deleteApp']);
     expect(firebase.terminate).toHaveBeenCalledWith(db);
     expect(firebase.clearIndexedDbPersistence).toHaveBeenCalledWith(db);
+    expect(firebase.deleteApp).toHaveBeenCalledWith(app);
   });
 
   it('rejects when terminating Firestore fails and skips clearing persistence', async () => {
@@ -109,6 +118,7 @@ describe('Firebase', () => {
 
     await expect(client.clearLocalCache()).rejects.toBe(failure);
     expect(firebase.clearIndexedDbPersistence).not.toHaveBeenCalled();
+    expect(firebase.deleteApp).not.toHaveBeenCalled();
   });
 
   it('rejects when clearing the persisted local cache fails', async () => {
@@ -117,6 +127,7 @@ describe('Firebase', () => {
     const client = await initializeFirebase({ options });
 
     await expect(client.clearLocalCache()).rejects.toBe(failure);
+    expect(firebase.deleteApp).toHaveBeenCalledWith(app);
   });
 
   it('initializes once and reuses the client across loads', async () => {
@@ -138,6 +149,7 @@ describe('Firebase', () => {
 
     expect(second).not.toBe(first);
     expect(firebase.initializeApp).toHaveBeenCalledTimes(2);
+    expect(firebase.deleteApp).toHaveBeenCalledTimes(1);
     expect(firebase.initializeFirestore).toHaveBeenCalledTimes(2);
 
     await second.clearLocalCache();
@@ -167,6 +179,7 @@ describe('Firebase', () => {
 
     expect(second).not.toBe(first);
     expect(firebase.initializeApp).toHaveBeenCalledTimes(2);
+    expect(firebase.deleteApp).toHaveBeenCalledTimes(1);
 
     await second.clearLocalCache();
   });
@@ -182,6 +195,7 @@ describe('Firebase', () => {
 
     expect(second).not.toBe(first);
     expect(firebase.initializeApp).toHaveBeenCalledTimes(2);
+    expect(firebase.deleteApp).toHaveBeenCalledTimes(1);
     expect(firebase.initializeFirestore).toHaveBeenCalledTimes(2);
 
     await second.clearLocalCache();

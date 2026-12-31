@@ -625,8 +625,8 @@ describe('AuthService', () => {
         'commit:book-ref',
         'read:users/reader-1/covers',
         'commit:cover-ref',
-        'clearCache',
         'deleteUser',
+        'clearCache',
       ]);
       expect(service.user()).toBeNull();
       expect(guest.isGuest()).toBe(false);
@@ -668,21 +668,25 @@ describe('AuthService', () => {
       expect(service.isSignedIn()).toBe(true);
     });
 
-    it('stops before deleting the user when clearing the local cache fails', async () => {
+    it('clears the local session when cache cleanup fails after deleting the account', async () => {
       const user = makeUser({ providerData: [{ providerId: 'password' }] });
       auth.currentUser = user;
       firebase.reauthenticateWithCredential.mockResolvedValue({ user });
       clearLocalCache.mockRejectedValue(new Error('cache cleanup failed'));
       const service = TestBed.inject(AuthService);
+      await service.whenReady();
+      const guest = TestBed.inject(GuestChoice);
+      guest.choose();
 
       expect(await service.deleteAccount('secret123')).toEqual({
         ok: false,
         error: 'generic',
       });
+      expect(firebase.deleteUser).toHaveBeenCalledWith(user);
       expect(clearLocalCache).toHaveBeenCalledTimes(1);
-      expect(firebase.deleteUser).not.toHaveBeenCalled();
-      expect(service.isSignedIn()).toBe(true);
-      expect(service.user()?.uid).toBe('reader-1');
+      expect(service.isSignedIn()).toBe(false);
+      expect(service.user()).toBeNull();
+      expect(guest.isGuest()).toBe(false);
     });
 
     it('maps reauthentication failures and does not touch the library', async () => {
@@ -710,6 +714,7 @@ describe('AuthService', () => {
       });
       expect(firebase.getDocs).toHaveBeenCalledTimes(2);
       expect(firebase.deleteUser).toHaveBeenCalledTimes(1);
+      expect(clearLocalCache).not.toHaveBeenCalled();
     });
   });
 });

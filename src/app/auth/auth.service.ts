@@ -217,10 +217,10 @@ export class AuthService {
         return { ok: false, error: 'deleteFailed' };
       }
 
-      await client.clearLocalCache();
       await authModule.deleteUser(user);
       this.user.set(null);
       this.guestChoice.clear();
+      await client.clearLocalCache();
       return { ok: true };
     } catch (error) {
       return { ok: false, error: mapAuthError(error) };
