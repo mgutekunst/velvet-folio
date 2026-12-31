@@ -132,7 +132,26 @@
               | transloco
           }}
         </button>
+        @if (mode() === 'add') {
+          <button
+            class="min-h-12 rounded-full border border-secondary-border px-5 text-label-md font-bold text-on-surface transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+            [id]="fieldPrefix() + '-isbn-scan'"
+            type="button"
+            [attr.aria-expanded]="scannerOpen()"
+            [attr.aria-controls]="fieldPrefix() + '-isbn-scanner'"
+            (click)="toggleScanner()"
+          >
+            {{ 'books.scan.button' | transloco }}
+          </button>
+        }
       </div>
+      @if (mode() === 'add' && scannerOpen()) {
+        <app-isbn-scanner
+          [attr.id]="fieldPrefix() + '-isbn-scanner'"
+          (scanned)="isbnScanned($event)"
+          (closed)="closeScanner()"
+        />
+      }
       <span
         class="text-body-sm font-normal text-on-surface-variant"
         [id]="fieldPrefix() + '-isbn-help'"
