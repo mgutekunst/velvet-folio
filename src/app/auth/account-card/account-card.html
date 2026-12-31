@@ -168,7 +168,7 @@
         {{ 'auth.account.methods.title' | transloco }}
       </h3>
 
-      @if (linkDisplayError(); as errorKey) {
+      @if (linkError(); as errorKey) {
         <p
           class="m-0 rounded-xl bg-error-container px-space-md py-2.5 text-body-sm font-semibold text-on-error-container"
           role="alert"

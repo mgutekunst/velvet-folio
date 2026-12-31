@@ -30,7 +30,7 @@ export class AccountCard {
   protected readonly verifyMessage = signal<'sent' | 'verified' | null>(null);
   protected readonly verifyError = signal<AuthErrorKey | null>(null);
   protected readonly linkError = signal<AuthErrorKey | null>(null);
-  protected readonly linkMessage = signal<'passwordLinked' | 'linkingGoogle' | null>(null);
+  protected readonly linkMessage = signal<'passwordLinked' | null>(null);
   protected readonly password = signal('');
   protected readonly accountError = signal<AuthErrorKey | null>(null);
   protected readonly confirmingDelete = signal(false);
@@ -38,9 +38,6 @@ export class AccountCard {
   protected readonly deleteError = signal<AuthErrorKey | null>(null);
 
   protected readonly busy = computed(() => this.pending() !== null);
-  protected readonly linkDisplayError = computed(
-    () => this.linkError() ?? this.auth.redirectError(),
-  );
 
   protected hasProvider(user: AuthUser, providerId: string): boolean {
     return user.providerIds.includes(providerId);
@@ -112,13 +109,10 @@ export class AccountCard {
     }
     this.linkError.set(null);
     this.linkMessage.set(null);
-    this.auth.clearRedirectError();
     this.pending.set('link-google');
     try {
       const result = await this.auth.linkGoogle();
-      if (result.ok) {
-        this.linkMessage.set('linkingGoogle');
-      } else {
+      if (!result.ok) {
         this.linkError.set(result.error);
       }
     } finally {
@@ -133,7 +127,6 @@ export class AccountCard {
     }
     this.linkError.set(null);
     this.linkMessage.set(null);
-    this.auth.clearRedirectError();
     const password = this.password();
     if (!password) {
       this.linkError.set('passwordRequired');

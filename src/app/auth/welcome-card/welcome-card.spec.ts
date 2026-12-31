@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { WritableSignal, signal } from '@angular/core';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { AuthErrorKey, AuthResult } from '../auth-errors';
+import { AuthResult } from '../auth-errors';
 import { AuthService } from '../auth.service';
 import { WelcomeCard } from './welcome-card';
 
@@ -24,7 +23,7 @@ const translation = {
     tabRegister: 'Create account',
     modeLabel: 'Sign in or register mode',
     google: 'Continue with Google',
-    googlePending: 'Redirecting to Google…',
+    googlePending: 'Opening Google…',
     divider: 'or with email',
     displayNameLabel: 'Your name',
     displayNameHint: 'shown on your account',
@@ -52,8 +51,6 @@ const translation = {
 };
 
 interface MockAuth {
-  readonly redirectError: WritableSignal<AuthErrorKey | null>;
-  readonly clearRedirectError: ReturnType<typeof vi.fn>;
   readonly signIn: ReturnType<typeof vi.fn>;
   readonly register: ReturnType<typeof vi.fn>;
   readonly signInWithGoogle: ReturnType<typeof vi.fn>;
@@ -124,10 +121,7 @@ describe('WelcomeCard', () => {
   let emitted: Array<{ registered: boolean }>;
 
   beforeEach(async () => {
-    const redirectError = signal<AuthErrorKey | null>(null);
     auth = {
-      redirectError,
-      clearRedirectError: vi.fn(() => redirectError.set(null)),
       signIn: vi.fn(),
       register: vi.fn(),
       signInWithGoogle: vi.fn(),
@@ -194,7 +188,6 @@ describe('WelcomeCard', () => {
     segmentButton(root, 'Create account').click();
     fixture.detectChanges();
 
-    expect(auth.clearRedirectError).toHaveBeenCalledTimes(1);
     const name = root.querySelector('#welcome-name') as HTMLInputElement;
     expect(name.type).toBe('text');
     expect(name.getAttribute('autocomplete')).toBe('nickname');
@@ -246,17 +239,13 @@ describe('WelcomeCard', () => {
   it('signs in with a trimmed email, shows pending state, and emits login success', async () => {
     const pending = deferred<AuthResult>();
     auth.signIn.mockReturnValue(pending.promise);
-    auth.redirectError.set('linkedOtherProvider');
     const fixture = create();
     const root = fixture.nativeElement as HTMLElement;
-
-    expect(alertText(fixture)).toBe('Email is linked to another sign-in method.');
 
     setValue(fixture, '#welcome-email', '  reader@example.com  ');
     setValue(fixture, '#welcome-password', 'secret123');
     submitForm(fixture);
 
-    expect(auth.clearRedirectError).toHaveBeenCalledTimes(1);
     expect(alertText(fixture)).toBeNull();
     expect(buttonByText(root, 'Please wait…').disabled).toBe(true);
     expect((root.querySelector('#welcome-email') as HTMLInputElement).disabled).toBe(true);
@@ -336,20 +325,6 @@ describe('WelcomeCard', () => {
     expect(emitted).toEqual([]);
   });
 
-  it('clears a redirect error when the reader starts a different action', () => {
-    auth.redirectError.set('linkedOtherProvider');
-    const fixture = create();
-    const root = fixture.nativeElement as HTMLElement;
-
-    expect(alertText(fixture)).toBe('Email is linked to another sign-in method.');
-
-    segmentButton(root, 'Create account').click();
-    fixture.detectChanges();
-
-    expect(auth.clearRedirectError).toHaveBeenCalledTimes(1);
-    expect(alertText(fixture)).toBeNull();
-  });
-
   it('disables the form while Google sign-in is pending and reports Google failures', async () => {
     const pending = deferred<AuthResult>();
     auth.signInWithGoogle.mockReturnValue(pending.promise);
@@ -359,7 +334,7 @@ describe('WelcomeCard', () => {
     buttonByText(root, 'Continue with Google').click();
     fixture.detectChanges();
 
-    const pendingButton = buttonByText(root, 'Redirecting to Google…');
+    const pendingButton = buttonByText(root, 'Opening Google…');
     expect(pendingButton.disabled).toBe(true);
     expect(pendingButton.querySelector('svg')).toBeNull();
     expect((root.querySelector('#welcome-email') as HTMLInputElement).disabled).toBe(true);
@@ -368,7 +343,7 @@ describe('WelcomeCard', () => {
     pending.resolve({ ok: true });
     await flush(fixture);
     expect(buttonByText(root, 'Continue with Google').disabled).toBe(false);
-    expect(emitted).toEqual([]);
+    expect(emitted).toEqual([{ registered: false }]);
 
     auth.signInWithGoogle.mockResolvedValue({ ok: false, error: 'popupClosed' });
     buttonByText(root, 'Continue with Google').click();

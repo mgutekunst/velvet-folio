@@ -198,7 +198,7 @@
     "tabRegister": "Konto erstellen",
     "modeLabel": "Anmelde- oder Registrierungsmodus",
     "google": "Weiter mit Google",
-    "googlePending": "Weiterleitung zu Google…",
+    "googlePending": "Google wird geöffnet…",
     "divider": "oder mit E-Mail",
     "displayNameLabel": "Dein Vorname oder Pseudonym",
     "displayNameHint": "für deine Anzeige",
@@ -265,7 +265,7 @@
       "methods": {
         "title": "Anmeldemethoden",
         "linkGoogle": "Google verknüpfen",
-        "linkingGoogle": "Weiterleitung zu Google…",
+        "linkingGoogle": "Google wird geöffnet…",
         "addPasswordLabel": "Passwort hinzufügen",
         "addPasswordPlaceholder": "Mindestens 6 Zeichen",
         "addPasswordButton": "Passwort hinzufügen",

@@ -8,13 +8,12 @@ const firebase = vi.hoisted(() => {
   };
   return {
     onAuthStateChanged: vi.fn(),
-    getRedirectResult: vi.fn(),
     signInWithEmailAndPassword: vi.fn(),
     createUserWithEmailAndPassword: vi.fn(),
     updateProfile: vi.fn(),
     sendEmailVerification: vi.fn(),
-    signInWithRedirect: vi.fn(),
-    linkWithRedirect: vi.fn(),
+    signInWithPopup: vi.fn(),
+    linkWithPopup: vi.fn(),
     linkWithCredential: vi.fn(),
     sendPasswordResetEmail: vi.fn(),
     reload: vi.fn(),
@@ -32,13 +31,12 @@ const firebase = vi.hoisted(() => {
 
 vi.mock('firebase/auth', () => ({
   onAuthStateChanged: firebase.onAuthStateChanged,
-  getRedirectResult: firebase.getRedirectResult,
   signInWithEmailAndPassword: firebase.signInWithEmailAndPassword,
   createUserWithEmailAndPassword: firebase.createUserWithEmailAndPassword,
   updateProfile: firebase.updateProfile,
   sendEmailVerification: firebase.sendEmailVerification,
-  signInWithRedirect: firebase.signInWithRedirect,
-  linkWithRedirect: firebase.linkWithRedirect,
+  signInWithPopup: firebase.signInWithPopup,
+  linkWithPopup: firebase.linkWithPopup,
   linkWithCredential: firebase.linkWithCredential,
   sendPasswordResetEmail: firebase.sendPasswordResetEmail,
   reload: firebase.reload,
@@ -105,7 +103,6 @@ describe('AuthService', () => {
     TestBed.configureTestingModule({
       providers: [{ provide: FIREBASE_LOADER, useValue: loadFirebase }],
     });
-    firebase.getRedirectResult.mockResolvedValue(null);
     firebase.EmailAuthProvider.credential.mockImplementation(
       (email: string, password: string) => ({ email, password }),
     );
@@ -364,41 +361,51 @@ describe('AuthService', () => {
     });
   });
 
-  it('starts Google sign-in through a redirect', async () => {
-    firebase.signInWithRedirect.mockResolvedValue(undefined);
+  it('signs in with Google through a popup and clears guest mode', async () => {
+    localStorage.setItem(GUEST_CHOICE_STORAGE_KEY, '1');
+    const user = makeUser({ providerData: [{ providerId: 'google.com' }] });
+    firebase.signInWithPopup.mockResolvedValue({ user });
     const service = TestBed.inject(AuthService);
+    const guest = TestBed.inject(GuestChoice);
+    expect(guest.isGuest()).toBe(true);
 
     const result = await service.signInWithGoogle();
 
     expect(result).toEqual({ ok: true });
-    expect(firebase.signInWithRedirect).toHaveBeenCalledTimes(1);
-    const [calledAuth, provider] = firebase.signInWithRedirect.mock.calls[0];
+    expect(firebase.signInWithPopup).toHaveBeenCalledTimes(1);
+    const [calledAuth, provider] = firebase.signInWithPopup.mock.calls[0];
     expect(calledAuth).toBe(auth);
     expect(provider).toBeInstanceOf(firebase.GoogleAuthProvider);
+    expect(service.user()).toMatchObject({ uid: 'reader-1', providerIds: ['google.com'] });
+    expect(guest.isGuest()).toBe(false);
   });
 
-  it('maps Google redirect failures', async () => {
-    firebase.signInWithRedirect.mockRejectedValue(authError('auth/unauthorized-domain'));
+  it('maps Google popup failures', async () => {
+    firebase.signInWithPopup.mockRejectedValue(authError('auth/popup-closed-by-user'));
     const service = TestBed.inject(AuthService);
 
     expect(await service.signInWithGoogle()).toEqual({
       ok: false,
-      error: 'unauthorizedDomain',
+      error: 'popupClosed',
     });
   });
 
-  it('links Google for a signed-in user and reports signed-out users', async () => {
-    const user = makeUser({ providerData: [{ providerId: 'google.com' }] });
+  it('links Google through a popup, updates providers, and reports signed-out users', async () => {
+    const user = makeUser();
     auth.currentUser = user;
-    firebase.linkWithRedirect.mockResolvedValue(undefined);
+    const linked = makeUser({
+      providerData: [{ providerId: 'password' }, { providerId: 'google.com' }],
+    });
+    firebase.linkWithPopup.mockResolvedValue({ user: linked });
     const service = TestBed.inject(AuthService);
 
     expect(await service.linkGoogle()).toEqual({ ok: true });
-    expect(firebase.linkWithRedirect).toHaveBeenCalledTimes(1);
-    expect(firebase.linkWithRedirect.mock.calls[0][0]).toBe(user);
-    expect(firebase.linkWithRedirect.mock.calls[0][1]).toBeInstanceOf(
+    expect(firebase.linkWithPopup).toHaveBeenCalledTimes(1);
+    expect(firebase.linkWithPopup.mock.calls[0][0]).toBe(user);
+    expect(firebase.linkWithPopup.mock.calls[0][1]).toBeInstanceOf(
       firebase.GoogleAuthProvider,
     );
+    expect(service.user()?.providerIds).toEqual(['password', 'google.com']);
 
     auth.currentUser = null;
     expect(await service.linkGoogle()).toEqual({ ok: false, error: 'notSignedIn' });
@@ -532,35 +539,6 @@ describe('AuthService', () => {
     expect(service.status()).toBe('signed-out');
     expect(guest.isGuest()).toBe(false);
     expect(localStorage.getItem(GUEST_CHOICE_STORAGE_KEY)).toBeNull();
-  });
-
-  it('surfaces redirect errors from getRedirectResult and clears them on request', async () => {
-    firebase.getRedirectResult.mockRejectedValue(
-      authError('auth/account-exists-with-different-credential'),
-    );
-    const service = TestBed.inject(AuthService);
-
-    await service.whenReady();
-    await tick();
-
-    expect(service.redirectError()).toBe('linkedOtherProvider');
-    service.clearRedirectError();
-    expect(service.redirectError()).toBeNull();
-  });
-
-  it('applies a user returned by getRedirectResult and clears guest mode', async () => {
-    localStorage.setItem(GUEST_CHOICE_STORAGE_KEY, '1');
-    const user = makeUser({ providerData: [{ providerId: 'google.com' }] });
-    firebase.getRedirectResult.mockResolvedValue({ user });
-    const service = TestBed.inject(AuthService);
-    const guest = TestBed.inject(GuestChoice);
-    expect(guest.isGuest()).toBe(true);
-
-    await service.whenReady();
-    await tick();
-
-    expect(service.user()).toMatchObject({ uid: 'reader-1', providerIds: ['google.com'] });
-    expect(guest.isGuest()).toBe(false);
   });
 
   describe('deleteAccount', () => {

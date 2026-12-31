@@ -30,7 +30,6 @@ export class WelcomeCard {
   protected readonly error = signal<AuthErrorKey | null>(null);
 
   protected readonly busy = computed(() => this.pending() !== null);
-  protected readonly displayError = computed(() => this.error() ?? this.auth.redirectError());
   protected readonly googleLabel = computed(() =>
     this.pending() === 'google' ? 'auth.googlePending' : 'auth.google',
   );
@@ -54,7 +53,6 @@ export class WelcomeCard {
     }
     this.mode.set(mode);
     this.error.set(null);
-    this.auth.clearRedirectError();
   }
 
   protected openReset(): void {
@@ -64,7 +62,6 @@ export class WelcomeCard {
     this.resetEmail.set(this.email());
     this.resetSent.set(false);
     this.error.set(null);
-    this.auth.clearRedirectError();
     this.mode.set('reset');
   }
 
@@ -86,11 +83,12 @@ export class WelcomeCard {
       return;
     }
     this.error.set(null);
-    this.auth.clearRedirectError();
     this.pending.set('google');
     try {
       const result = await this.auth.signInWithGoogle();
-      if (!result.ok) {
+      if (result.ok) {
+        this.authenticated.emit({ registered: false });
+      } else {
         this.error.set(result.error);
       }
     } finally {
@@ -104,7 +102,6 @@ export class WelcomeCard {
       return;
     }
     this.error.set(null);
-    this.auth.clearRedirectError();
 
     if (this.mode() === 'reset') {
       await this.sendReset();

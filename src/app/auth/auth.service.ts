@@ -2,7 +2,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import type { Auth, User } from 'firebase/auth';
 import type { FirebaseClient } from '../firebase/firebase';
 import { FIREBASE_LOADER } from '../firebase/firebase-loader';
-import { AuthErrorKey, AuthResult, authErrorCode, mapAuthError } from './auth-errors';
+import { AuthResult, authErrorCode, mapAuthError } from './auth-errors';
 import { AuthStatus, AuthUser, providerIdsOf, toAuthUser } from './auth-user';
 import { deleteUserLibrary } from './delete-user-library';
 import { GuestChoice } from './guest-choice';
@@ -31,15 +31,10 @@ export class AuthService {
     return user === null ? 'signed-out' : 'signed-in';
   });
   readonly isSignedIn = computed(() => this.status() === 'signed-in');
-  readonly redirectError = signal<AuthErrorKey | null>(null);
 
   whenReady(): Promise<void> {
     this.readyPromise ??= this.initialize();
     return this.readyPromise;
-  }
-
-  clearRedirectError(): void {
-    this.redirectError.set(null);
   }
 
   async signIn(email: string, password: string): Promise<AuthResult> {
@@ -94,7 +89,8 @@ export class AuthService {
     try {
       await this.whenReady();
       const { auth, authModule } = await this.context();
-      await authModule.signInWithRedirect(auth, new authModule.GoogleAuthProvider());
+      const credential = await authModule.signInWithPopup(auth, new authModule.GoogleAuthProvider());
+      this.applyUser(credential.user);
       return { ok: true };
     } catch (error) {
       return { ok: false, error: mapAuthError(error) };
@@ -109,7 +105,8 @@ export class AuthService {
       if (!user) {
         return { ok: false, error: 'notSignedIn' };
       }
-      await authModule.linkWithRedirect(user, new authModule.GoogleAuthProvider());
+      const result = await authModule.linkWithPopup(user, new authModule.GoogleAuthProvider());
+      this.applyUser(result.user);
       return { ok: true };
     } catch (error) {
       return { ok: false, error: mapAuthError(error) };
@@ -255,17 +252,6 @@ export class AuthService {
           },
         );
       });
-
-      void authModule
-        .getRedirectResult(auth)
-        .then((result) => {
-          if (result?.user) {
-            this.applyUser(result.user);
-          }
-        })
-        .catch((error: unknown) => {
-          this.redirectError.set(mapAuthError(error));
-        });
     } catch {
       this.applyUser(null);
     }

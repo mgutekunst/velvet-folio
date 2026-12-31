@@ -12,7 +12,7 @@ ADR 0001 kept the library in browser storage and made guest use the first step. 
 
 Use Firebase Authentication and Cloud Firestore in one production Firebase project with Firestore in Frankfurt (`europe-west3`). The app loads the plain `firebase` SDK lazily with dynamic imports. It does not use AngularFire. Firebase initializes on the first auth call instead of at startup.
 
-Use Firebase Authentication for email and password accounts and Google sign-in. Email registration supports an optional display name and sends a verification email. Password reset, email verification resend, provider linking, sign-out, and account deletion live on `/account`. The `/welcome` screen keeps guest-first entry. A guest choice flag in local storage lets a visitor continue without an account.
+Use Firebase Authentication for email and password accounts and Google sign-in. Google sign-in and provider linking use the popup flow because Safari's cross-site storage restrictions drop the redirect result. Email registration supports an optional display name and sends a verification email. Password reset, email verification resend, provider linking, sign-out, and account deletion live on `/account`. The `/welcome` screen keeps guest-first entry. A guest choice flag in local storage lets a visitor continue without an account.
 
 Store each reader's data under these paths:
 

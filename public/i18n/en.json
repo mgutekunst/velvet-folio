@@ -198,7 +198,7 @@
     "tabRegister": "Create account",
     "modeLabel": "Sign-in or registration mode",
     "google": "Continue with Google",
-    "googlePending": "Redirecting to Google…",
+    "googlePending": "Opening Google…",
     "divider": "or with email",
     "displayNameLabel": "Your first name or nickname",
     "displayNameHint": "shown on your account",
@@ -265,7 +265,7 @@
       "methods": {
         "title": "Sign-in methods",
         "linkGoogle": "Link Google",
-        "linkingGoogle": "Redirecting to Google…",
+        "linkingGoogle": "Opening Google…",
         "addPasswordLabel": "Add a password",
         "addPasswordPlaceholder": "At least 6 characters",
         "addPasswordButton": "Add password",

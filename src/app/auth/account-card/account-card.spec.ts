@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideTranslocoMessageformat } from '@jsverse/transloco-messageformat';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LocalLibraryLinkService } from '../../books/local-library-link.service';
-import { AuthErrorKey, AuthResult } from '../auth-errors';
+import { AuthResult } from '../auth-errors';
 import { AuthService } from '../auth.service';
 import { AuthUser } from '../auth-user';
 import { AccountCard } from './account-card';
@@ -63,7 +63,7 @@ const translation = {
       methods: {
         title: 'Sign-in methods',
         linkGoogle: 'Link Google',
-        linkingGoogle: 'Redirecting to Google…',
+        linkingGoogle: 'Opening Google…',
         addPasswordLabel: 'Add a password',
         addPasswordPlaceholder: 'At least 6 characters',
         addPasswordButton: 'Add password',
@@ -90,8 +90,6 @@ const translation = {
 
 interface MockAuth {
   readonly user: WritableSignal<AuthUser | null | undefined>;
-  readonly redirectError: WritableSignal<AuthErrorKey | null>;
-  readonly clearRedirectError: ReturnType<typeof vi.fn>;
   readonly resendVerificationEmail: ReturnType<typeof vi.fn>;
   readonly refreshUser: ReturnType<typeof vi.fn>;
   readonly linkGoogle: ReturnType<typeof vi.fn>;
@@ -194,11 +192,8 @@ describe('AccountCard', () => {
       linkLocalBooks: vi.fn(async () => true),
       dismissOffer: vi.fn(),
     };
-    const redirectError = signal<AuthErrorKey | null>(null);
     auth = {
       user: signal<AuthUser | null | undefined>(null),
-      redirectError,
-      clearRedirectError: vi.fn(() => redirectError.set(null)),
       resendVerificationEmail: vi.fn(),
       refreshUser: vi.fn(),
       linkGoogle: vi.fn(),
@@ -334,21 +329,16 @@ describe('AccountCard', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('#verify-heading')).toBeTruthy();
   });
 
-  it('links Google, clears redirect errors, and maps link failures', async () => {
-    auth.redirectError.set('linkedOtherProvider');
+  it('links Google and maps link failures', async () => {
     auth.linkGoogle.mockResolvedValue({ ok: true });
     const fixture = create(makeUser({ providerIds: ['password'] }));
     const root = fixture.nativeElement as HTMLElement;
 
-    expect(alertText(fixture)).toBe('Email is linked to another sign-in method.');
-
     buttonByText(root, 'Link Google').click();
     await flush(fixture);
 
-    expect(auth.clearRedirectError).toHaveBeenCalledTimes(1);
     expect(auth.linkGoogle).toHaveBeenCalledTimes(1);
     expect(alertText(fixture)).toBeNull();
-    expect(root.textContent).toContain('Redirecting to Google…');
 
     auth.linkGoogle.mockResolvedValue({ ok: false, error: 'providerAlreadyLinked' });
     buttonByText(root, 'Link Google').click();

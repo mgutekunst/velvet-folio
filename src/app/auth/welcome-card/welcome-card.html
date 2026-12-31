@@ -45,7 +45,7 @@
         {{ 'auth.reset.description' | transloco }}
       </p>
 
-      @if (displayError(); as errorKey) {
+      @if (error(); as errorKey) {
         <p
           class="m-0 mb-space-md rounded-xl bg-error-container px-space-md py-2.5 text-body-sm font-semibold text-on-error-container"
           role="alert"
@@ -166,7 +166,7 @@
       <div class="h-px flex-1 bg-surface-variant"></div>
     </div>
 
-    @if (displayError(); as errorKey) {
+    @if (error(); as errorKey) {
       <p
         class="m-0 mb-space-md rounded-xl bg-error-container px-space-md py-2.5 text-body-sm font-semibold text-on-error-container"
         role="alert"
