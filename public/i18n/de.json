@@ -119,6 +119,18 @@
       "requestFailure": "Der Buchdienst konnte nicht erreicht werden. Du kannst das Buch trotzdem manuell speichern.",
       "match": "Buch gefunden. Verfügbare Angaben wurden nur in leere Felder übernommen."
     },
+    "scan": {
+      "button": "Barcode scannen",
+      "instructions": "Richte die Kamera auf den ISBN-Barcode auf der Buchrückseite.",
+      "cancel": "Scannen abbrechen",
+      "close": "Schließen",
+      "errors": {
+        "permission-denied": "Der Kamerazugriff wurde verweigert. Erlaube den Kamerazugriff in deinen Browsereinstellungen oder gib die ISBN manuell ein.",
+        "camera-unavailable": "Keine nutzbare Kamera gefunden. Du kannst die ISBN manuell eingeben.",
+        "unsupported": "Dieser Browser kann keine Barcodes scannen. Du kannst die ISBN manuell eingeben.",
+        "failed": "Der Barcode konnte nicht gescannt werden. Versuche es erneut oder gib die ISBN manuell ein."
+      }
+    },
     "add": {
       "pageTitle": "Buch hinzufügen | Velvet Folio",
       "title": "Buch hinzufügen",

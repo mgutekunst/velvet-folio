@@ -119,6 +119,18 @@
       "requestFailure": "The book lookup service could not be reached. You can still save this book manually.",
       "match": "Book found. Available details were added only to blank fields."
     },
+    "scan": {
+      "button": "Scan barcode",
+      "instructions": "Point your camera at the ISBN barcode on the back of the book.",
+      "cancel": "Cancel scanning",
+      "close": "Close",
+      "errors": {
+        "permission-denied": "Camera access was denied. Allow camera access in your browser settings, or enter the ISBN manually.",
+        "camera-unavailable": "No usable camera was found. You can enter the ISBN manually.",
+        "unsupported": "This browser cannot scan barcodes. You can enter the ISBN manually.",
+        "failed": "The barcode could not be scanned. Try again or enter the ISBN manually."
+      }
+    },
     "add": {
       "pageTitle": "Add a book | Velvet Folio",
       "title": "Add a book",

@@ -5,6 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { afterEach, vi } from 'vitest';
 import { Book } from '../book';
 import { BookLookupResult, BookLookupService } from '../book-lookup.service';
+import { IsbnBarcodeScanner } from '../isbn-barcode-scanner';
 import { LocalBookRepository } from '../local-book-repository';
 import { AddBook } from './add-book';
 
@@ -95,6 +96,22 @@ describe('AddBook', () => {
                   requestFailure: 'Lookup failed. You can still save manually.',
                   match: 'Book found.',
                 },
+                scan: {
+                  button: 'Scan barcode',
+                  instructions: 'Point your camera at the ISBN barcode on the back of the book.',
+                  cancel: 'Cancel scanning',
+                  close: 'Close',
+                  errors: {
+                    'permission-denied':
+                      'Camera access was denied. Allow camera access in your browser settings, or enter the ISBN manually.',
+                    'camera-unavailable':
+                      'No usable camera was found. You can enter the ISBN manually.',
+                    unsupported:
+                      'This browser cannot scan barcodes. You can enter the ISBN manually.',
+                    failed:
+                      'The barcode could not be scanned. Try again or enter the ISBN manually.',
+                  },
+                },
                 status: {
                   'want-to-read': 'Want to read',
                   'currently-reading': 'Currently reading',
@@ -174,6 +191,22 @@ describe('AddBook', () => {
                   noMatch: 'Kein Treffer.',
                   requestFailure: 'Suche fehlgeschlagen. Du kannst manuell speichern.',
                   match: 'Buch gefunden.',
+                },
+                scan: {
+                  button: 'Barcode scannen',
+                  instructions: 'Richte die Kamera auf den ISBN-Barcode auf der Buchrückseite.',
+                  cancel: 'Scannen abbrechen',
+                  close: 'Schließen',
+                  errors: {
+                    'permission-denied':
+                      'Der Kamerazugriff wurde verweigert. Erlaube den Kamerazugriff in deinen Browsereinstellungen oder gib die ISBN manuell ein.',
+                    'camera-unavailable':
+                      'Keine nutzbare Kamera gefunden. Du kannst die ISBN manuell eingeben.',
+                    unsupported:
+                      'Dieser Browser kann keine Barcodes scannen. Du kannst die ISBN manuell eingeben.',
+                    failed:
+                      'Der Barcode konnte nicht gescannt werden. Versuche es erneut oder gib die ISBN manuell ein.',
+                  },
                 },
                 status: {
                   'want-to-read': 'Möchte ich lesen',
@@ -409,6 +442,152 @@ describe('AddBook', () => {
     expect(savedBooks).toHaveLength(1);
     expect(savedBooks[0].title).toBe('Saved without lookup');
     expect(savedBooks[0].isbn).toBeUndefined();
+  });
+
+  it('starts ISBN barcode scanning only after the scan button is activated', async () => {
+    const fixture = await createFixture();
+    let receivedSignal: AbortSignal | undefined;
+    const scan = vi
+      .spyOn(TestBed.inject(IsbnBarcodeScanner), 'scan')
+      .mockImplementation((_video, signal) => {
+        receivedSignal = signal;
+        return new Promise(() => {});
+      });
+    const scanButton = fixture.nativeElement.querySelector('#book-isbn-scan') as HTMLButtonElement;
+
+    expect(scanButton).not.toBeNull();
+    expect(scanButton.getAttribute('aria-controls')).toBe('book-isbn-scanner');
+    expect(fixture.nativeElement.querySelector('app-isbn-scanner')).toBeNull();
+    expect(scan).not.toHaveBeenCalled();
+
+    scanButton.click();
+    fixture.detectChanges();
+
+    expect(scan).toHaveBeenCalledOnce();
+    expect(scanButton.getAttribute('aria-expanded')).toBe('true');
+    expect(
+      fixture.nativeElement.querySelector('app-isbn-scanner#book-isbn-scanner'),
+    ).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('app-isbn-scanner [role="status"]')?.textContent,
+    ).toContain('Point your camera at the ISBN barcode');
+    expect(receivedSignal?.aborted).toBe(false);
+
+    scanButton.click();
+    fixture.detectChanges();
+
+    expect(receivedSignal?.aborted).toBe(true);
+    expect(fixture.nativeElement.querySelector('app-isbn-scanner')).toBeNull();
+    expect(scan).toHaveBeenCalledOnce();
+  });
+
+  it('populates a scanned ISBN and looks up the book automatically', async () => {
+    const fixture = await createFixture();
+    vi.spyOn(TestBed.inject(IsbnBarcodeScanner), 'scan').mockResolvedValue({
+      kind: 'scanned',
+      isbn: '9780306406157',
+    });
+    const lookup = vi.spyOn(TestBed.inject(BookLookupService), 'lookup').mockResolvedValue({
+      kind: 'match',
+      title: 'Scanned Title',
+      author: 'Scanned Author',
+      totalPages: 321,
+      coverUrl: 'https://covers.example/scanned.jpg',
+    });
+
+    (fixture.nativeElement.querySelector('#book-isbn-scan') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-isbn-scanner')).toBeNull();
+    expect((fixture.nativeElement.querySelector('#book-isbn') as HTMLInputElement).value).toBe(
+      '9780306406157',
+    );
+    expect(lookup).toHaveBeenCalledOnce();
+    expect(lookup).toHaveBeenCalledWith('9780306406157');
+    expect((fixture.nativeElement.querySelector('#book-title') as HTMLInputElement).value).toBe(
+      'Scanned Title',
+    );
+    expect((fixture.nativeElement.querySelector('#book-author') as HTMLInputElement).value).toBe(
+      'Scanned Author',
+    );
+    expect(
+      (fixture.nativeElement.querySelector('#book-total-pages') as HTMLInputElement).value,
+    ).toBe('321');
+    expect((fixture.nativeElement.querySelector('#book-cover-url') as HTMLInputElement).value).toBe(
+      'https://covers.example/scanned.jpg',
+    );
+  });
+
+  it('shows a clear permission error while keeping manual ISBN entry and lookup available', async () => {
+    const fixture = await createFixture();
+    vi.spyOn(TestBed.inject(IsbnBarcodeScanner), 'scan').mockResolvedValue({
+      kind: 'permission-denied',
+    });
+    const lookup = vi
+      .spyOn(TestBed.inject(BookLookupService), 'lookup')
+      .mockResolvedValue({ kind: 'no-match' });
+
+    (fixture.nativeElement.querySelector('#book-isbn-scan') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(
+      fixture.nativeElement.querySelector('app-isbn-scanner [role="alert"]')?.textContent,
+    ).toContain('Camera access was denied');
+
+    setInput(fixture, '#book-isbn', '9780306406157');
+    fixture.nativeElement.querySelector('#book-isbn-lookup').click();
+    await fixture.whenStable();
+
+    expect(lookup).toHaveBeenCalledWith('9780306406157');
+
+    const closeButton = [...fixture.nativeElement.querySelectorAll('app-isbn-scanner button')].find(
+      (button) => button.textContent?.trim() === 'Close',
+    ) as HTMLButtonElement;
+    closeButton.click();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('app-isbn-scanner')).toBeNull();
+  });
+
+  it('aborts scanning on cancel and preserves manual ISBN lookup', async () => {
+    const fixture = await createFixture();
+    let receivedSignal: AbortSignal | undefined;
+    vi.spyOn(TestBed.inject(IsbnBarcodeScanner), 'scan').mockImplementation((_video, signal) => {
+      receivedSignal = signal;
+      return new Promise((resolve) => {
+        signal.addEventListener('abort', () => resolve({ kind: 'cancelled' }), { once: true });
+      });
+    });
+    const lookup = vi
+      .spyOn(TestBed.inject(BookLookupService), 'lookup')
+      .mockResolvedValue({ kind: 'no-match' });
+
+    (fixture.nativeElement.querySelector('#book-isbn-scan') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(receivedSignal?.aborted).toBe(false);
+
+    const cancelButton = [
+      ...fixture.nativeElement.querySelectorAll('app-isbn-scanner button'),
+    ].find((button) => button.textContent?.trim() === 'Cancel scanning') as HTMLButtonElement;
+    cancelButton.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(receivedSignal?.aborted).toBe(true);
+    expect(fixture.nativeElement.querySelector('app-isbn-scanner')).toBeNull();
+
+    setInput(fixture, '#book-isbn', '9780306406157');
+    fixture.nativeElement.querySelector('#book-isbn-lookup').click();
+    await fixture.whenStable();
+
+    expect(lookup).toHaveBeenCalledWith('9780306406157');
   });
 
   it('compresses and persists a selected photo as the book cover', async () => {
