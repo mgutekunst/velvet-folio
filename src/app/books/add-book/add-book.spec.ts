@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from '@jsverse/transloco';
 import { afterEach, vi } from 'vitest';
 import { Book } from '../book';
 import { BookLookupResult, BookLookupService } from '../book-lookup.service';
-import { BookRepository } from '../book-repository';
+import { LocalBookRepository } from '../local-book-repository';
 import { AddBook } from './add-book';
 
 @Component({ template: '' })
@@ -213,7 +213,7 @@ describe('AddBook', () => {
       ],
       providers: [
         provideRouter([{ path: 'library', component: LibraryRouteStub }]),
-        { provide: BookRepository, useValue: repository },
+        { provide: LocalBookRepository, useValue: repository },
       ],
     }).compileComponents();
   });

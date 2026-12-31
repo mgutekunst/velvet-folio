@@ -1,30 +1,55 @@
-# VelvetFolio
+# Velvet Folio
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Velvet Folio is a personal reading tracker. Guests keep books in this browser. Readers with an account sync books and covers across devices with Firebase Authentication and Cloud Firestore.
 
-## Development server
+## Local development
 
-To start a local development server, run:
-
-```bash
-ng serve
-```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Install dependencies:
 
 ```bash
-ng generate component component-name
+bun install
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Start the Firebase emulators:
 
 ```bash
-ng generate --help
+bun run emulators
 ```
+
+This starts Firebase Authentication on `127.0.0.1:9099`, Cloud Firestore on `127.0.0.1:8080`, and the Emulator UI on `http://127.0.0.1:4000`. The emulators use the demo project `demo-velvet-folio`.
+
+In another terminal, start the Angular dev server:
+
+```bash
+bun run start
+```
+
+Open `http://localhost:4200`. The development config in `src/environments/environment.ts` connects to the emulators, so local work does not need a Firebase project.
+
+`firebase-tools` 16 needs Java 25. `scripts/firebase.sh` adds Homebrew's `openjdk@25` to `PATH` when it is installed.
+
+## Firebase production setup
+
+The production app uses one Firebase project with Cloud Firestore in Frankfurt (`europe-west3`). These steps connect a project to the app and deploy its security rules.
+
+1. Create the Firebase project and a Web app in the Firebase console.
+2. Create the Cloud Firestore database in `europe-west3`. Do not point the app at `demo-velvet-folio`; that project id is for the emulators only.
+3. In **Authentication**, enable the **Email/Password** and **Google** sign-in providers.
+4. In **Authentication** > **Settings** > **Authorized domains**, add `velvetfolio.pages.dev` and every custom domain that serves the app. Add a Cloudflare Pages preview hostname only while you test sign-in on that deployment. `localhost` is authorized for local development.
+5. Copy the Web app config values into `src/environments/environment.prod.ts` and replace the empty `apiKey`, `authDomain`, and `projectId` placeholders. The production file has no `emulators` field, so production builds use the Firebase cloud services. Update the file before running `bun run build`.
+6. Deploy Firestore rules from the repository root:
+
+```bash
+bunx firebase deploy --only firestore:rules --project <production-project-id>
+```
+
+Deployment requires Firebase CLI credentials with permission to deploy rules to that project. `firestore.indexes.json` has no indexes yet. Add indexes to that file before deploying them with `firestore:indexes`.
+
+Keep App Check disabled for now. Configuring App Check enforcement can drop queued writes made offline.
+
+## Architecture
+
+Signed-in libraries use Firebase Authentication and Cloud Firestore with a persistent multi-tab cache. Guests use IndexedDB. See [ADR 0002](docs/adr/0002-firebase-auth-and-firestore-sync.md) for the design and [ADR 0001](docs/adr/0001-device-local-library.md) for the superseded device-local decision. Domain terms are in [CONTEXT.md](CONTEXT.md).
 
 ## ISBN lookup function
 
@@ -47,34 +72,26 @@ bunx wrangler pages secret put GOOGLE_BOOKS_KEY --project-name=velvetfolio
 
 Restrict the key to the Books API with a low quota cap, and add a Cloudflare rate-limiting rule for `/api/isbn/*`.
 
-## Building
+## Tests and build
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Run unit tests:
 
 ```bash
-ng test
+bun run test -- --watch=false
 ```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+Run Firestore rules tests:
 
 ```bash
-ng e2e
+bun run test:rules
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+The rules command starts its own Firestore emulator on port 8080. Stop `bun run emulators` first if that port is in use.
 
-## Additional Resources
+Build the production bundle:
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```bash
+bun run build
+```
+
+The production build reads `src/environments/environment.prod.ts`. The build warns when the initial bundle exceeds 500 kB raw.

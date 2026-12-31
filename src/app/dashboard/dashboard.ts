@@ -1,17 +1,28 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { AuthService } from '../auth/auth.service';
 import { Book, getProgress } from '../books/book';
 import { BookPreview } from '../books/book-preview/book-preview';
 import { BookStore } from '../books/book-store';
+import { LocalLibraryOffer } from '../books/local-library-offer/local-library-offer';
+import { SyncBanner } from '../books/sync-banner/sync-banner';
 import { AppNavigation } from '../shared/app-navigation/app-navigation';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [AppNavigation, BookPreview, RouterLink, TranslocoPipe],
+  imports: [
+    AppNavigation,
+    BookPreview,
+    LocalLibraryOffer,
+    RouterLink,
+    SyncBanner,
+    TranslocoPipe,
+  ],
   templateUrl: './dashboard.html',
 })
 export class Dashboard {
+  protected readonly auth = inject(AuthService);
   protected readonly store = inject(BookStore);
   protected readonly books = this.store.books;
   protected readonly currentlyReading = computed(() =>

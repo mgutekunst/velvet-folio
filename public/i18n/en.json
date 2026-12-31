@@ -16,7 +16,9 @@
     "label": "Main navigation",
     "home": "Home",
     "library": "Library",
-    "add": "Add"
+    "add": "Add",
+    "profileLabel": "Profile / Sign in",
+    "profile": "Profile"
   },
   "dashboard": {
     "eyebrow": "Your reading corner",
@@ -73,6 +75,20 @@
     "backToLibrary": "Back to library",
     "coverAlt": "Cover of {{title}}",
     "placeholderCover": "Placeholder cover for {{title}}",
+    "sync": {
+      "offline": "Offline — showing saved books. Changes will sync when you reconnect.",
+      "pending": "Syncing changes…",
+      "synced": "All changes synced",
+      "error": "Some changes could not be synced. Check your connection and try again."
+    },
+    "link": {
+      "title": "{count, plural, one {# book is saved on this device} other {# books are saved on this device}}",
+      "description": "Add them to your account to sync them across your devices. They stay in this browser until the transfer finishes.",
+      "add": "Add to account",
+      "adding": "Adding books…",
+      "dismiss": "Not now",
+      "error": "Your local books could not be added. They are still on this device; please try again."
+    },
     "status": {
       "want-to-read": "Want to read",
       "currently-reading": "Currently reading",
@@ -86,7 +102,7 @@
       "coverHelp": "Use an HTTPS image link. It appears when online; a placeholder is shown offline or if it fails to load.",
       "coverPhoto": "Take or choose a cover photo (optional)",
       "replaceCoverPhoto": "Retake or choose another",
-      "coverPhotoHelp": "A selected image is compressed and stored on this device. Your HTTPS link is used when no photo is set.",
+      "coverPhotoHelp": "A selected image is compressed and saved with your library so it can sync across your devices. Your HTTPS link is used when no photo is set.",
       "coverPhotoCompressing": "Preparing photo…",
       "removeCoverPhoto": "Remove photo",
       "status": "Reading state",
@@ -150,6 +166,124 @@
         "too-large": "This photo is too large to store after compression. Choose a smaller image."
       },
       "retry": "Try again"
+    }
+  },
+  "auth": {
+    "errors": {
+      "emailRequired": "Enter your email address.",
+      "invalidEmail": "Enter a valid email address.",
+      "passwordRequired": "Enter your password.",
+      "weakPassword": "Your password must be at least 6 characters long.",
+      "invalidCredentials": "The email address or password is incorrect. Please try again.",
+      "emailAlreadyInUse": "An account with this email address already exists. Sign in instead.",
+      "linkedOtherProvider": "This email address is already linked to another sign-in method. Sign in with the method you used before, then link this one from your account.",
+      "providerAlreadyLinked": "This sign-in method is already linked to your account.",
+      "tooManyRequests": "Too many attempts. Please wait a moment and try again.",
+      "network": "No connection to the sign-in service. Check your internet connection and try again.",
+      "requiresRecentLogin": "Please sign in again before making this change.",
+      "operationNotAllowed": "This sign-in method is not available right now.",
+      "unauthorizedDomain": "This domain is not allowed for sign-in. Please try again from the app's usual address.",
+      "userDisabled": "This account has been disabled.",
+      "popupClosed": "The sign-in window was closed or blocked before it finished. Please try again.",
+      "notSignedIn": "You are not signed in. Please sign in and try again.",
+      "deleteFailed": "Your library could not be deleted from the cloud. Your account was not deleted; please try again.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "profile": {
+      "quote": "A quiet corner for your books",
+      "headline": "Welcome to your personal reading world",
+      "subtitle": "Track your books, organize your reading list, and keep an eye on your reading progress, on this device or synced through your account."
+    },
+    "tabLogin": "Sign in",
+    "tabRegister": "Create account",
+    "modeLabel": "Sign-in or registration mode",
+    "google": "Continue with Google",
+    "googlePending": "Opening Google…",
+    "divider": "or with email",
+    "displayNameLabel": "Your first name or nickname",
+    "displayNameHint": "shown on your account",
+    "displayNamePlaceholder": "e.g. Nele",
+    "emailLabel": "Email address",
+    "emailPlaceholder": "you@example.com",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "••••••••",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgotPassword": "Forgot password?",
+    "submitLogin": "Sign in",
+    "submitRegister": "Create account",
+    "submitting": "Please wait…",
+    "reset": {
+      "title": "Reset password",
+      "description": "Enter your email address. We'll send you a link to reset your password.",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "sentTitle": "Check your inbox",
+      "sentDescription": "If an account exists for {{email}}, a reset link is on its way.",
+      "backToLogin": "Back to sign in"
+    },
+    "guest": {
+      "cta": "Continue as guest",
+      "notice": "Your books stay only in this browser on this device. Clearing your browser data will erase them. If you sign in later, you can move them into an account."
+    },
+    "advantages": {
+      "title": "Your benefits with Velvet Folio",
+      "offline": {
+        "title": "PWA & works offline",
+        "description": "Manage your books, covers, and reading progress even without an internet connection."
+      },
+      "sync": {
+        "title": "Automatic cloud synchronization",
+        "description": "Sign in to keep books, covers, and reading progress safely in sync across your devices."
+      },
+      "private": {
+        "title": "Your private reading sanctuary",
+        "description": "No ads, no pressure. Keep your books and reading progress in a calm space that is yours alone."
+      }
+    },
+    "account": {
+      "eyebrow": "Your account",
+      "noName": "Velvet Folio reader",
+      "linked": "Linked",
+      "signOut": "Sign out",
+      "signingOut": "Signing out…",
+      "providers": {
+        "label": "Sign-in methods",
+        "google": "Google",
+        "password": "Email & password"
+      },
+      "verification": {
+        "title": "Verify your email address",
+        "description": "We sent a confirmation email to {{email}}. Confirm it to finish setting up your account.",
+        "resend": "Resend email",
+        "resending": "Sending…",
+        "check": "Check again",
+        "checking": "Checking…",
+        "sent": "Confirmation email sent again.",
+        "verified": "Your email address is verified."
+      },
+      "methods": {
+        "title": "Sign-in methods",
+        "linkGoogle": "Link Google",
+        "linkingGoogle": "Opening Google…",
+        "addPasswordLabel": "Add a password",
+        "addPasswordPlaceholder": "At least 6 characters",
+        "addPasswordButton": "Add password",
+        "addingPassword": "Adding…",
+        "passwordLinked": "Password added."
+      },
+      "delete": {
+        "title": "Delete account",
+        "description": "Deletes your account and all books and covers stored in it. This cannot be undone.",
+        "action": "Delete account",
+        "confirmTitle": "Delete account?",
+        "confirmDescription": "All books and covers in your account will be permanently deleted. Enter your password to confirm.",
+        "confirmDescriptionGoogle": "All books and covers in your account will be permanently deleted. Confirm with Google to continue.",
+        "passwordLabel": "Current password",
+        "confirm": "Delete permanently",
+        "deleting": "Deleting account…",
+        "cancel": "Cancel"
+      }
     }
   }
 }

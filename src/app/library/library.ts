@@ -1,9 +1,12 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { AuthService } from '../auth/auth.service';
 import { Book, BookStatus } from '../books/book';
 import { BookCover } from '../books/book-cover/book-cover';
 import { BookStore } from '../books/book-store';
+import { LocalLibraryOffer } from '../books/local-library-offer/local-library-offer';
+import { SyncBanner } from '../books/sync-banner/sync-banner';
 import { AppNavigation } from '../shared/app-navigation/app-navigation';
 
 type LibraryFilter = 'all' | BookStatus;
@@ -16,10 +19,18 @@ type DeleteDialogState =
 
 @Component({
   selector: 'app-library',
-  imports: [AppNavigation, BookCover, RouterLink, TranslocoPipe],
+  imports: [
+    AppNavigation,
+    BookCover,
+    LocalLibraryOffer,
+    RouterLink,
+    SyncBanner,
+    TranslocoPipe,
+  ],
   templateUrl: './library.html',
 })
 export class Library {
+  protected readonly auth = inject(AuthService);
   protected readonly store = inject(BookStore);
   protected readonly filter = signal<LibraryFilter>('all');
   protected readonly deleteState = signal<DeleteDialogState>({ kind: 'closed' });

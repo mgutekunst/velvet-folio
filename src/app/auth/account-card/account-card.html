@@ -1,0 +1,401 @@
+<section
+  class="flex flex-col gap-space-lg rounded-2xl bg-surface-container-lowest p-space-lg shadow-card md:p-space-xl"
+  aria-labelledby="account-heading"
+>
+  @if (user(); as user) {
+    <header class="flex flex-col gap-space-md">
+      <div class="flex items-center gap-space-md">
+        <img
+          class="size-16 shrink-0 rounded-full object-cover ring-2 ring-primary-fixed"
+          [src]="user.photoURL || '/images/brand/reader-profile.jpg'"
+          alt=""
+        />
+        <div class="min-w-0">
+          <p class="m-0 text-label-sm font-extrabold uppercase tracking-widest text-tertiary">
+            {{ 'auth.account.eyebrow' | transloco }}
+          </p>
+          <h2
+            class="m-0 truncate font-display text-headline-md font-bold text-on-surface"
+            id="account-heading"
+          >
+            {{ user.displayName || ('auth.account.noName' | transloco) }}
+          </h2>
+          @if (user.email) {
+            <p class="m-0 truncate text-body-sm text-on-surface-variant">{{ user.email }}</p>
+          }
+        </div>
+      </div>
+      <div
+        class="flex flex-wrap gap-space-xs"
+        role="list"
+        [attr.aria-label]="'auth.account.providers.label' | transloco"
+      >
+        @for (providerId of user.providerIds; track providerId) {
+          <span
+            class="inline-flex items-center gap-1 rounded-full bg-chip px-3 py-1.5 text-label-sm font-bold text-on-surface-variant"
+            role="listitem"
+          >
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">{{
+              providerId === 'google.com' ? 'public' : 'key'
+            }}</span>
+            {{ providerLabelKey(providerId) | transloco }}
+          </span>
+        }
+      </div>
+    </header>
+
+    @if (linker.hasLocalBooks()) {
+      <section
+        class="flex flex-col gap-space-sm rounded-xl border border-primary/20 bg-primary-fixed/40 p-space-md"
+        aria-labelledby="local-books-heading"
+      >
+        <div class="flex items-start gap-space-sm">
+          <span
+            class="material-symbols-outlined mt-0.5 text-[20px] text-primary"
+            aria-hidden="true"
+            >library_add</span
+          >
+          <div class="min-w-0">
+            <h3
+              class="m-0 font-sans text-headline-sm font-bold text-on-surface"
+              id="local-books-heading"
+            >
+              {{ 'books.link.title' | transloco: { count: linker.localBookCount() } }}
+            </h3>
+            <p class="m-0 mt-1 text-body-sm text-on-surface-variant">
+              {{ 'books.link.description' | transloco }}
+            </p>
+          </div>
+        </div>
+        @if (linker.error()) {
+          <p
+            class="m-0 rounded-lg bg-error-container px-space-sm py-2 text-body-sm font-semibold text-on-error-container"
+            role="alert"
+          >
+            {{ 'books.link.error' | transloco }}
+          </p>
+        }
+        <div class="flex flex-wrap gap-space-sm">
+          <button
+            class="inline-flex min-h-10 items-center justify-center rounded-full bg-primary-container px-4 text-label-md font-bold text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+            type="button"
+            [disabled]="linker.linking()"
+            (click)="addLocalBooks()"
+          >
+            {{ (linker.linking() ? 'books.link.adding' : 'books.link.add') | transloco }}
+          </button>
+        </div>
+      </section>
+    }
+
+    @if (verifyMessage() === 'verified') {
+      <p
+        class="m-0 rounded-xl bg-secondary-container px-space-md py-2.5 text-body-sm font-semibold text-on-secondary-container"
+        role="status"
+      >
+        {{ 'auth.account.verification.verified' | transloco }}
+      </p>
+    }
+
+    @if (!user.emailVerified) {
+      <section
+        class="flex flex-col gap-space-sm rounded-xl border border-tertiary/30 bg-tertiary-fixed/50 p-space-md"
+        aria-labelledby="verify-heading"
+      >
+        <div class="flex items-start gap-space-sm">
+          <span class="material-symbols-outlined mt-0.5 text-[20px] text-tertiary" aria-hidden="true"
+            >mark_email_unread</span
+          >
+          <div class="min-w-0">
+            <h3
+              class="m-0 font-sans text-headline-sm font-bold text-on-surface"
+              id="verify-heading"
+            >
+              {{ 'auth.account.verification.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1 text-body-sm text-on-surface-variant">
+              {{ 'auth.account.verification.description' | transloco: { email: user.email ?? '' } }}
+            </p>
+          </div>
+        </div>
+        @if (verifyMessage() === 'sent') {
+          <p
+            class="m-0 rounded-lg bg-surface-container-lowest px-space-sm py-2 text-body-sm font-semibold text-secondary"
+            role="status"
+          >
+            {{ 'auth.account.verification.sent' | transloco }}
+          </p>
+        }
+        @if (verifyError(); as errorKey) {
+          <p
+            class="m-0 rounded-lg bg-error-container px-space-sm py-2 text-body-sm font-semibold text-on-error-container"
+            role="alert"
+          >
+            {{ 'auth.errors.' + errorKey | transloco }}
+          </p>
+        }
+        <div class="flex flex-wrap gap-space-sm">
+          <button
+            class="inline-flex min-h-10 items-center justify-center rounded-full bg-primary-container px-4 text-label-md font-bold text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+            type="button"
+            [disabled]="busy()"
+            (click)="resendVerification()"
+          >
+            {{
+              (pending() === 'resend'
+                ? 'auth.account.verification.resending'
+                : 'auth.account.verification.resend') | transloco
+            }}
+          </button>
+          <button
+            class="inline-flex min-h-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-low px-4 text-label-md font-bold text-on-primary-fixed-variant transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+            type="button"
+            [disabled]="busy()"
+            (click)="checkVerification()"
+          >
+            {{
+              (pending() === 'check'
+                ? 'auth.account.verification.checking'
+                : 'auth.account.verification.check') | transloco
+            }}
+          </button>
+        </div>
+      </section>
+    }
+
+    <section class="flex flex-col gap-space-sm" aria-labelledby="methods-heading">
+      <h3 class="m-0 font-display text-headline-sm font-bold text-on-surface" id="methods-heading">
+        {{ 'auth.account.methods.title' | transloco }}
+      </h3>
+
+      @if (linkError(); as errorKey) {
+        <p
+          class="m-0 rounded-xl bg-error-container px-space-md py-2.5 text-body-sm font-semibold text-on-error-container"
+          role="alert"
+        >
+          {{ 'auth.errors.' + errorKey | transloco }}
+        </p>
+      }
+      @if (linkMessage(); as message) {
+        <p
+          class="m-0 rounded-xl bg-secondary-container px-space-md py-2.5 text-body-sm font-semibold text-on-secondary-container"
+          role="status"
+        >
+          {{ 'auth.account.methods.' + message | transloco }}
+        </p>
+      }
+
+      <div
+        class="flex flex-wrap items-center justify-between gap-space-sm rounded-xl bg-surface-container-low p-space-md"
+      >
+        <div class="flex min-w-0 items-center gap-space-sm">
+          <span
+            class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-container-lowest text-primary"
+            aria-hidden="true"
+          >
+            <span class="material-symbols-outlined text-[20px]">public</span>
+          </span>
+          <p class="m-0 text-label-lg font-bold text-on-surface">
+            {{ 'auth.account.providers.google' | transloco }}
+          </p>
+        </div>
+        @if (hasProvider(user, 'google.com')) {
+          <span
+            class="inline-flex items-center gap-1 rounded-full bg-secondary-container px-3 py-1.5 text-label-sm font-bold text-on-secondary-container"
+          >
+            <span class="material-symbols-outlined text-sm" aria-hidden="true">check</span>
+            {{ 'auth.account.linked' | transloco }}
+          </span>
+        } @else {
+          <button
+            class="inline-flex min-h-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest px-4 text-label-md font-bold text-primary transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+            type="button"
+            [disabled]="busy()"
+            (click)="linkGoogle()"
+          >
+            {{
+              (pending() === 'link-google'
+                ? 'auth.account.methods.linkingGoogle'
+                : 'auth.account.methods.linkGoogle') | transloco
+            }}
+          </button>
+        }
+      </div>
+
+      <div class="rounded-xl bg-surface-container-low p-space-md">
+        @if (hasProvider(user, 'password')) {
+          <div class="flex flex-wrap items-center justify-between gap-space-sm">
+            <div class="flex min-w-0 items-center gap-space-sm">
+              <span
+                class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-container-lowest text-primary"
+                aria-hidden="true"
+              >
+                <span class="material-symbols-outlined text-[20px]">key</span>
+              </span>
+              <p class="m-0 text-label-lg font-bold text-on-surface">
+                {{ 'auth.account.providers.password' | transloco }}
+              </p>
+            </div>
+            <span
+              class="inline-flex items-center gap-1 rounded-full bg-secondary-container px-3 py-1.5 text-label-sm font-bold text-on-secondary-container"
+            >
+              <span class="material-symbols-outlined text-sm" aria-hidden="true">check</span>
+              {{ 'auth.account.linked' | transloco }}
+            </span>
+          </div>
+        } @else {
+          <form class="flex flex-col gap-space-sm" novalidate (submit)="linkPassword($event)">
+            <label
+              class="flex items-center gap-2 text-label-lg font-bold text-on-surface"
+              for="account-password"
+            >
+              <span
+                class="grid size-10 shrink-0 place-items-center rounded-full bg-surface-container-lowest text-primary"
+                aria-hidden="true"
+              >
+                <span class="material-symbols-outlined text-[20px]">key</span>
+              </span>
+              {{ 'auth.account.methods.addPasswordLabel' | transloco }}
+            </label>
+            <div class="flex flex-wrap items-center gap-space-sm">
+              <input
+                class="h-11 min-w-48 flex-1 rounded-xl bg-surface-container-lowest px-4 text-body-md text-on-surface placeholder:text-outline transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+                id="account-password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                placeholder="{{ 'auth.account.methods.addPasswordPlaceholder' | transloco }}"
+                [value]="password()"
+                [disabled]="busy()"
+                (input)="onPassword($event)"
+              />
+              <button
+                class="inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-primary-container px-4 text-label-md font-bold text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+                type="submit"
+                [disabled]="busy()"
+              >
+                {{
+                  (pending() === 'link-password'
+                    ? 'auth.account.methods.addingPassword'
+                    : 'auth.account.methods.addPasswordButton') | transloco
+                }}
+              </button>
+            </div>
+          </form>
+        }
+      </div>
+    </section>
+
+    <section class="flex flex-col gap-space-sm">
+      @if (accountError(); as errorKey) {
+        <p
+          class="m-0 rounded-xl bg-error-container px-space-md py-2.5 text-body-sm font-semibold text-on-error-container"
+          role="alert"
+        >
+          {{ 'auth.errors.' + errorKey | transloco }}
+        </p>
+      }
+      <button
+        class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-outline-variant bg-surface-container-low px-4 text-label-lg font-bold text-on-primary-fixed-variant transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+        type="button"
+        [disabled]="busy()"
+        (click)="signOut()"
+      >
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">logout</span>
+        {{
+          (pending() === 'sign-out' ? 'auth.account.signingOut' : 'auth.account.signOut')
+            | transloco
+        }}
+      </button>
+    </section>
+
+    <section
+      class="flex flex-col gap-space-sm rounded-xl border border-error/30 bg-error-container/40 p-space-md"
+      aria-labelledby="delete-heading"
+    >
+      <h3 class="m-0 font-sans text-headline-sm font-bold text-on-error-container" id="delete-heading">
+        {{ 'auth.account.delete.title' | transloco }}
+      </h3>
+      <p class="m-0 text-body-sm text-on-surface-variant">
+        {{ 'auth.account.delete.description' | transloco }}
+      </p>
+
+      @if (!confirmingDelete()) {
+        <button
+          class="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-error px-4 text-label-md font-bold text-on-error transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:cursor-wait disabled:opacity-60 sm:w-auto"
+          type="button"
+          [disabled]="busy()"
+          (click)="startDelete()"
+        >
+          {{ 'auth.account.delete.action' | transloco }}
+        </button>
+      } @else {
+        <form
+          class="flex flex-col gap-space-sm rounded-xl bg-surface-container-lowest p-space-md"
+          novalidate
+          (submit)="confirmDelete($event)"
+        >
+          <p class="m-0 text-label-lg font-bold text-on-error-container">
+            {{ 'auth.account.delete.confirmTitle' | transloco }}
+          </p>
+          <p class="m-0 text-body-sm text-on-surface-variant">
+            {{
+              (hasProvider(user, 'password')
+                ? 'auth.account.delete.confirmDescription'
+                : 'auth.account.delete.confirmDescriptionGoogle') | transloco
+            }}
+          </p>
+          @if (deleteError(); as errorKey) {
+            <p
+              class="m-0 rounded-lg bg-error-container px-space-sm py-2 text-body-sm font-semibold text-on-error-container"
+              role="alert"
+            >
+              {{ 'auth.errors.' + errorKey | transloco }}
+            </p>
+          }
+          @if (hasProvider(user, 'password')) {
+            <div class="flex flex-col gap-1.5">
+              <label
+                class="text-label-md font-semibold text-on-surface-variant"
+                for="account-delete-password"
+              >
+                {{ 'auth.account.delete.passwordLabel' | transloco }}
+              </label>
+              <input
+                class="h-11 w-full rounded-xl bg-surface-container px-4 text-body-md text-on-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+                id="account-delete-password"
+                name="deletePassword"
+                type="password"
+                autocomplete="current-password"
+                [value]="deletePassword()"
+                [disabled]="busy()"
+                (input)="onDeletePassword($event)"
+              />
+            </div>
+          }
+          <div class="flex flex-wrap items-center gap-space-sm">
+            <button
+              class="inline-flex min-h-11 flex-1 items-center justify-center rounded-full border border-outline-variant bg-surface-container-low px-4 text-label-md font-bold text-on-primary-fixed-variant transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+              type="button"
+              [disabled]="busy()"
+              (click)="cancelDelete()"
+            >
+              {{ 'auth.account.delete.cancel' | transloco }}
+            </button>
+            <button
+              class="inline-flex min-h-11 flex-1 items-center justify-center rounded-full bg-error px-4 text-label-md font-bold text-on-error transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error disabled:cursor-wait disabled:opacity-60"
+              type="submit"
+              [disabled]="busy()"
+            >
+              {{
+                (pending() === 'delete'
+                  ? 'auth.account.delete.deleting'
+                  : 'auth.account.delete.confirm') | transloco
+              }}
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+</section>

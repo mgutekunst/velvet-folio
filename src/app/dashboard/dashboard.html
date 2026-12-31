@@ -36,6 +36,9 @@
       {{ 'dashboard.greeting.question' | transloco }}
     </p>
 
+    <app-sync-banner />
+    <app-local-library-offer />
+
     <aside
       class="relative overflow-hidden rounded-2xl bg-surface-container-lowest/80 p-space-md shadow-card backdrop-blur-md"
       [attr.aria-label]="'dashboard.quote.label' | transloco"
@@ -59,7 +62,7 @@
       </div>
     </aside>
 
-    @if (store.booksResource.error()) {
+    @if (store.loadError()) {
       <div
         class="rounded-xl border border-error/30 bg-error-container p-space-md text-on-error-container"
         role="alert"
@@ -73,7 +76,7 @@
           {{ 'books.errors.retry' | transloco }}
         </button>
       </div>
-    } @else if (store.booksResource.isLoading()) {
+    } @else if (store.isLoading()) {
       <p
         class="m-0 rounded-2xl bg-surface-container-lowest p-space-lg text-body-md text-on-surface-variant"
         role="status"
@@ -149,9 +152,11 @@
             <span class="material-symbols-outlined text-lg" aria-hidden="true">add</span>
             {{ 'navigation.addBook' | transloco }}
           </a>
-          <p class="mt-4 text-body-sm text-on-surface-variant">
-            {{ 'dashboard.localStorageNotice' | transloco }}
-          </p>
+          @if (!auth.isSignedIn()) {
+            <p class="mt-4 text-body-sm text-on-surface-variant">
+              {{ 'dashboard.localStorageNotice' | transloco }}
+            </p>
+          }
         </section>
       } @else {
         @if (currentlyReading()[0]; as book) {
@@ -239,9 +244,11 @@
             <app-book-preview [book]="book" />
           </section>
         }
-        <p class="m-0 text-center text-body-sm text-on-surface-variant">
-          {{ 'dashboard.localStorageNotice' | transloco }}
-        </p>
+        @if (!auth.isSignedIn()) {
+          <p class="m-0 text-center text-body-sm text-on-surface-variant">
+            {{ 'dashboard.localStorageNotice' | transloco }}
+          </p>
+        }
       }
     }
   </div>

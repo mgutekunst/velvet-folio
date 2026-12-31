@@ -1,10 +1,25 @@
+import { WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { vi } from 'vitest';
+import type { AuthUser } from '../auth/auth-user';
+import { AuthService } from '../auth/auth.service';
 import { Book } from '../books/book';
-import { BookRepository } from '../books/book-repository';
+import { BookLibrarySnapshot } from '../books/book-repository';
+import { CloudBookRepository } from '../books/cloud-book-repository';
+import { LocalBookRepository } from '../books/local-book-repository';
+import { LocalLibraryLinkService } from '../books/local-library-link.service';
 import { Library } from './library';
+
+const signedInReader: AuthUser = {
+  uid: 'reader-1',
+  email: 'reader@example.com',
+  emailVerified: true,
+  displayName: 'Reader',
+  photoURL: null,
+  providerIds: ['password'],
+};
 
 describe('Library', () => {
   const books: Book[] = [
@@ -15,11 +30,59 @@ describe('Library', () => {
   let persistedBooks: Book[];
   let deletedBookIds: string[];
   let deleteFails: boolean;
+  let auth: {
+    user: WritableSignal<AuthUser | null | undefined>;
+    isSignedIn: WritableSignal<boolean>;
+  };
+  let cloudRepository: {
+    getAll: ReturnType<typeof vi.fn>;
+    put: ReturnType<typeof vi.fn>;
+    delete: ReturnType<typeof vi.fn>;
+    watchAll: ReturnType<typeof vi.fn>;
+  };
+  let linker: {
+    shouldOffer: WritableSignal<boolean>;
+    localBookCount: WritableSignal<number>;
+    linking: WritableSignal<boolean>;
+    error: WritableSignal<boolean>;
+    linkLocalBooks: ReturnType<typeof vi.fn>;
+    dismissOffer: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
     persistedBooks = [...books];
     deletedBookIds = [];
     deleteFails = false;
+    auth = {
+      user: signal<AuthUser | null | undefined>(null),
+      isSignedIn: signal(false),
+    };
+    linker = {
+      shouldOffer: signal(false),
+      localBookCount: signal(0),
+      linking: signal(false),
+      error: signal(false),
+      linkLocalBooks: vi.fn(async () => true),
+      dismissOffer: vi.fn(),
+    };
+    cloudRepository = {
+      getAll: vi.fn(async (): Promise<Book[]> => [...persistedBooks]),
+      put: vi.fn(async (): Promise<void> => undefined),
+      delete: vi.fn(async (): Promise<void> => undefined),
+      watchAll: vi.fn(
+        (
+          onSnapshot: (snapshot: BookLibrarySnapshot) => void,
+          _onError: (error: unknown) => void,
+        ) => {
+          onSnapshot({
+            books: [...persistedBooks],
+            fromCache: false,
+            hasPendingWrites: false,
+          });
+          return vi.fn();
+        },
+      ),
+    };
     await TestBed.configureTestingModule({
       imports: [
         Library,
@@ -70,6 +133,23 @@ describe('Library', () => {
                   load: 'Load failed',
                   delete: 'This book could not be removed. Please try again.',
                   retry: 'Try again',
+                },
+                sync: {
+                  offline: 'Offline — showing saved books. Changes will sync when you reconnect.',
+                  pending: 'Syncing changes…',
+                  synced: 'All changes synced',
+                  error: 'Some changes could not be synced. Check your connection and try again.',
+                },
+                link: {
+                  title:
+                    '{count, plural, one {# book is saved on this device} other {# books are saved on this device}}',
+                  description:
+                    'Add them to your account to sync them across your devices. They stay in this browser until the transfer finishes.',
+                  add: 'Add to account',
+                  adding: 'Adding books…',
+                  dismiss: 'Not now',
+                  error:
+                    'Your local books could not be added. They are still on this device; please try again.',
                 },
               },
               common: { loading: 'Loading' },
@@ -123,6 +203,23 @@ describe('Library', () => {
                   delete: 'Dieses Buch konnte nicht gelöscht werden. Bitte versuche es erneut.',
                   retry: 'Erneut versuchen',
                 },
+                sync: {
+                  offline: 'Offline – gespeicherte Bücher werden angezeigt.',
+                  pending: 'Änderungen werden synchronisiert…',
+                  synced: 'Alle Änderungen sind synchronisiert',
+                  error: 'Einige Änderungen konnten nicht synchronisiert werden.',
+                },
+                link: {
+                  title:
+                    '{count, plural, one {# Buch ist auf diesem Gerät gespeichert} other {# Bücher sind auf diesem Gerät gespeichert}}',
+                  description:
+                    'Füge sie zu deinem Konto hinzu, um sie über deine Geräte hinweg zu synchronisieren. Sie bleiben in diesem Browser, bis die Übertragung abgeschlossen ist.',
+                  add: 'Zum Konto hinzufügen',
+                  adding: 'Bücher werden hinzugefügt…',
+                  dismiss: 'Nicht jetzt',
+                  error:
+                    'Deine lokalen Bücher konnten nicht hinzugefügt werden. Sie sind noch auf diesem Gerät; bitte versuche es erneut.',
+                },
               },
               common: { loading: 'Lädt' },
             },
@@ -132,8 +229,9 @@ describe('Library', () => {
       ],
       providers: [
         provideRouter([]),
+        { provide: AuthService, useValue: auth },
         {
-          provide: BookRepository,
+          provide: LocalBookRepository,
           useValue: {
             getAll: async () => [...persistedBooks],
             put: async () => undefined,
@@ -146,6 +244,8 @@ describe('Library', () => {
             },
           },
         },
+        { provide: CloudBookRepository, useValue: cloudRepository },
+        { provide: LocalLibraryLinkService, useValue: linker },
       ],
     }).compileComponents();
   });
@@ -298,5 +398,30 @@ describe('Library', () => {
       'This book could not be removed. Please try again.',
     );
     expect(compiled.querySelectorAll('article')).toHaveLength(3);
+  });
+
+  it('shows the local storage notice when signed out', async () => {
+    const fixture = TestBed.createComponent(Library);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Stored on this device');
+    expect(cloudRepository.watchAll).not.toHaveBeenCalled();
+    expect(cloudRepository.getAll).not.toHaveBeenCalled();
+  });
+
+  it('hides the local storage notice and reads the cloud library when signed in', async () => {
+    auth.user.set(signedInReader);
+    auth.isSignedIn.set(true);
+    const fixture = TestBed.createComponent(Library);
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.textContent).not.toContain('Stored on this device');
+    expect(cloudRepository.watchAll).toHaveBeenCalledTimes(1);
+    expect(cloudRepository.getAll).not.toHaveBeenCalled();
+    expect(compiled.textContent).toContain('Reading book');
+    expect(compiled.textContent).toContain('All changes synced');
   });
 });

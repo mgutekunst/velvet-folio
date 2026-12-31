@@ -1,0 +1,55 @@
+@if (linker.shouldOffer()) {
+  <aside
+    class="flex flex-col gap-space-sm rounded-2xl border border-primary/20 bg-surface-container-lowest p-space-md shadow-card md:p-space-lg"
+    role="region"
+    aria-labelledby="local-library-offer-title"
+  >
+    <div class="flex items-start gap-space-sm">
+      <span
+        class="grid size-10 shrink-0 place-items-center rounded-full bg-primary-fixed text-primary"
+        aria-hidden="true"
+      >
+        <span class="material-symbols-outlined text-[20px]">library_add</span>
+      </span>
+      <div class="min-w-0">
+        <h2
+          class="m-0 font-sans text-headline-sm font-bold text-on-surface"
+          id="local-library-offer-title"
+        >
+          {{ 'books.link.title' | transloco: { count: linker.localBookCount() } }}
+        </h2>
+        <p class="m-0 mt-1 text-body-sm text-on-surface-variant">
+          {{ 'books.link.description' | transloco }}
+        </p>
+      </div>
+    </div>
+
+    @if (linker.error()) {
+      <p
+        class="m-0 rounded-xl bg-error-container px-space-md py-2.5 text-body-sm font-semibold text-on-error-container"
+        role="alert"
+      >
+        {{ 'books.link.error' | transloco }}
+      </p>
+    }
+
+    <div class="flex flex-wrap gap-space-sm">
+      <button
+        class="inline-flex min-h-10 items-center justify-center rounded-full bg-primary-container px-4 text-label-md font-bold text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+        type="button"
+        [disabled]="linker.linking()"
+        (click)="linker.linkLocalBooks()"
+      >
+        {{ (linker.linking() ? 'books.link.adding' : 'books.link.add') | transloco }}
+      </button>
+      <button
+        class="inline-flex min-h-10 items-center justify-center rounded-full border border-outline-variant bg-surface-container-low px-4 text-label-md font-bold text-on-primary-fixed-variant transition-colors hover:bg-surface-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60"
+        type="button"
+        [disabled]="linker.linking()"
+        (click)="linker.dismissOffer()"
+      >
+        {{ 'books.link.dismiss' | transloco }}
+      </button>
+    </div>
+  </aside>
+}

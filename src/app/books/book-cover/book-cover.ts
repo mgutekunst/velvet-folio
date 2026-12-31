@@ -1,5 +1,6 @@
-import { Component, computed, effect, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { BookCoverStore } from '../book-cover-store';
 
 @Component({
   selector: 'app-book-cover',
@@ -9,9 +10,14 @@ import { TranslocoPipe } from '@jsverse/transloco';
 export class BookCover {
   readonly url = input<string | undefined>();
   readonly image = input<Blob | undefined>();
+  readonly bookId = input<string | undefined>();
+  readonly hasCover = input(false);
+  readonly coverUpdatedAt = input<number | undefined>();
   readonly title = input.required<string>();
   readonly variant = input<'cover' | 'thumbnail'>('cover');
 
+  private readonly coverStore = inject(BookCoverStore);
+  private readonly remoteImage = signal<Blob | undefined>(undefined);
   private readonly imageUrl = signal<string | undefined>(undefined);
   private readonly failedUrl = signal<string | undefined>(undefined);
   protected readonly sourceUrl = computed(() => {
@@ -36,7 +42,31 @@ export class BookCover {
 
   constructor() {
     effect((onCleanup) => {
-      const image = this.image();
+      const directImage = this.image();
+      const bookId = this.bookId();
+      const hasCover = this.hasCover();
+      const coverUpdatedAt = this.coverUpdatedAt();
+      const userId = this.coverStore.userId();
+
+      if (directImage || !hasCover || !bookId || !userId) {
+        this.remoteImage.set(undefined);
+        return;
+      }
+
+      this.remoteImage.set(undefined);
+      let cancelled = false;
+      onCleanup(() => {
+        cancelled = true;
+      });
+      void this.coverStore.load(bookId, coverUpdatedAt).then((image) => {
+        if (!cancelled) {
+          this.remoteImage.set(image);
+        }
+      });
+    });
+
+    effect((onCleanup) => {
+      const image = this.image() ?? this.remoteImage();
       this.url();
       this.failedUrl.set(undefined);
 

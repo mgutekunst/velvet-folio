@@ -1,0 +1,157 @@
+<app-navigation labelKey="navigation.profileLabel" [showAddBook]="false" />
+
+<main
+  class="relative isolate min-h-dvh overflow-hidden bg-surface px-gutter pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:px-gutter-desktop"
+  id="main-content"
+>
+  <div
+    class="pointer-events-none absolute -right-12 -top-10 -z-10 size-48 rounded-full bg-primary-fixed/40 blur-3xl"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute -left-12 top-44 -z-10 size-40 rounded-full bg-tertiary-fixed/30 blur-2xl"
+    aria-hidden="true"
+  ></div>
+  <div
+    class="pointer-events-none absolute -right-10 top-96 -z-10 size-36 rounded-full bg-secondary-container/40 blur-2xl"
+    aria-hidden="true"
+  ></div>
+
+  <div class="mx-auto flex w-full max-w-[54rem] flex-col gap-space-xl">
+    <section class="relative z-10 flex flex-col items-center px-margin pb-space-lg pt-2 text-center">
+      <div class="relative mb-space-sm">
+        <div
+          class="flex size-20 items-center justify-center rounded-full bg-surface-container-high p-3 shadow-sm"
+        >
+          <img
+            class="size-full object-contain"
+            src="/images/brand/velvet-folio-logo.jpg"
+            alt=""
+          />
+        </div>
+        <div
+          class="absolute -bottom-1 -right-1 flex items-center justify-center rounded-full bg-secondary-container p-1 text-on-secondary-container shadow-sm"
+          aria-hidden="true"
+        >
+          <span
+            class="material-symbols-outlined text-[16px]"
+            style="font-variation-settings: 'FILL' 1"
+            >favorite</span
+          >
+        </div>
+      </div>
+      <div
+        class="mb-space-sm inline-flex items-center gap-1.5 rounded-full bg-surface-container px-space-md py-1 text-label-sm font-bold text-on-surface-variant shadow-xs"
+      >
+        <span class="material-symbols-outlined text-[14px] text-tertiary" aria-hidden="true"
+          >menu_book</span
+        >
+        <span>{{ 'auth.profile.quote' | transloco }}</span>
+      </div>
+      <h1
+        class="m-0 mb-space-xs max-w-[320px] font-display text-headline-lg-mobile font-semibold leading-snug text-on-surface md:max-w-[30rem]"
+      >
+        {{ 'auth.profile.headline' | transloco }}
+      </h1>
+      <p class="m-0 max-w-[320px] text-body-md text-on-surface-variant md:max-w-[30rem]">
+        {{ 'auth.profile.subtitle' | transloco }}
+      </p>
+    </section>
+
+    <section class="relative z-10">
+      @if (auth.isSignedIn()) {
+        <app-account-card />
+      } @else {
+        <app-welcome-card (authenticated)="onAuthenticated($event)" />
+      }
+    </section>
+
+    <section class="relative z-10" aria-labelledby="advantages-heading">
+      <div class="mb-space-sm flex items-center justify-between gap-space-sm">
+        <h2
+          class="m-0 font-display text-headline-md font-bold text-on-surface"
+          id="advantages-heading"
+        >
+          {{ 'auth.advantages.title' | transloco }}
+        </h2>
+        <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true"
+          >auto_awesome</span
+        >
+      </div>
+      <div class="flex flex-col gap-space-sm md:grid md:grid-cols-3">
+        <article
+          class="flex items-start gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-card"
+        >
+          <div
+            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary-container text-on-secondary-container"
+            aria-hidden="true"
+          >
+            <span class="material-symbols-outlined text-[20px]">offline_pin</span>
+          </div>
+          <div class="flex min-w-0 flex-col">
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'auth.advantages.offline.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-0.5 text-body-sm text-on-surface-variant">
+              {{ 'auth.advantages.offline.description' | transloco }}
+            </p>
+          </div>
+        </article>
+        <article
+          class="flex items-start gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-card"
+        >
+          <div
+            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-on-primary-fixed"
+            aria-hidden="true"
+          >
+            <span class="material-symbols-outlined text-[20px]">cloud_sync</span>
+          </div>
+          <div class="flex min-w-0 flex-col">
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'auth.advantages.sync.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-0.5 text-body-sm text-on-surface-variant">
+              {{ 'auth.advantages.sync.description' | transloco }}
+            </p>
+          </div>
+        </article>
+        <article
+          class="flex items-start gap-space-md rounded-2xl bg-surface-container-lowest p-space-md shadow-card"
+        >
+          <div
+            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-tertiary-fixed text-on-tertiary-fixed"
+            aria-hidden="true"
+          >
+            <span class="material-symbols-outlined text-[20px]">shelves</span>
+          </div>
+          <div class="flex min-w-0 flex-col">
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'auth.advantages.private.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-0.5 text-body-sm text-on-surface-variant">
+              {{ 'auth.advantages.private.description' | transloco }}
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    @if (!auth.isSignedIn()) {
+      <section class="relative z-10 flex flex-col items-center pb-space-lg text-center">
+        <button
+          class="inline-flex min-h-11 items-center gap-space-xs rounded-full bg-primary-fixed/60 px-space-md py-2 text-label-lg font-bold text-primary transition-colors hover:bg-primary-fixed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          type="button"
+          (click)="continueAsGuest()"
+        >
+          <span>{{ 'auth.guest.cta' | transloco }}</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true"
+            >arrow_forward</span
+          >
+        </button>
+        <p class="mt-space-sm max-w-[26rem] text-body-sm text-on-surface-variant">
+          {{ 'auth.guest.notice' | transloco }}
+        </p>
+      </section>
+    }
+  </div>
+</main>

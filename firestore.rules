@@ -1,0 +1,73 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function validBook() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['title', 'status', 'createdAt'])
+        && data.keys().hasOnly([
+          'title',
+          'author',
+          'isbn',
+          'coverUrl',
+          'status',
+          'totalPages',
+          'currentPage',
+          'createdAt',
+          'updatedAt',
+          'completedAt',
+          'hasCover',
+          'coverUpdatedAt'
+        ])
+        && data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 200
+        && data.title.matches('.*\\S.*')
+        && (!('author' in data) || (data.author is string && data.author.size() <= 160))
+        && (!('isbn' in data) || (data.isbn is string && data.isbn.size() <= 32))
+        && (!('coverUrl' in data) || (
+          data.coverUrl is string
+          && data.coverUrl.size() <= 2048
+          && data.coverUrl.matches('^https://.*')
+        ))
+        && data.status in ['want-to-read', 'currently-reading', 'read']
+        && (!('totalPages' in data) || (data.totalPages is int && data.totalPages > 0))
+        && (!('currentPage' in data) || (data.currentPage is int && data.currentPage >= 0))
+        && (!('currentPage' in data)
+          || !('totalPages' in data)
+          || data.currentPage <= data.totalPages)
+        && data.createdAt is timestamp
+        && (!('updatedAt' in data) || data.updatedAt is timestamp)
+        && (!('completedAt' in data) || data.completedAt is timestamp)
+        && (!('hasCover' in data) || data.hasCover is bool)
+        && (!('coverUpdatedAt' in data) || data.coverUpdatedAt is timestamp);
+    }
+
+    function validCover() {
+      let data = request.resource.data;
+      return data.keys().hasAll(['image', 'updatedAt'])
+        && data.keys().hasOnly(['image', 'updatedAt'])
+        && data.image is bytes
+        && data.image.size() <= 500 * 1024
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /books/{bookId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validBook();
+      }
+
+      match /covers/{bookId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validCover();
+      }
+    }
+  }
+}
