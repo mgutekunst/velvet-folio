@@ -201,11 +201,11 @@ export class BookForm {
     this.scannerOpen.set(false);
   }
 
-  protected isbnScanned(isbn: string): void {
+  protected async isbnScanned(isbn: string): Promise<void> {
     this.scannerOpen.set(false);
     this.model.update((model) => ({ ...model, isbn: normalizeIsbn(isbn) }));
     this.isbnChanged();
-    void this.lookupIsbn();
+    await this.lookupIsbn();
   }
 
   protected async lookupIsbn(): Promise<void> {
