@@ -2,13 +2,14 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AppNavigation } from '../../shared/app-navigation/app-navigation';
+import { SiteFooter } from '../../shared/site-footer/site-footer';
 import { Book, validatePageValues, withReadingDetails } from '../book';
 import { BookStore } from '../book-store';
 import { BookForm, BookFormValue } from '../book-form/book-form';
 
 @Component({
   selector: 'app-update-reading',
-  imports: [AppNavigation, BookForm, RouterLink, TranslocoPipe],
+  imports: [AppNavigation, BookForm, RouterLink, SiteFooter, TranslocoPipe],
   templateUrl: './update-reading.html',
 })
 export class UpdateReading {

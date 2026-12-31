@@ -1,0 +1,221 @@
+<app-navigation />
+
+<main
+  class="min-h-dvh bg-surface px-gutter pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-space-xl md:px-gutter-desktop"
+  id="main-content"
+>
+  <div class="mx-auto flex w-full max-w-[54rem] flex-col gap-space-lg">
+    <header>
+      <p class="m-0 text-label-sm font-extrabold uppercase tracking-widest text-tertiary">
+        {{ 'legal.privacy.eyebrow' | transloco }}
+      </p>
+      <h1
+        class="m-0 font-display text-headline-lg-mobile font-semibold text-on-surface md:text-headline-lg"
+      >
+        {{ 'legal.privacy.title' | transloco }}
+      </h1>
+      <p class="m-0 mt-space-sm text-body-md text-on-surface-variant">
+        {{ 'legal.privacy.intro' | transloco }}
+      </p>
+    </header>
+
+    <article
+      class="flex flex-col gap-space-lg rounded-2xl bg-surface-container-lowest p-space-lg text-body-md text-on-surface-variant shadow-card md:p-space-xl"
+    >
+      <section aria-labelledby="privacy-controller-heading">
+        <h2
+          class="m-0 font-display text-headline-md text-on-surface"
+          id="privacy-controller-heading"
+        >
+          {{ 'legal.privacy.controller.heading' | transloco }}
+        </h2>
+        <p class="m-0 mt-space-sm">{{ 'legal.privacy.controller.text' | transloco }}</p>
+        <address class="mt-space-sm not-italic">
+          <p class="m-0 text-on-surface">{{ operator.name }}</p>
+          <p class="m-0">{{ operator.postalAddress }}</p>
+          <p class="m-0 mt-space-xs">
+            {{ 'legal.emailLabel' | transloco }}:
+            <a
+              class="font-bold text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              [href]="'mailto:' + operator.email"
+              >{{ operator.email }}</a
+            >
+          </p>
+        </address>
+      </section>
+
+      <section aria-labelledby="privacy-data-heading">
+        <h2 class="m-0 font-display text-headline-md text-on-surface" id="privacy-data-heading">
+          {{ 'legal.privacy.data.heading' | transloco }}
+        </h2>
+        <div class="mt-space-sm flex flex-col gap-space-md">
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.data.account.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.data.account.text' | transloco }}</p>
+          </div>
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.data.library.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.data.library.text' | transloco }}</p>
+          </div>
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.data.guest.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.data.guest.text' | transloco }}</p>
+          </div>
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.data.technical.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.data.technical.text' | transloco }}</p>
+          </div>
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.data.analytics.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.data.analytics.text' | transloco }}</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="privacy-purposes-heading">
+        <h2 class="m-0 font-display text-headline-md text-on-surface" id="privacy-purposes-heading">
+          {{ 'legal.privacy.purposes.heading' | transloco }}
+        </h2>
+        <p class="m-0 mt-space-sm">{{ 'legal.privacy.purposes.text' | transloco }}</p>
+      </section>
+
+      <section aria-labelledby="privacy-processors-heading">
+        <h2
+          class="m-0 font-display text-headline-md text-on-surface"
+          id="privacy-processors-heading"
+        >
+          {{ 'legal.privacy.processors.heading' | transloco }}
+        </h2>
+        <p class="m-0 mt-space-sm">{{ 'legal.privacy.processors.intro' | transloco }}</p>
+        <div class="mt-space-sm flex flex-col gap-space-md">
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.processors.google.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.processors.google.text' | transloco }}</p>
+            <a
+              class="mt-1 inline-flex min-h-9 items-center text-label-md font-bold text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              href="https://policies.google.com/privacy"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {{ 'legal.privacy.processors.google.link' | transloco }}
+            </a>
+          </div>
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.processors.cloudflare.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.processors.cloudflare.text' | transloco }}</p>
+            <a
+              class="mt-1 inline-flex min-h-9 items-center text-label-md font-bold text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              href="https://www.cloudflare.com/privacypolicy/"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              {{ 'legal.privacy.processors.cloudflare.link' | transloco }}
+            </a>
+          </div>
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.processors.transfer.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.processors.transfer.text' | transloco }}</p>
+          </div>
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.processors.sharing.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.processors.sharing.text' | transloco }}</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="privacy-cookies-heading">
+        <h2 class="m-0 font-display text-headline-md text-on-surface" id="privacy-cookies-heading">
+          {{ 'legal.privacy.cookies.heading' | transloco }}
+        </h2>
+        <p class="m-0 mt-space-sm">{{ 'legal.privacy.cookies.text' | transloco }}</p>
+      </section>
+
+      <section aria-labelledby="privacy-retention-heading">
+        <h2
+          class="m-0 font-display text-headline-md text-on-surface"
+          id="privacy-retention-heading"
+        >
+          {{ 'legal.privacy.retention.heading' | transloco }}
+        </h2>
+        <div class="mt-space-sm flex flex-col gap-space-md">
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.retention.account.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.retention.account.text' | transloco }}</p>
+          </div>
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.retention.guest.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.retention.guest.text' | transloco }}</p>
+          </div>
+          <div>
+            <h3 class="m-0 font-sans text-label-lg font-bold text-on-surface">
+              {{ 'legal.privacy.retention.logs.title' | transloco }}
+            </h3>
+            <p class="m-0 mt-1">{{ 'legal.privacy.retention.logs.text' | transloco }}</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="privacy-rights-heading">
+        <h2 class="m-0 font-display text-headline-md text-on-surface" id="privacy-rights-heading">
+          {{ 'legal.privacy.rights.heading' | transloco }}
+        </h2>
+        <p class="m-0 mt-space-sm">
+          {{ 'legal.privacy.rights.text' | transloco }}
+          <a
+            class="font-bold text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            [href]="'mailto:' + operator.email"
+            >{{ operator.email }}</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="privacy-security-heading">
+        <h2 class="m-0 font-display text-headline-md text-on-surface" id="privacy-security-heading">
+          {{ 'legal.privacy.security.heading' | transloco }}
+        </h2>
+        <p class="m-0 mt-space-sm">{{ 'legal.privacy.security.text' | transloco }}</p>
+      </section>
+
+      <section aria-labelledby="privacy-changes-heading">
+        <h2 class="m-0 font-display text-headline-md text-on-surface" id="privacy-changes-heading">
+          {{ 'legal.privacy.changes.heading' | transloco }}
+        </h2>
+        <p class="m-0 mt-space-sm">{{ 'legal.privacy.changes.text' | transloco }}</p>
+      </section>
+
+      <p class="m-0 border-t border-outline-variant/60 pt-space-md text-body-sm">
+        {{ 'legal.updated' | transloco }}
+      </p>
+    </article>
+
+    <a
+      class="inline-flex min-h-11 w-fit items-center gap-1 text-label-md font-bold text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      routerLink="/impressum"
+    >
+      {{ 'footer.impressum' | transloco }}
+    </a>
+  </div>
+</main>
+
+<app-site-footer />

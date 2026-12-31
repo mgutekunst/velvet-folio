@@ -38,5 +38,14 @@ export const routes: Routes = [
     canActivate: [accountGuard],
     loadComponent: () => import('./auth/profile/profile').then((module) => module.Profile),
   },
+  {
+    path: 'impressum',
+    loadComponent: () => import('./legal/impressum/impressum').then((module) => module.Impressum),
+  },
+  {
+    path: 'datenschutz',
+    loadComponent: () =>
+      import('./legal/privacy-notice/privacy-notice').then((module) => module.PrivacyNotice),
+  },
   { path: '**', redirectTo: '' },
 ];

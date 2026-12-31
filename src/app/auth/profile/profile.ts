@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AppNavigation } from '../../shared/app-navigation/app-navigation';
+import { SiteFooter } from '../../shared/site-footer/site-footer';
 import { AccountCard } from '../account-card/account-card';
 import { AuthService } from '../auth.service';
 import { GuestChoice } from '../guest-choice';
@@ -10,7 +11,7 @@ import { WelcomeCard } from '../welcome-card/welcome-card';
 
 @Component({
   selector: 'app-profile',
-  imports: [AccountCard, AppNavigation, TranslocoPipe, WelcomeCard],
+  imports: [AccountCard, AppNavigation, SiteFooter, TranslocoPipe, WelcomeCard],
   templateUrl: './profile.html',
 })
 export class Profile {

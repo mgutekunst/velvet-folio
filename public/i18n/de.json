@@ -180,6 +180,125 @@
       "retry": "Erneut versuchen"
     }
   },
+  "footer": {
+    "label": "Rechtliche Informationen",
+    "impressum": "Impressum",
+    "privacy": "Datenschutzerklärung",
+    "copyright": "© 2026 Velvet Folio"
+  },
+  "legal": {
+    "updated": "Stand: Dezember 2026",
+    "emailLabel": "E-Mail",
+    "impressum": {
+      "eyebrow": "Rechtliches",
+      "title": "Impressum",
+      "intro": "Angaben gemäß § 5 DDG.",
+      "provider": {
+        "heading": "Diensteanbieter"
+      },
+      "contact": {
+        "heading": "Kontakt",
+        "text": "Du erreichst uns per E-Mail unter"
+      },
+      "responsible": {
+        "heading": "Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV"
+      },
+      "liability": {
+        "heading": "Haftung für Inhalte und Links",
+        "content": "Als Diensteanbieter sind wir gemäß § 7 Abs. 1 DDG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 DDG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen.",
+        "links": "Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber der Seiten verantwortlich."
+      }
+    },
+    "privacy": {
+      "eyebrow": "Rechtliches",
+      "title": "Datenschutzerklärung",
+      "intro": "Diese Datenschutzerklärung informiert dich darüber, welche personenbezogenen Daten Velvet Folio verarbeitet, warum dies geschieht und welche Rechte du hast.",
+      "controller": {
+        "heading": "1. Verantwortlicher",
+        "text": "Verantwortlich für die Datenverarbeitung ist:"
+      },
+      "data": {
+        "heading": "2. Welche Daten wir verarbeiten",
+        "account": {
+          "title": "Konto- und Anmeldedaten",
+          "text": "Wenn du ein Konto erstellst oder dich anmeldest, verarbeiten wir deine E-Mail-Adresse, deinen optionalen Anzeigenamen, den Status deiner E-Mail-Bestätigung, die verwendete Anmeldemethode und eine von Firebase erzeugte Nutzer-ID. Bei E-Mail-Anmeldung wird dein Passwort ausschließlich von Firebase Authentication verwaltet; wir speichern kein Klartextpasswort. Bei der Anmeldung mit Google erhalten wir deinen Namen, deine E-Mail-Adresse und dein Profilbild von Google."
+        },
+        "library": {
+          "title": "Bibliotheks- und Lesedaten",
+          "text": "Zu deinen Büchern speichern wir die von dir eingegebenen Angaben: Titel, Autor:in, ISBN, Cover-Bild-URL, ein optionales Coverfoto, deinen Lesestatus (möchte ich lesen, lese ich gerade, gelesen), aktuelle und Gesamtseitenzahl sowie Zeitstempel für Erstellung, Änderung und Abschluss. Das sind deine Lesedaten. Wir protokollieren nicht, wann oder wie lange du liest, und erstellen keine Profile über dein Leseverhalten."
+        },
+        "guest": {
+          "title": "Gastdaten",
+          "text": "Nutzt du Velvet Folio als Gast, bleiben deine Bücher und Cover ausschließlich in diesem Browser auf diesem Gerät (IndexedDB). Zusätzlich speichern wir im lokalen Speicher des Browsers, ob du die Gast-Option gewählt oder den Hinweis zum Verknüpfen lokaler Bücher ausgeblendet hast."
+        },
+        "technical": {
+          "title": "Technische Daten",
+          "text": "Beim Aufruf der Website und bei Serveranfragen verarbeiten unsere Anbieter technische Verbindungsdaten wie IP-Adresse, Browser- und Geräteinformationen, Zeitpunkt der Anfrage und angeforderte Ressource, um die Website auszuliefern und Missbrauch zu verhindern."
+        },
+        "analytics": {
+          "title": "Keine Analyse- oder Trackingdienste",
+          "text": "Velvet Folio setzt derzeit keine Analysewerkzeuge, keine Werbenetzwerke und keine Tracking-Pixel ein. Wir erstellen keine Nutzungsprofile und verkaufen keine Daten."
+        }
+      },
+      "purposes": {
+        "heading": "3. Zwecke und Rechtsgrundlagen",
+        "text": "Wir verarbeiten Konto- und Bibliotheksdaten, um dir die von dir gewünschte Bibliothek und Synchronisation über deine Geräte hinweg bereitzustellen (Art. 6 Abs. 1 lit. b DSGVO). Die Verarbeitung technischer Verbindungsdaten und die Absicherung des Dienstes erfolgen auf Grundlage unseres berechtigten Interesses an einem sicheren und stabilen Betrieb (Art. 6 Abs. 1 lit. f DSGVO). Soweit gesetzliche Pflichten bestehen, verarbeiten wir Daten zur Erfüllung dieser Pflichten (Art. 6 Abs. 1 lit. c DSGVO)."
+      },
+      "processors": {
+        "heading": "4. Eingesetzte Drittanbieter und Empfänger",
+        "intro": "Wir nutzen Dienste folgender Anbieter als Auftragsverarbeiter oder als eigenständige Verantwortliche, soweit dies für den Betrieb der App erforderlich ist:",
+        "google": {
+          "title": "Google (Firebase, Google Sign-In, Google Books, Google Fonts)",
+          "text": "Wir nutzen Firebase Authentication für Anmeldung und Kontoverwaltung und Cloud Firestore zur Speicherung deiner synchronisierten Bibliothek. Die Firestore-Datenbank läuft in der Region europe-west3 (Frankfurt). Die Anmeldung mit Google öffnet ein Google-Anmeldefenster. Die ISBN-Suche fragt über unsere Serverfunktion die Google Books API ab und übermittelt dabei die eingegebene ISBN. Schriftarten werden beim Laden der Website von Google-Servern (fonts.googleapis.com und fonts.gstatic.com) geladen; dabei wird deine IP-Adresse an Google übermittelt.",
+          "link": "Datenschutzerklärung von Google"
+        },
+        "cloudflare": {
+          "title": "Cloudflare (Hosting und Serverfunktionen)",
+          "text": "Die Website wird über Cloudflare Pages ausgeliefert. Die ISBN-Suche läuft als Cloudflare Pages Function auf unseren Servern und hält den Google-Books-Schlüssel serverseitig geheim. Cloudflare verarbeitet dabei technische Verbindungsdaten.",
+          "link": "Datenschutzerklärung von Cloudflare"
+        },
+        "transfer": {
+          "title": "Übermittlung in Drittstaaten",
+          "text": "Die genannten Anbieter haben ihren Sitz teilweise in den USA. Bei der Nutzung kann eine Übermittlung personenbezogener Daten in Drittstaaten, insbesondere die USA, nicht ausgeschlossen werden. Die Anbieter stützen sich auf geeignete Garantien wie das EU-US Data Privacy Framework oder Standardvertragsklauseln der EU-Kommission."
+        },
+        "sharing": {
+          "title": "Weitergabe",
+          "text": "Eine Weitergabe deiner Daten erfolgt nur an die genannten Anbieter, soweit dies für den Betrieb des Dienstes erforderlich ist, oder wenn wir gesetzlich dazu verpflichtet sind."
+        }
+      },
+      "cookies": {
+        "heading": "5. Cookies, Browser-Speicher und Einwilligung",
+        "text": "Velvet Folio setzt keine eigenen Cookies und keine Analyse-, Marketing- oder Tracking-Cookies ein. Für den Betrieb notwendig sind technische Browser-Speicher: Firebase Authentication und der Firestore-Offline-Cache speichern Anmelde- und Bibliotheksdaten in Browser-Speichern und IndexedDB; als Gast liegen deine Bücher in IndexedDB; im localStorage speichern wir deine Gast-Auswahl sowie die Kennzeichnung, ob du den Hinweis zum Verknüpfen lokaler Bücher ausgeblendet hast; der Service Worker speichert App-Dateien für die Offline-Nutzung. Diese Speicherung ist für den von dir gewünschten Dienst erforderlich und benötigt nach § 25 Abs. 2 TDDDG keine Einwilligung. Da derzeit keine optionalen Cookies oder Analysewerkzeuge verwendet werden, gibt es keine Einwilligungs- oder Opt-out-Einstellungen für Analytics. Falls wir künftig optionale Cookies oder Analysewerkzeuge einsetzen, geschieht dies nur nach deiner vorherigen Einwilligung, die du jederzeit widerrufen kannst. Du kannst Browser-Speicher und Cookies jederzeit über die Einstellungen deines Browsers löschen; dadurch können Gast-Bücher verloren gehen."
+      },
+      "retention": {
+        "heading": "6. Speicherdauer und Löschung",
+        "account": {
+          "title": "Konto und synchronisierte Bibliothek",
+          "text": "Deine Konto- und Bibliotheksdaten werden gespeichert, bis du dein Konto löschst. Die Löschung des Kontos kannst du im Bereich „Konto“ selbst auslösen; dabei werden dein Firebase-Konto sowie deine Bücher und Cover in Firestore gelöscht und der lokale Firestore-Cache bereinigt. Die Löschung erfolgt unverzüglich, soweit keine gesetzlichen Aufbewahrungspflichten entgegenstehen."
+        },
+        "guest": {
+          "title": "Gastdaten",
+          "text": "Gast-Bücher und lokale Einstellungen bleiben auf deinem Gerät, bis du die Browserdaten löschst. Wenn du deine lokalen Bücher in ein Konto übernimmst, werden sie nach erfolgreicher Übertragung aus dem lokalen Speicher entfernt."
+        },
+        "logs": {
+          "title": "Technische Logs",
+          "text": "Technische Verbindungsdaten bei unseren Hosting- und Infrastrukturanbietern werden nur so lange aufbewahrt, wie es für den sicheren Betrieb und die Fehleranalyse erforderlich ist oder gesetzliche Vorgaben es verlangen."
+        }
+      },
+      "rights": {
+        "heading": "7. Deine Rechte",
+        "text": "Du hast das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16 DSGVO), Löschung (Art. 17 DSGVO), Einschränkung der Verarbeitung (Art. 18 DSGVO), Datenübertragbarkeit (Art. 20 DSGVO) und Widerspruch gegen die Verarbeitung (Art. 21 DSGVO). Soweit eine Verarbeitung auf einer Einwilligung beruht, kannst du die Einwilligung jederzeit mit Wirkung für die Zukunft widerrufen. Du kannst dich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren. Wende dich für Anfragen an:"
+      },
+      "security": {
+        "heading": "8. Datensicherheit",
+        "text": "Die Website wird über HTTPS ausgeliefert. Der Zugriff auf deine synchronisierten Daten ist durch Firebase Authentication und Firestore-Sicherheitsregeln auf dein eigenes Konto beschränkt."
+      },
+      "changes": {
+        "heading": "9. Änderungen dieser Datenschutzerklärung",
+        "text": "Wir passen diese Datenschutzerklärung an, wenn sich die App oder die Rechtslage ändert. Die jeweils aktuelle Fassung ist auf dieser Seite abrufbar."
+      }
+    }
+  },
   "auth": {
     "errors": {
       "emailRequired": "Gib deine E-Mail-Adresse ein.",
