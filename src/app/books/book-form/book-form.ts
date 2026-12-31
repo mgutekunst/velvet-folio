@@ -24,6 +24,7 @@ import { BOOK_STATUSES, BookStatus, validateCoverUrl, validatePageValues } from 
 import { CoverImageCompressionError, compressCoverImage } from '../cover-image';
 import { BookCover } from '../book-cover/book-cover';
 import { isValidIsbn, normalizeIsbn } from '../book-isbn';
+import { IsbnScanner } from '../isbn-scanner/isbn-scanner';
 
 export interface BookFormValue {
   title: string;
@@ -62,7 +63,7 @@ function toModel(value: BookFormValue): BookFormModel {
 
 @Component({
   selector: 'app-book-form',
-  imports: [BookCover, FormField, TranslocoPipe],
+  imports: [BookCover, FormField, IsbnScanner, TranslocoPipe],
   templateUrl: './book-form.html',
   host: { class: 'flex flex-col gap-space-lg' },
 })
@@ -85,6 +86,7 @@ export class BookForm {
 
   protected readonly statuses = BOOK_STATUSES;
   protected readonly lookupState = signal<BookFormLookupState>({ kind: 'idle' });
+  protected readonly scannerOpen = signal(false);
   protected readonly fieldPrefix = computed(() => (this.mode() === 'reading' ? 'reading' : 'book'));
   protected readonly coverImage = linkedSignal<Blob | null | undefined>(
     () => this.initialValue().coverImage,
@@ -185,6 +187,25 @@ export class BookForm {
     this.lookupRequestId += 1;
     this.lookupState.set({ kind: 'idle' });
     this.edited.emit();
+  }
+
+  protected toggleScanner(): void {
+    if (this.scannerOpen()) {
+      this.closeScanner();
+      return;
+    }
+    this.scannerOpen.set(true);
+  }
+
+  protected closeScanner(): void {
+    this.scannerOpen.set(false);
+  }
+
+  protected async isbnScanned(isbn: string): Promise<void> {
+    this.scannerOpen.set(false);
+    this.model.update((model) => ({ ...model, isbn: normalizeIsbn(isbn) }));
+    this.isbnChanged();
+    await this.lookupIsbn();
   }
 
   protected async lookupIsbn(): Promise<void> {
