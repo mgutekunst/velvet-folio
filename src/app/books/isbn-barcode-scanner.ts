@@ -128,9 +128,11 @@ async function createDecoder(): Promise<IsbnDecoder> {
     }
   }
 
-  const { BarcodeFormat, BrowserMultiFormatReader } = await import('@zxing/browser');
-  const reader = new BrowserMultiFormatReader();
-  reader.possibleFormats = [BarcodeFormat.EAN_13];
+  const [{ BrowserCodeReader }, { EAN13Reader }] = await Promise.all([
+    import('@zxing/browser'),
+    import('@zxing/library'),
+  ]);
+  const reader = new BrowserCodeReader(new EAN13Reader());
   return async (video) => {
     try {
       return [reader.decode(video).getText()];
