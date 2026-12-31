@@ -51,6 +51,10 @@ Keep App Check disabled for now. Configuring App Check enforcement can drop queu
 
 Signed-in libraries use Firebase Authentication and Cloud Firestore with a persistent multi-tab cache. Guests use IndexedDB. See [ADR 0002](docs/adr/0002-firebase-auth-and-firestore-sync.md) for the design and [ADR 0001](docs/adr/0001-device-local-library.md) for the superseded device-local decision. Domain terms are in [CONTEXT.md](CONTEXT.md).
 
+## Legal pages
+
+Every main page links to the German-language Impressum at `/impressum` and the privacy notice at `/datenschutz` through the shared footer. Operator details live in `src/app/legal/legal-info.ts`. Update the privacy notice whenever the app adds a third-party processor, analytics, or optional cookies; the current text states that no analytics or optional cookies are in use.
+
 ## ISBN lookup function
 
 ISBN lookup calls the Cloudflare Pages Function at `/api/isbn/:isbn`. The function talks to Google Books with the API key kept server-side.

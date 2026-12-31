@@ -1,0 +1,28 @@
+<footer
+  class="bg-surface px-gutter pb-[calc(6rem+env(safe-area-inset-bottom,0px))] pt-space-lg md:px-gutter-desktop"
+>
+  <div
+    class="mx-auto flex w-full max-w-[54rem] flex-col items-center gap-space-xs border-t border-outline-variant/60 pt-space-lg text-center"
+  >
+    <nav
+      class="flex flex-wrap items-center justify-center gap-x-space-md"
+      [attr.aria-label]="'footer.label' | transloco"
+    >
+      <a
+        class="inline-flex min-h-11 items-center px-1 text-label-md font-bold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        routerLink="/impressum"
+      >
+        {{ 'footer.impressum' | transloco }}
+      </a>
+      <a
+        class="inline-flex min-h-11 items-center px-1 text-label-md font-bold text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        routerLink="/datenschutz"
+      >
+        {{ 'footer.privacy' | transloco }}
+      </a>
+    </nav>
+    <p class="m-0 text-body-sm text-on-surface-variant">
+      {{ 'footer.copyright' | transloco }}
+    </p>
+  </div>
+</footer>

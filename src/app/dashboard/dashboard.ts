@@ -8,6 +8,7 @@ import { BookStore } from '../books/book-store';
 import { LocalLibraryOffer } from '../books/local-library-offer/local-library-offer';
 import { SyncBanner } from '../books/sync-banner/sync-banner';
 import { AppNavigation } from '../shared/app-navigation/app-navigation';
+import { SiteFooter } from '../shared/site-footer/site-footer';
 
 @Component({
   selector: 'app-dashboard',
@@ -16,6 +17,7 @@ import { AppNavigation } from '../shared/app-navigation/app-navigation';
     BookPreview,
     LocalLibraryOffer,
     RouterLink,
+    SiteFooter,
     SyncBanner,
     TranslocoPipe,
   ],

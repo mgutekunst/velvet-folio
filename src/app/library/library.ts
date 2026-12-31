@@ -8,6 +8,7 @@ import { BookStore } from '../books/book-store';
 import { LocalLibraryOffer } from '../books/local-library-offer/local-library-offer';
 import { SyncBanner } from '../books/sync-banner/sync-banner';
 import { AppNavigation } from '../shared/app-navigation/app-navigation';
+import { SiteFooter } from '../shared/site-footer/site-footer';
 
 type LibraryFilter = 'all' | BookStatus;
 
@@ -24,6 +25,7 @@ type DeleteDialogState =
     BookCover,
     LocalLibraryOffer,
     RouterLink,
+    SiteFooter,
     SyncBanner,
     TranslocoPipe,
   ],

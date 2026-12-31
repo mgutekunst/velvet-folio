@@ -1,0 +1,100 @@
+<app-navigation />
+
+<main
+  class="min-h-dvh bg-surface px-gutter pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-space-xl md:px-gutter-desktop"
+  id="main-content"
+>
+  <div class="mx-auto flex w-full max-w-[54rem] flex-col gap-space-lg">
+    <header>
+      <p class="m-0 text-label-sm font-extrabold uppercase tracking-widest text-tertiary">
+        {{ 'legal.impressum.eyebrow' | transloco }}
+      </p>
+      <h1
+        class="m-0 font-display text-headline-lg-mobile font-semibold text-on-surface md:text-headline-lg"
+      >
+        {{ 'legal.impressum.title' | transloco }}
+      </h1>
+      <p class="m-0 mt-space-sm text-body-md text-on-surface-variant">
+        {{ 'legal.impressum.intro' | transloco }}
+      </p>
+    </header>
+
+    <article
+      class="flex flex-col gap-space-lg rounded-2xl bg-surface-container-lowest p-space-lg text-body-md text-on-surface-variant shadow-card md:p-space-xl"
+    >
+      <section aria-labelledby="impressum-provider-heading">
+        <h2
+          class="m-0 font-display text-headline-md text-on-surface"
+          id="impressum-provider-heading"
+        >
+          {{ 'legal.impressum.provider.heading' | transloco }}
+        </h2>
+        <address class="mt-space-sm not-italic">
+          <p class="m-0 text-on-surface">{{ operator.name }}</p>
+          <p class="m-0">{{ operator.postalAddress }}</p>
+          <p class="m-0 mt-space-xs">
+            {{ 'legal.emailLabel' | transloco }}:
+            <a
+              class="font-bold text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              [href]="'mailto:' + operator.email"
+              >{{ operator.email }}</a
+            >
+          </p>
+        </address>
+      </section>
+
+      <section aria-labelledby="impressum-contact-heading">
+        <h2
+          class="m-0 font-display text-headline-md text-on-surface"
+          id="impressum-contact-heading"
+        >
+          {{ 'legal.impressum.contact.heading' | transloco }}
+        </h2>
+        <p class="m-0 mt-space-sm">
+          {{ 'legal.impressum.contact.text' | transloco }}
+          <a
+            class="font-bold text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            [href]="'mailto:' + operator.email"
+            >{{ operator.email }}</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="impressum-responsible-heading">
+        <h2
+          class="m-0 font-display text-headline-md text-on-surface"
+          id="impressum-responsible-heading"
+        >
+          {{ 'legal.impressum.responsible.heading' | transloco }}
+        </h2>
+        <p class="m-0 mt-space-sm">
+          {{ operator.name }}<br />
+          {{ operator.postalAddress }}
+        </p>
+      </section>
+
+      <section aria-labelledby="impressum-liability-heading">
+        <h2
+          class="m-0 font-display text-headline-md text-on-surface"
+          id="impressum-liability-heading"
+        >
+          {{ 'legal.impressum.liability.heading' | transloco }}
+        </h2>
+        <p class="m-0 mt-space-sm">{{ 'legal.impressum.liability.content' | transloco }}</p>
+        <p class="m-0 mt-space-sm">{{ 'legal.impressum.liability.links' | transloco }}</p>
+      </section>
+
+      <p class="m-0 border-t border-outline-variant/60 pt-space-md text-body-sm">
+        {{ 'legal.updated' | transloco }}
+      </p>
+    </article>
+
+    <a
+      class="inline-flex min-h-11 w-fit items-center gap-1 text-label-md font-bold text-primary underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      routerLink="/datenschutz"
+    >
+      {{ 'footer.privacy' | transloco }}
+    </a>
+  </div>
+</main>
+
+<app-site-footer />

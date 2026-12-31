@@ -2,13 +2,14 @@ import { Component, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AppNavigation } from '../../shared/app-navigation/app-navigation';
+import { SiteFooter } from '../../shared/site-footer/site-footer';
 import { Book, withReadingDetails } from '../book';
 import { BookStore } from '../book-store';
 import { BookForm, BookFormValue } from '../book-form/book-form';
 
 @Component({
   selector: 'app-add-book',
-  imports: [AppNavigation, BookForm, TranslocoPipe],
+  imports: [AppNavigation, BookForm, SiteFooter, TranslocoPipe],
   templateUrl: './add-book.html',
 })
 export class AddBook {

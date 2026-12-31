@@ -1,7 +1,7 @@
 <app-navigation labelKey="navigation.profileLabel" [showAddBook]="false" />
 
 <main
-  class="relative isolate min-h-dvh overflow-hidden bg-surface px-gutter pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:px-gutter-desktop"
+  class="relative isolate min-h-dvh overflow-hidden bg-surface px-gutter pt-[calc(5rem+env(safe-area-inset-top,0px))] pb-space-xl md:px-gutter-desktop"
   id="main-content"
 >
   <div
@@ -18,16 +18,14 @@
   ></div>
 
   <div class="mx-auto flex w-full max-w-[54rem] flex-col gap-space-xl">
-    <section class="relative z-10 flex flex-col items-center px-margin pb-space-lg pt-2 text-center">
+    <section
+      class="relative z-10 flex flex-col items-center px-margin pb-space-lg pt-2 text-center"
+    >
       <div class="relative mb-space-sm">
         <div
           class="flex size-20 items-center justify-center rounded-full bg-surface-container-high p-3 shadow-sm"
         >
-          <img
-            class="size-full object-contain"
-            src="/images/brand/velvet-folio-logo.jpg"
-            alt=""
-          />
+          <img class="size-full object-contain" src="/images/brand/velvet-folio-logo.jpg" alt="" />
         </div>
         <div
           class="absolute -bottom-1 -right-1 flex items-center justify-center rounded-full bg-secondary-container p-1 text-on-secondary-container shadow-sm"
@@ -155,3 +153,5 @@
     }
   </div>
 </main>
+
+<app-site-footer />
