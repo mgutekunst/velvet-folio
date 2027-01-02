@@ -10,5 +10,5 @@ export interface LegalOperator {
 export const LEGAL_OPERATOR: LegalOperator = {
   name: 'Manuel Gutekunst',
   postalAddress: 'Missenweg 3, 75328 Schömberg',
-  email: 'maanu1@gmail.com',
+  email: 'oxygen-ice-gnarly@duck.com',
 };
